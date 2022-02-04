@@ -12,7 +12,6 @@ const routes: Routes = [
   { path: 'help', component: HelpPageComponent },
   { path: '', redirectTo: '/game', pathMatch: 'full' }, // redirect to `first-component`
   { path: '**', component: GameBoardComponent },  // Wildcard route for a 404 page
-
 ];
 
 @NgModule({

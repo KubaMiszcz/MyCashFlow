@@ -43,8 +43,9 @@
     "karma-coverage": "~2.0.3",
     "karma-jasmine": "~4.0.0",
     "karma-jasmine-html-reporter": "~1.7.0",
+    "tslint": "^6.1.3",
     "tslint-config-prettier": "^1.18.0",
-    "typescript": "^4.3.5",
+    "typescript": "^4.5.5",
     "typescript-tslint-plugin": "^1.0.1"
   }
 }

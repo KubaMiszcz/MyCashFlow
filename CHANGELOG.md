@@ -24,6 +24,7 @@
 - E1.3.1: logi diagnostyczne i martwy kod (nieużywane metody, pola, importy, wartości enumów, `deal.model.ts`, zakomentowane fragmenty szablonów). `console.error` przy błędzie startu aplikacji zostaje.
 
 ### Dodane
+- E1.4: audyt koncepcyjny z symulacją balansu (bez zmian w grze).
 - E1.3.1: testy obecnego zachowania silnika ze sterowaną losowością.
 - Test pilnujący, że uruchomienie gry nie zmienia nazw w katalogu zdarzeń.
 
@@ -44,7 +45,7 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu.
 | E1.2 | Dokumentacja | zakończony |
 | E1.3 | Naprawa silnika ekonomicznego i testy regresji | zakończony (8 z 8); rozkład losowania przeniesiony do E1.4 |
 | E1.3a | Modernizacja Angulara, Bootstrapa i zależności | |
-| E1.4 | Audyt koncepcyjny zawodów, zdarzeń, marzeń i balansu | |
+| E1.4 | Audyt koncepcyjny zawodów, zdarzeń, marzeń i balansu | rekomendacje gotowe ([AUDIT-E1.4.md](AUDIT-E1.4.md)), czekają na zatwierdzenie; zawiera decyzję o losowaniu kategorii |
 | E1.5 | Rozgrywka solo do końca, zapis i historia operacji | |
 | E1.5a | Raport strategii finansowej | |
 | E1.6 | Hot-seat i handel | |

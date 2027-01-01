@@ -4,7 +4,7 @@ Autorska edukacyjna gra ekonomiczna o zarządzaniu budżetem domowym w polskich 
 
 Gracz ma zawód i marzenie, co miesiąc dostaje pensję i ponosi koszty, a co tydzień coś się dzieje: okazja, zakup albo niespodziewane zdarzenie. Celem nie jest maksymalizacja bogactwa, lecz świadome gospodarowanie pieniędzmi.
 
-**Stan:** wczesna wersja desktopowa (0.2.5), w przygotowaniu 0.2.6. Działa: tura z kartą, kredyty i ich wcześniejsza spłata, zapis i wznowienie, raport finansowy, gra na zmianę do 8 osób. Nie ma jeszcze bankructwa, sprawdzania realizacji marzenia ani końca gry. Balans jest roboczy — zob. [audyt koncepcyjny](AUDIT-E1.4.md).
+**Stan:** wczesna wersja desktopowa (0.2.5), w przygotowaniu 0.2.6. Działa pełna partia: tura z kartą, kredyty z jednym limitem, bank, sprzedaż rzeczy, bankructwo i realizacja marzenia, zapis i wznowienie, raport, gra na zmianę do 8 osób. Balans i katalog marzeń są robocze — zob. [CHANGELOG.md](CHANGELOG.md).
 
 ## Wymagania
 
@@ -51,10 +51,11 @@ Testy działają w Vitest i jsdom (przeglądarka nie jest potrzebna). Wynik buil
 | Plik | Zawartość |
 |---|---|
 | [CONCEPTS.md](CONCEPTS.md) | założenia produktu, zasady gry, pomysły |
+| [ECONOMY.md](ECONOMY.md) | pensje, stawki i źródła danych |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | budowa aplikacji, stan obecny i planowany |
 | [CHANGELOG.md](CHANGELOG.md) | historia zmian i backlog |
 | [AGENTS.md](AGENTS.md) | zasady pracy w repozytorium |
 
-Oceny i raporty: [AUDIT-E1.4.md](AUDIT-E1.4.md) (balans, karty, zawody, marzenia), [MODERNIZATION.md](MODERNIZATION.md) (Angular, Bootstrap, Android).
+Oceny i raporty: [AUDIT-E1.4.md](AUDIT-E1.4.md) (balans, karty i marzenia przed nową ekonomią), [MODERNIZATION.md](MODERNIZATION.md) (Angular, Bootstrap, Android).
 
 Źródła historyczne: [AUDIT-E1.1.md](AUDIT-E1.1.md) (stan przed naprawami), [description.xlsx](description.xlsx).

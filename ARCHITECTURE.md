@@ -10,41 +10,46 @@ Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `E
 ### Struktura `JakZyc/src/app`
 | Element | Rola |
 |---|---|
-| `app.module.ts`, `app-routing.module.ts` | jeden moduł; trasy `game`, `player-info`, `report`, `top-100`, `help` |
-| `app.component` | układ: pasek, widok, stopka, modal informacyjny; na starcie przechodzi do `player-info` |
+| `app.module.ts`, `app-routing.module.ts` | jeden moduł; trasy `game`, `player-info`, `bank`, `report`, `help` |
+| `app.component` | układ: pasek, komunikaty o zapisie i turze, widok, stopka, modale i nakładki |
+| `finance/` | **reguły finansowe w czystym TypeScripcie** (bez Angulara) |
 | `nav-bar` | nawigacja, data gry, „Następny tydzień”; osadza modal tury |
-| `next-turn-modal` | animacja losowania kategorii i rozstrzygnięcie zdarzenia |
-| `event-card` | karta zdarzenia; przyciski „OK” i „Odrzuć” |
-| `game-board` | plansza: karta gracza i trzy tabele |
-| `player-card` | zawód, pensja, konto, odliczanie do wypłaty, bilans |
-| `cash-table` | tabela pozycji (wydatki, przychody, majątek) |
-| `info-card-modal` | szczegóły pozycji i wcześniejsza spłata kredytu |
-| `player-info-page` | dane gracza, zawód, marzenie |
-| `report-page` | opcjonalny raport; liczy go czysta funkcja `buildReport()` z `financial-report.ts` |
-| `top100-score-board`, `help-page`, `footer` | Top 100 (dane sztuczne), szkic pomocy, stopka |
-| `pipes/pln.pipe.ts` | zaokrąglenie i dopisek „PLN” |
+| `next-turn-modal`, `event-card` | losowanie kategorii, karta z warunkami płatności i decyzja |
+| `game-board`, `player-card`, `cash-table` | plansza: stan gracza, ostrzeżenia, postęp do marzenia, tabele |
+| `info-card-modal` | szczegóły pozycji, spłata kredytu, sprzedaż rzeczy |
+| `bank-page` | limit, pożyczka gotówkowa, nadpłaty, sprzedaż |
+| `game-overlay` | przekazanie tury i koniec gry |
+| `player-info-page` | dane gracza, zawód, marzenie, nowa gra |
+| `report-page` | opcjonalny raport; liczy go `buildReport()` z `financial-report.ts` |
+| `help-page`, `footer`, `pipes/pln.pipe.ts` | pomoc, stopka, format kwot |
+
+### Reguły finansowe (`finance/`)
+| Plik | Zawartość |
+|---|---|
+| `loan.ts` | liczba rat, rata, harmonogram (całe złote) |
+| `balance.ts` | dochody, wydatki, kapitał, wartość rzeczy, limit, majątek netto |
+| `card-payment.ts` | z czego zostanie opłacona karta |
+| `settlement.ts` | rozliczenie miesiąca |
+| `deck.ts` | losowanie kategorii i karty, przerwy między powtórkami |
+| `summary.ts` | fakty na ekrany końca gry i do raportu |
 
 ### Usługi
-- **`GameService`** — cały stan i logika. Strumienie `player$`, `currentEvent$`, `totalIncomes$`, `totalExpenses$`, `totalAssets$`; zdarzenia `showInfoCardE$`, `showNextTurnModalE$`. Konstruktor wczytuje zapis, a gdy go nie ma, tworzy losowego gracza.
-- **`GameSettingsService`** — parametry: tura 7 dni, wypłata co 4 tury, oprocentowanie kredytu 10%, czas 12 miesięcy (stała 60 dla dużych okazji jest nieużywana), koszty domowe 50% pensji, rozrzut prezentu urodzinowego 20%.
-- **`HelperService`** — sumowanie pozycji.
-- **`SaveService`** — odczyt, walidacja i zapis partii.
-- **`RandomService`** — jedyne źródło losowości (opakowuje `_.random`); w testach podmieniane.
+- **`GameService`** — stan partii i kolejność zdarzeń; liczy przez `finance/`. Strumienie `player$`, `currentEvent$`, `turnPending$`, `handover$`, `saveProblem$`, sumy; operacje `startNewTurn`, `finishTurn`, `borrow`, `prepay`, `payOffLoan`, `sellAsset`, `confirmHandover`. Operacje pieniężne są odrzucane przy otwartej karcie, przekazaniu tury, po końcu gry i dla gracza, który odpadł (`canAct`).
+- **`GameSettingsService`** — wszystkie parametry: limit, stawki, terminy, udział kredytu awaryjnego, cena odsprzedaży, koszty domowe, minimalna pensja, kalendarz.
+- **`HelperService`**, **`RandomService`** (jedyne źródło losowości; podmieniane w testach), **`SaveService`**.
 
 ### Testy
-`services/game.service.spec.ts` opisuje obecne zachowanie silnika (nie przesądza, że reguły są ostateczne). `testing/game-test-setup.ts` daje `createGame()` z `FakeRandom` (najpierw zakolejkowane wartości, potem zawsze najniższy rzut) i tworzy nowy `TestBed` dla każdej gry.
+Vitest. Reguły: `finance/*.spec.ts` i `services/*.spec.ts` (kredyty, limit, kredyt awaryjny, utrata pracy, koniec gry, zapis i migracja, hot-seat, długie losowe partie). Ekrany: testy obok komponentów. `testing/game-test-setup.ts` daje `createGame()`, `createGameWith(pensja)`, `playCard()`; `testing/test-cards.ts` — karty o okrągłych kwotach, niezależne od katalogu. Symulacja balansu: `JakZyc/tools/balance-simulation.spec.ts`.
 
 ### Modele danych
-| Model | Pola |
+| Model | Pola (najważniejsze) |
 |---|---|
-| `IPlayer` | `name`, `job`, `totalCash`, `age {year, month, day}`, `goal`, `incomes[]`, `expenses[]`, `assets[]`, `loansTaken`, `birthYear`, `turnsPlayed`, `history[]` |
-| `IIncome` | `name`, `value` (koszt ujemny), `type` (kredyt), `duration` (raty), `loanId`, `isNew`, `relatedEventId` |
-| `IHistoryEntry`, `ISaveGame` | wpis historii operacji, schemat zapisu |
-| `IEvent` | `id`, `name`, `description`, `value`, `monthlyProfit`, `type`, `isRejectable` |
-| `IEventType` | kategoria i jej waga losowania |
-| `IJob`, `IGameGoal`, `ITopScore` | zawód, marzenie, wpis rankingu |
+| `IPlayer` | `job`, `totalCash`, `goal`, `incomes[]`, `expenses[]`, `assets[]`, `history[]`, `status`, `unemployedPaydays`, `insolvent`, `takenCards` |
+| `IIncome` | `name`, `value` (koszt ujemny), `type`, `duration`, `assetId`; dla kredytu `loanId`, `loanKind`, `principal`, `rate` |
+| `IEvent` | karta: `value`, `type`, `isRejectable`, `weight`, `cooldown`, `asset`, `onCredit`, `cashOnly`, `effect` |
+| `IHistoryEntry` | operacja: tydzień, rodzaj, zmiana i stan gotówki, raty, odsetki |
 
-Katalogi: `JOBS_LIST`, `GAME_GOALS_LIST`, `ALL_EVENTS_LIST`, `EVENT_TYPES_LIST`, `PLAYER_NAMES_LIST`. Ujemne `id` zdarzeń to pozycje specjalne (pensja, koszty domowe, urodziny).
+Katalogi: `JOBS_LIST`, `GAME_GOALS_LIST`, `ALL_EVENTS_LIST`, `EVENT_TYPES_LIST`, `PLAYER_NAMES_LIST`. Ujemne `id` kart to pozycje specjalne (pensja, koszty domowe, urodziny, spokojny tydzień); karty od 100 w górę. Numery 1–73 należały do dawnego katalogu i mogą występować w starych zapisach.
 
 ### Katalogi a stan gracza
 - Katalogi zawodów, marzeń, zdarzeń i kategorii są zamrażane (`deepFreeze`) — próba zapisu rzuca wyjątek.
@@ -55,23 +60,22 @@ Katalogi: `JOBS_LIST`, `GAME_GOALS_LIST`, `ALL_EVENTS_LIST`, `EVENT_TYPES_LIST`,
 - Karta informacyjna korzysta z `GameService.describeItem()`: kopia wpisu z katalogu, a dla pensji i kosztów domowych z kwotami gracza.
 
 ### Przepływ tury
-1. `startNewTurn()` odmawia, jeśli poprzednia karta czeka na decyzję (`turnPending$`).
-2. Przesuwa datę o tydzień; w pierwszym tygodniu miesiąca: wypłata i koszty, zmniejszenie liczników rat, usunięcie spłaconych umów.
-3. Wybiera kartę: urodzinową w pierwszym tygodniu roku, inaczej losową. Kategoria jest losowana osobno dla każdej karty katalogu, więc faktyczny rozkład to ok. 22% małych okazji, 9% dużych, 45% zdarzeń i 23% zakupów zamiast wag 46/8/23/23 (do decyzji: [AUDIT-E1.4.md](AUDIT-E1.4.md)). Pusty podzbiór powoduje ponowny rzut.
+1. `startNewTurn()` odmawia przy otwartej karcie, nieprzejętej turze, po końcu gry i gdy gracz musi najpierw coś sprzedać.
+2. Przesuwa datę o tydzień; w pierwszym tygodniu miesiąca rozlicza miesiąc, w razie potrzeby przyznaje kredyt awaryjny i sprawdza bankructwo.
+3. Wybiera kartę: urodzinową w pierwszym tygodniu roku, inaczej losuje najpierw kategorię, potem kartę.
 4. Zapisuje całość jednym zapisem i otwiera modal, którego nie da się zamknąć bez decyzji.
-5. `finishTurn(wynik)` działa raz; odrzucić można tylko kartę `isRejectable`. Stosuje skutki, dopisuje historię, przelicza sumy, zapisuje.
+5. `finishTurn(wynik)` działa raz; odrzucić można tylko kartę `isRejectable`, przyjąć tylko opłacalną (`cardPlan().possible`). Stosuje skutki, sprawdza wygraną i bankructwo, przekazuje turę, zapisuje.
 
 ### Zapis
 - `SaveService` trzyma jedną partię w `localStorage` pod kluczem `jakzyc.save`; dostęp przez token `GAME_STORAGE` (w testach `MemoryStorage`).
-- Schemat (`models/save-game.model.ts`): `version`, `revision`, `seats[] {player, jobOffers}`, `currentSeat`, `currentEvent`, `turnPending`. Historia operacji jest częścią gracza (`player.history`).
-- Zapis następuje po utworzeniu gry, zmianie zawodu, zapisaniu danych gracza, rozpoczęciu i rozstrzygnięciu tury oraz spłacie kredytu.
-- Hot-seat korzysta z tego samego schematu: `GameService` trzyma listę `seats` i indeks `currentSeat`, `player$` publikuje gracza, który ma turę. Solo to lista z jednym miejscem.
+- Schemat w wersji 2 (`models/save-game.model.ts`): `version`, `revision`, `seats[] {player, jobOffers}`, `currentSeat`, `currentEvent`, `turnPending`, `handover`. Historia jest częścią gracza.
+- Wersję 1 czyta `models/save-migration.ts`; przed pierwszym nadpisaniem oryginał trafia pod `jakzyc.save.v1`.
 - Zapisu uszkodzonego, z nowszej wersji lub zmienionego w innym oknie gra nie nadpisuje; robi to dopiero „Nowa gra”.
-- Zmiana kształtu zapisu wymaga podniesienia `SAVE_VERSION` i decyzji, co ze starymi zapisami (dziś są traktowane jako niezgodne).
+- Zmiana kształtu zapisu wymaga podniesienia `SAVE_VERSION` i migracji.
 
 ### Znane ograniczenia
-- Brak bankructwa, sprawdzania realizacji celu, limitu długu i końca gry (reguły otwarte).
-- Edycja imienia, wieku lub celu trafia do zapisu dopiero po „Zapisz”/„Aktualizuj” albo przy następnej turze.
+- Edycja imienia trafia do zapisu dopiero po „Aktualizuj” albo przy następnej operacji.
+- Wejście z adresu na dowolny ekran przekierowuje przy starcie na planszę lub dane gracza.
 
 Uwaga do audytu E1.1: brak możliwości odmowy zakupów jest **zamierzoną** mechaniką, nie błędem.
 
@@ -83,11 +87,8 @@ Uwaga do audytu E1.1: brak możliwości odmowy zakupów jest **zamierzoną** mec
 
 ## B. Planowane (niezaimplementowane)
 
-### Silnik
-Pozostaje: wydzielenie reguł finansowych z `GameService` do czystego TypeScriptu; kredyt z rozbiciem na kapitał i odsetki; szacowana wartość aktywa i sprzedaż; utrata pracy; bankructwo, realizacja marzenia i koniec gry (po decyzjach z E1.4).
-
 ### Po modernizacji
-Pomysł z notatek: `IDeal` jako osobny typ okazji, domyślnie odrzucalny.
+Pomysł z notatek: `IDeal` jako osobny typ okazji.
 
 ### Handel w hot-seat (E1.6)
 Przekazywanie kart i okazji między graczami — po ustaleniu zasad. Bez multiplayera sieciowego.

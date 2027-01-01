@@ -1,10 +1,8 @@
 # Jak żyć? — założenia i zasady gry
 
-Dokument opisuje **docelowe** reguły, niezależnie od kodu. Co dziś działa inaczej, opisuje [ARCHITECTURE.md](ARCHITECTURE.md). Będzie podstawą krótkiej instrukcji dla graczy.
+Dokument opisuje reguły gry. Kod opisuje [ARCHITECTURE.md](ARCHITECTURE.md), pochodzenie kwot — [ECONOMY.md](ECONOMY.md). Będzie podstawą krótkiej instrukcji dla graczy.
 
-**Otwarte** = jeszcze nierozstrzygnięte.
-
-**Jeszcze niewdrożone z tego dokumentu** (stan 0.2.6): realizacja marzenia, bankructwo i koniec gry (punkt 3), utrata i zmiana pracy (punkt 6), handel między graczami (punkt 8), karty opisane jako przykłady w punkcie 5.
+Punkty 1–9 są wdrożone w 0.2.6. Czego jeszcze nie ma, wymienia punkt 11. **Otwarte** = nierozstrzygnięte. Punkt 10 zbiera **decyzje robocze** przyjęte podczas wdrażania, które czekają na potwierdzenie.
 
 ## 1. Cel i odbiorcy
 Gra o zarządzaniu budżetem domowym w polskich realiach. Dla młodzieży około 10–15 lat i starszych graczy.
@@ -24,76 +22,102 @@ Zasady przewodnie:
 - Partię można przerwać i wznowić.
 
 ## 3. Gracz
-Na początku gracz wybiera postać, zawód i marzenie. Może określić własne marzenie i jego koszt. Zawód wyznacza wynagrodzenie.
+Na początku gracz wybiera postać, zawód i marzenie. Może określić własne marzenie i jego koszt. Po pierwszej turze zawodu, wieku i marzenia nie można zmienić. Zawód wyznacza wynagrodzenie.
 
 Wynagrodzenie na starcie:
-- gra losuje zawód, a jego pensja różni się od stawki katalogowej o najwyżej 20%;
+- gra losuje zawód, a jego pensja różni się od stawki katalogowej o najwyżej 20%, ale nie spada poniżej płacy minimalnej na rękę (3700 zł);
 - gracz może przed rozpoczęciem wybrać inny zawód — dostaje wtedy stawkę katalogową;
 - powrót do wylosowanego zawodu przywraca wylosowaną pensję; przełączanie niczego nie losuje od nowa;
-- od wybranej pensji liczą się gotówka na start i koszty domowe.
+- gotówka na start to jedna pensja, a stałe koszty domowe to jej połowa.
 
-**Otwarte:** warunki realizacji marzenia, niewypłacalność i koniec gry (E1.4).
+### Koniec gry
+- **Wygrana:** gotówka (nie majątek netto) jest równa cenie marzenia lub większa. Pożyczona gotówka też się liczy. Wygrana kończy całą partię; można zacząć nową.
+- **Bankructwo:** po pełnym rozliczeniu miesiąca saldo zostaje ujemne, bank nie pożyczy więcej (także kredytu awaryjnego), a sprzedaż wszystkich rzeczy nie pokryje braku.
+- Jeśli sprzedaż wystarczy, gracz gra dalej, ale przed następnym tygodniem musi coś sprzedać.
+- Saldo zero nie jest przegraną. Minus w trakcie miesiąca nie kończy gry.
+- Ekran bankructwa pokazuje liczby i to, co obciążało budżet (raty, brak pensji, stałe opłaty, największe wydatki) — bez ocen.
 
 ## 4. Pieniądze
 - **Gotówka** daje płynność i możliwość skorzystania z okazji.
 - **Dochody** i **koszty stałe** powtarzają się co miesiąc.
-- **Zobowiązania** (kredyty) spłaca się w ratach; po ostatniej racie wygasają. Każda umowa jest osobna i można ją spłacić wcześniej.
-- **Majątek** to co innego niż przepływ pieniędzy: rzecz ma wartość, a osobno może co miesiąc przynosić dochód lub koszt.
+- **Majątek** to co innego niż przepływ pieniędzy: rzecz ma wartość, a osobno może co miesiąc przynosić dochód lub koszt. Każdą rzecz można sprzedać za 80% jej wartości (bez amortyzacji i zmian rynkowych). Razem z nią znika jej dochód lub koszt; kredyt na nią zostaje.
+- **Majątek netto** = gotówka + wartość rzeczy − niespłacony kapitał.
 
-**Otwarte:** limity kredytowe, ujemne saldo, kiedy zakup finansuje się kredytem, oprocentowanie i czas spłaty.
+### Kredyty
+- **Jeden wspólny limit** na wszystkie rodzaje kredytu: `10 × stałe dochody miesięczne netto + 80% wartości rzeczy na sprzedaż`. Do wzięcia zostaje limit minus niespłacony kapitał (nie mniej niż zero).
+- Do dochodów liczą się pensja i stałe przychody (np. z najmu). Nie liczą się jednorazowe wpływy ani gotówka.
+- **Nie ma limitu rat.** Gdy raty są większe niż pensja, gra ostrzega, ale nie blokuje.
+- Spadek limitu poniżej długu niczego nie przyspiesza — po prostu nie można pożyczać.
+- Rodzaje: na zakupy (10% rocznie), gotówkowy na dowolny cel, brany w zakładce „Bank” (12%), awaryjny (14%).
+- Stałe oprocentowanie od pozostałego kapitału, równe raty; liczba rat zależy od kwoty (3–48, tabela w [ECONOMY.md](ECONOMY.md)). Przed wzięciem kredytu gra pokazuje kwotę, stopę, liczbę rat, ratę i sumę do oddania.
+- Nadpłata zmniejsza kapitał i skraca spłatę przy tej samej racie; spłata całości nie kosztuje przyszłych odsetek.
+- **Kredyt awaryjny:** jeśli po wypłacie i wszystkich opłatach saldo jest ujemne, bank sam pożycza 1/10 limitu, a gdy brakuje więcej — tyle, ile brakuje; nigdy ponad dostępny limit.
 
-## 5. Zdarzenia
-Każde zdarzenie ma jednoznaczne reguły i skutki. Dzielą się na dwa rodzaje.
+## 5. Tydzień i karty
+Na turę przypada jedno losowanie kategorii: **małe okazje 15%, duże okazje 10%, zdarzenia 35%, zakupy 15%, spokojny tydzień 25%**. Liczba kart w kategorii nie zmienia jej szansy. W spokojnym tygodniu czas płynie i można zarządzać pieniędzmi, ale nic dodatkowego się nie dzieje. Na początku roku gry zamiast losowania są urodziny.
 
 ### Nieodmawialne
-Np. awaria samochodu, utrata pracy, nieplanowany wydatek, impulsywny zakup ekspresu do kawy, wycieczka za 5000 zł mimo braku środków.
+Np. awaria samochodu, utrata pracy, nieplanowany wydatek, impulsywny zakup ekspresu na raty, wycieczka mimo braku środków.
 
 Przymusowe, nieprzemyślane zakupy to **świadoma mechanika edukacyjna**. Udają decyzje pod wpływem emocji, promocji, presji lub nieuwagi. Gdyby można było zawsze odmówić, gracz omijałby wszystkie nierozsądne wydatki i nie zobaczyłby ich skutków.
 
 Nieodmawialnego zdarzenia nie da się ominąć: ani zamykając okno, ani klawiszem Escape, ani kliknięciem obok, ani przeładowaniem gry.
 
 ### Dobrowolne
-Np. znajomy pilnie sprzedaje złotą monetę za 5000 zł (orientacyjnie warta 7000 zł), rzecz do późniejszej odsprzedaży, szkolenie z szansą na podwyżkę.
+Przyjemności (wyjazd, koncert), zakupy do przemyślenia, małe okazje, kursy i duże inwestycje. Okazja nie gwarantuje zysku. Kosztownej karty nie można przyjąć przypadkowym klawiszem.
 
-Gracz sam decyduje, czy ryzykuje pieniądze. Okazja nie gwarantuje zysku ani znalezienia kupca. Bez gotówki okazja może przepaść. Kosztownej okazji nie można przyjąć przypadkowym naciśnięciem klawisza.
+### Jak się płaci
+| Karta | Gdy brakuje gotówki |
+|---|---|
+| koszt z życia (zdarzenie bez możliwości odmowy) | saldo schodzi poniżej zera; rozliczy to wypłata |
+| zakup bez możliwości odmowy | kredyt na brakującą część do wysokości limitu, reszta na minus |
+| zakup „na raty” | cała cena na kredyt (do limitu), nawet gdy gotówka jest |
+| karta dobrowolna | można odrzucić albo wziąć kredyt na brakującą część; ponad limit nie można przyjąć |
+| mała okazja i kurs | tylko za gotówkę |
 
-**Otwarte (E1.4):** podział kart, warunki i częstotliwość występowania, kwoty, balans.
+Ten sam zakup nie wraca od razu (przerwa zależy od karty), trwającej subskrypcji nie można dostać drugi raz, a kurs robi się raz. Gra nie sprawdza, czy gracz „ma pralkę” albo „ma samochód”.
 
 ## 6. Praca
-- Gracz może stracić pracę na 1–3 miesiące (np. redukcja etatów). Nie dostaje wtedy pensji, ale płaci koszty i raty.
-- Potem może znaleźć pracę w tym samym zawodzie.
-- Zmiana zawodu zmienia wynagrodzenie, ale nie zeruje finansów.
+- Gracz może stracić pracę na 1–3 miesiące (każda długość równie prawdopodobna). Nie dostaje pensji, ale płaci koszty i raty; inne dochody płyną.
+- Potem wraca na to samo stanowisko z tą samą pensją.
+- Uproszczenie: w tym czasie limit kredytowy nadal liczy zwykłą pensję.
+- Zmiany zawodu w trakcie gry jeszcze nie ma.
 
 ## 7. Raport strategii finansowej
 Opcjonalny ekran dostępny w dowolnej chwili, dla zainteresowanych graczy, starszych dzieci i rodziców. Pokazuje m.in. nadwyżkę lub deficyt, trendy gotówki, obciążenie zobowiązaniami i skutki decyzji — nie tylko procent drogi do marzenia. Nie komplikuje podstawowej rozgrywki: żadnych narzuconych wykresów ani osobnych kont rodziców.
 
 ## 8. Wielu graczy (hot-seat)
-- Od 1 do 8 graczy na jednym urządzeniu; 1 oznacza tryb solo.
-- Po turze pojawia się ekran następnego gracza.
-- Każdy ma własne finanse, zawód, cel i zdarzenia.
+- Od 1 do 8 graczy na jednym urządzeniu (silnik nie ma twardego limitu); 1 oznacza tryb solo.
+- Po turze pojawia się ekran „Teraz gra…” z przyciskiem „Przejmij turę”; do potwierdzenia nic nie da się zrobić.
+- Każdy ma własne finanse, zawód, cel, kalendarz i karty.
+- Kto zbankrutuje, odpada, a reszta gra dalej. Wygrywa pierwsza osoba, która osiągnie marzenie. Gdy zbankrutują wszyscy, nie ma zwycięzcy.
 - **Otwarte:** przekazywanie i sprzedaż okazji między graczami.
 
-## 9. Wdrożone zachowanie i wartości (do weryfikacji po E1.4)
-Tak działa wersja 0.2.6. Kwoty, wagi i zasady kredytu nie są zatwierdzonymi regułami; propozycje zmian są w [AUDIT-E1.4.md](AUDIT-E1.4.md).
-
+## 9. Pozostałe wartości w 0.2.6
 | Element | Wartość |
 |---|---|
 | Wiek na starcie | 20–50 lat |
-| Decyzja o karcie | tylko przyciskiem; karty obowiązkowej nie można pominąć |
-| Wartość majątku | cena nabycia; bez amortyzacji, zmian rynkowych i sprzedaży; miesięczny przychód lub koszt liczony osobno |
-| Zapis | automatyczny, lokalny, jedna partia; przeładowanie nie pomija karty ani nie powtarza wypłaty; nowa gra tylko po potwierdzeniu |
-| Gra na zmianę | 1–8 osób na ekranie (silnik bez limitu); każdy ma osobne finanse i kalendarz; po karcie tura przechodzi dalej; postacie można przygotować tylko przed pierwszą turą partii |
-| Koniec kredytu | po ostatniej racie umowa znika; inne umowy na taki sam zakup zostają |
-| Pensja wylosowanego zawodu | ±20%, zaokrąglona w dół do setek |
-| Gotówka na start | jedna pensja |
-| Koszty domowe | 50% pensji miesięcznie |
 | Urodziny | prezent 500 lub 2000 zł ±20%, w pierwszym tygodniu roku gry |
-| Kategorie tur | małe okazje, duże okazje, zdarzenia, zakupy (wagi 12 / 2 / 6 / 6; z powodu błędu faktycznie ok. 22 / 9 / 45 / 23%) |
-| Zakup za gotówkę | tylko gdy cena jest mniejsza niż połowa salda; inaczej całość na kredyt |
-| Kredyt | cena + 10%, 12 rat |
-| Marzenia | 1 000 000, 1 000 000 i 10 000 000 zł |
+| Marzenia w katalogu | 1 000 000, 1 000 000 i 10 000 000 zł — **do decyzji**, zob. punkt 10 |
+| Zapis | automatyczny, lokalny, jedna partia; przeładowanie nie pomija karty, nie powtarza wypłaty ani kredytu awaryjnego |
 
-## 10. Przyszłe pomysły
+Zapisy sprzed nowej ekonomii wczytują się: dawne kredyty zachowują ratę i liczbę rat (bez dalszych odsetek), a przed pierwszym nadpisaniem powstaje kopia.
+
+## 10. Decyzje robocze do potwierdzenia
+1. **Marzenia** w katalogu są poza zasięgiem zwykłej gry. Propozycje osiągalnych celów są w [AUDIT-E1.4.md](AUDIT-E1.4.md), punkt 7.
+2. **Wygrana za pożyczone:** reguła mówi o gotówce, więc pożyczka może ją dać. Rekomendacja: warunek `gotówka − niespłacony kapitał ≥ cena marzenia`.
+3. **Sprzedaż przed bankructwem:** gdy sprzedaż pokryłaby brak, gra nie kończy partii, tylko wymaga sprzedaży.
+4. **Bank jest dostępny między tygodniami,** nie przy otwartej karcie (kartę finansuje osobna zasada z punktu 5).
+5. **Subskrypcje** kończą się same po określonym czasie; rezygnacji nie ma.
+6. **Pensja nie spada poniżej minimalnej** na rękę przy losowaniu ±20%.
+7. **Odpadnięcie i wygrana w grze wieloosobowej** — jak w punkcie 8.
+
+## 11. Nie wdrożone
+- Handel między graczami; zmiana zawodu; rezygnacja z subskrypcji.
+- Karty wymagające nowych zasad: pożyczanie pieniędzy znajomym, lokaty, mieszkania i domy z kredytem hipotecznym (usunięte z katalogu do czasu osobnych zasad), ubezpieczenia i przeglądy zależne od posiadanych rzeczy.
+- Inflacja, waloryzacja, zmienne stopy, podatki, zdolność kredytowa z historią, symulacja rynku — poza zakresem.
+
+## 12. Przyszłe pomysły
 Niezatwierdzone pomysły; kolejność prac wyznacza wyłącznie backlog w [CHANGELOG.md](CHANGELOG.md).
 
 Z historycznego arkusza `description.xlsx`:

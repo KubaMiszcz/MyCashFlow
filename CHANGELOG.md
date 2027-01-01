@@ -2,7 +2,21 @@
 
 ## [Niewydane] — 0.2.6 (gałąź `release/0.2.6`)
 
+### Nowa ekonomia (E1.4–E1.6)
+- Jeden limit kredytowy: 10 × stałe dochody + 80% wartości rzeczy na sprzedaż; bez limitu rat.
+- Kredyty z ratami od pozostałego kapitału (10 / 12 / 14%), pożyczka gotówkowa w nowej zakładce „Bank”, nadpłaty i spłata całości.
+- Automatyczny kredyt awaryjny, wymuszona sprzedaż przy niedoborze, bankructwo.
+- Sprzedaż rzeczy za 80% wartości; utrata pracy na 1–3 wypłaty.
+- Jedno losowanie kategorii na turę (15 / 10 / 35 / 15 / 25% spokojny tydzień) i nowy katalog kart z cenami na początek 2027 r.
+- Konkretne zawody z pensjami na rękę (źródła w [ECONOMY.md](ECONOMY.md)).
+- Wygrana po uzbieraniu gotówki na marzenie, ekrany końca gry i przekazania tury, odpadanie w hot-seat.
+- Raport: majątek netto, limit, odsetki, zobowiązania, zmiany i miesiące.
+- Zapis w wersji 2 z migracją starych zapisów (dawne kredyty na starych warunkach, kopia oryginału).
+- Po starcie gry nie można zmienić marzenia.
+- Usunięta strona „Top 100” ze zmyślonymi wynikami.
+
 ### Naprawione
+- Napis o wypłacie mieści się na pasku, nagłówki okien zawijają długie tytuły, pola własnego celu nie są ucięte na telefonie.
 - Czytelność na wąskich ekranach: plansza układa się w jedną lub dwie kolumny, nagłówki kart rosną z tekstem, stopka nie zasłania treści, aktywna kategoria ma czytelny kolor.
 - E1.3.8: odliczanie do wypłaty nie zaniża o dzień; pasek miesiąca zaczyna się od zera; edycja wieku przed startem nie przesuwa roku; puste pole wieku lub wartości celu nie psuje stanu; polskie znaki i spójne etykiety; nieucięte etykiety formularza; lokalny obrazek zastępczy zamiast niedziałającego serwisu; stopka pokazuje wersję z `package.json`; podświetlenie bieżącej zakładki; pusta kategoria losowania powtarza rzut (wcześniej mogła dać kartę bez treści).
 - E1.3.7: „Majątek” pokazuje cenę nabycia (wcześniej przy okazjach pokazywał miesięczny przychód lub koszt, np. kawalerka 1500, auto −500).
@@ -48,16 +62,22 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu.
 | E1.1 | Audyt techniczny i funkcjonalny | zakończony |
 | E1.1a | Zabezpieczenie Git i stabilna baza | zakończony |
 | E1.2 | Dokumentacja | zakończony |
-| E1.3 | Naprawa silnika ekonomicznego i testy regresji | zakończony (8 z 8); rozkład losowania przeniesiony do E1.4 |
+| E1.3 | Naprawa silnika ekonomicznego i testy regresji | zakończony (8 z 8) |
 | E1.3a | Modernizacja Angulara, Bootstrapa i zależności | zakończony |
-| E1.4 | Audyt koncepcyjny zawodów, zdarzeń, marzeń i balansu | rekomendacje gotowe ([AUDIT-E1.4.md](AUDIT-E1.4.md)), czekają na zatwierdzenie; zawiera decyzję o losowaniu kategorii |
-| E1.5 | Rozgrywka solo do końca, zapis i historia operacji | zapis i historia gotowe; **pozostają:** bankructwo, realizacja celu, koniec gry |
-| E1.5a | Raport strategii finansowej | wersja podstawowa gotowa |
-| E1.6 | Hot-seat i handel | podstawowy hot-seat gotowy; **pozostaje** handel (wymaga zasad) |
+| E1.4 | Zawody, zdarzenia, kredyty, marzenia i balans | ekonomia, zawody i karty wdrożone; **pozostają:** katalog marzeń i decyzje z CONCEPTS.md, punkt 10 |
+| E1.5 | Rozgrywka solo do końca, zapis i historia operacji | zakończony |
+| E1.5a | Raport strategii finansowej | gotowy; wykresy i porównania — ewentualnie później |
+| E1.6 | Hot-seat i handel | hot-seat z przekazaniem tury i odpadaniem gotowy; **pozostaje** handel (wymaga zasad) |
 | E1.7 | Redesign | |
 | E1.8 | Responsywność mobilna | poprawione drobne usterki; pełne dopracowanie pozostaje |
 | E1.9 | Dystrybucja Android / Google Play | wykonalność oceniona ([MODERNIZATION.md](MODERNIZATION.md)) |
 | Epic II | Dodatkowy tryb i zdarzenia dla młodszych dzieci | odłożony |
+
+## Do zrobienia po E1.4
+- **Kalibracja częstotliwości kart** i kwot po grze z prawdziwymi graczami (symulacja nie zastąpi wyczucia).
+- Osiągalny katalog marzeń (decyzja właściciela).
+- Propozycje kart wymagających nowych zasad: CONCEPTS.md, punkt 11.
+- Redesign, grafiki, pełne dopracowanie telefonu, Capacitor i publikacja (E1.7–E1.9).
 
 ## Przyrosty E1.3 (kolejność zaakceptowana)
 Każdy kończy się zielonym buildem i testami. Żaden nie rozstrzyga reguł otwartych w CONCEPTS.md.

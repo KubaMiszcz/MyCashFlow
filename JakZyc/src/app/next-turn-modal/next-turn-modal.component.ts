@@ -1,7 +1,8 @@
 import { DialogResultEnum } from './../models/constants/dialog-result.enum';
 import { IEvent } from './../models/event.model';
 import { GameService } from './../services/game.service';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { EVENT_TYPES_LIST, IEventType } from './../models/event-type.model';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 
@@ -10,7 +11,7 @@ import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
   templateUrl: './next-turn-modal.component.html',
   styleUrls: ['./next-turn-modal.component.scss']
 })
-export class NextTurnModalComponent implements OnInit {
+export class NextTurnModalComponent implements OnInit, OnDestroy {
   currentEvent: IEvent;
   eventTypes: ReadonlyArray<IEventType> = [];
 
@@ -20,7 +21,9 @@ export class NextTurnModalComponent implements OnInit {
 
 
   @ViewChild('infoCardModal') infoCardModal: any;
-  private modalRef: NgbModalRef;
+  private modalRef?: NgbModalRef;
+  private animation?: ReturnType<typeof setInterval>;
+  private subscriptions = new Subscription();
 
   private minHitCount = 1;
   private hitInterval = 150;
@@ -34,62 +37,62 @@ export class NextTurnModalComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.gameService.showNextTurnModalE$.subscribe(v => {
-      if (v) {
-        this.showModal()
+    this.subscriptions.add(this.gameService.currentEvent$.subscribe(e => this.currentEvent = e));
+    this.subscriptions.add(this.gameService.showNextTurnModalE$.subscribe(show => {
+      if (show) {
+        this.showModal();
       } else {
-        this.closeModal()
+        this.closeModal();
       }
-    });
+    }));
+  }
 
-    this.gameService.currentEvent$.subscribe(e => this.currentEvent = e);
+  ngOnDestroy(): void {
+    this.stopAnimation();
+    this.subscriptions.unsubscribe();
   }
 
   closeModal(): void {
-    this.modalRef.close();
+    this.stopAnimation();
+    this.modalRef?.close();
+    this.modalRef = undefined;
   }
 
+  /** The card cannot be dismissed: it closes only after an explicit decision. */
   showModal() {
+    this.stopAnimation();
     this.eventPickingFinished = false;
-    this.modalRef = this.modalService.open(this.infoCardModal, { ariaLabelledBy: 'modal-basic-title', size: 'lg' });
+    this.modalRef = this.modalService.open(this.infoCardModal, {
+      ariaLabelledBy: 'modal-basic-title',
+      size: 'lg',
+      backdrop: 'static',
+      keyboard: false,
+    });
 
     let idx = 0;
     let cnt = 0;
-    let handle = setInterval(() => {
+    this.animation = setInterval(() => {
       this.activeTypeName = this.eventTypes[idx].name;
       if (cnt > this.minHitCount && this.eventTypes[idx].type === this.currentEvent.type) {
-        clearInterval(handle);
+        this.stopAnimation();
         this.eventPickingFinished = true;
       }
 
-      idx++;
+      idx = (idx + 1) % this.eventTypes.length;
       cnt++;
-
-      if (idx >= this.eventTypes.length) {
-        idx = 0;
-      }
-
     }, this.hitInterval);
   }
 
   onDialogClose(value: DialogResultEnum) {
-    this.gameService.finishTurn(value);
-    this.closeModal();
+    if (this.eventPickingFinished && this.gameService.finishTurn(value)) {
+      this.closeModal();
+    }
   }
 
-  onKeyPressed(event: KeyboardEvent) {
-    if (
-      !this.currentEvent.isRejectable
-      || event.code === "Enter"
-      || event.code === "Space"
-    ) {
-      this.onDialogClose(DialogResultEnum.Accept);
-    }else{
-    // if (event.code === "Escape" && this.currentEvent.isRejectable) {
-    this.onDialogClose(DialogResultEnum.Reject);
+  private stopAnimation(): void {
+    if (this.animation !== undefined) {
+      clearInterval(this.animation);
+      this.animation = undefined;
     }
-
-    
-    this.closeModal();
   }
 }

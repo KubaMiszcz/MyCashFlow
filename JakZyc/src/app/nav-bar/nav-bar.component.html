@@ -34,6 +34,7 @@
           <div class="nav-item">
             <button type="button" name="" id=""
                     class="btn btn-light btn-outline-dark btn-mdd btn-block msb-4 next-turn-btn"
+                    [disabled]="turnPending$ | async"
                     (click)="nextTurn()"><span style="font-size: 2em;">Nastepny tydzien</span>
             </button>
           </div>

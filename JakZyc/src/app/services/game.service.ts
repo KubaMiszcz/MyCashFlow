@@ -27,6 +27,8 @@ export class GameService {
   totalAssets$ = new BehaviorSubject<number>(0);
   showInfoCardE$ = new EventEmitter<IIncome>();
   showNextTurnModalE$ = new EventEmitter<boolean>();
+  /** True from the start of a turn until its card has been resolved. */
+  turnPending$ = new BehaviorSubject<boolean>(false);
 
   eventList: ReadonlyArray<Readonly<IEvent>> = [];
   /** This game's copy of the job catalog; the drawn job carries the player's drawn salary. */
@@ -46,7 +48,13 @@ export class GameService {
     this.currentEvent$.next(this.drawEvent());
   }
 
-  startNewTurn() {
+  /** Moves time by a week and shows its card. Refused while the previous card is unresolved. */
+  startNewTurn(): boolean {
+    if (this.turnPending$.value) {
+      return false;
+    }
+    this.turnPending$.next(true);
+
     const player = this.player$.value;
 
     this.increasePlayerAge(player);
@@ -63,14 +71,22 @@ export class GameService {
 
     this.currentEvent$.next(event);
     this.showNextTurnModalE$.emit(true);
+
+    return true;
   }
 
-  finishTurn(result: DialogResultEnum) {
+  /** Resolves the open card, exactly once. Only an offer marked as rejectable can be rejected. */
+  finishTurn(result: DialogResultEnum): boolean {
+    const currentEvent = this.currentEvent$.value;
+    const refused = result === DialogResultEnum.Reject && !currentEvent.isRejectable;
+    if (!this.turnPending$.value || refused) {
+      return false;
+    }
+    this.turnPending$.next(false);
+
     const player = this.player$.value;
     this.cleanIsNewStatuses(player);
 
-
-    const currentEvent = this.currentEvent$.value;
     if (result === DialogResultEnum.Accept) {
       this.handleWithCurrentEvent(player, currentEvent);
     }
@@ -78,6 +94,8 @@ export class GameService {
     this.updateAndPublishTotalAmounts(player);
 
     this.player$.next(player);
+
+    return true;
   }
 
   /** Switches the job before the game starts and recalculates the starting finances from its salary. */

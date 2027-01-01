@@ -2,24 +2,13 @@ import { DialogResultEnum } from '../models/constants/dialog-result.enum';
 import { EventTypeEnum } from '../models/constants/event-type.enum';
 import { IncomeTypeEnum } from '../models/constants/income-type.enum';
 import { ALL_EVENTS_LIST } from '../models/event.model';
-import { createGame } from '../testing/game-test-setup';
+import { createGame, playCard, playTurns } from '../testing/game-test-setup';
 import { GameService } from './game.service';
 
 // These tests pin down how the engine behaves today; they do not state that every rule is final.
 describe('GameService', () => {
 
   const player = (game: GameService) => game.player$.value;
-
-  const resolve = (game: GameService, eventId: number, result = DialogResultEnum.Accept) => {
-    game.currentEvent$.next({ ...ALL_EVENTS_LIST.find(e => e.id === eventId)! });
-    game.finishTurn(result);
-  };
-
-  const playTurns = (game: GameService, count: number) => {
-    for (let i = 0; i < count; i++) {
-      game.startNewTurn();
-    }
-  };
 
   describe('new game', () => {
     it('should not rename catalog events while initialising', () => {
@@ -78,7 +67,7 @@ describe('GameService', () => {
     it('should change nothing when an offer is rejected', () => {
       const { game } = createGame();
 
-      resolve(game, 1, DialogResultEnum.Reject);
+      playCard(game, 1, DialogResultEnum.Reject);
 
       expect(player(game).totalCash).toBe(1600);
       expect(player(game).assets).toEqual([]);
@@ -87,7 +76,7 @@ describe('GameService', () => {
     it('should apply the value of a one time event to cash', () => {
       const { game } = createGame();
 
-      resolve(game, 26);
+      playCard(game, 26);
 
       expect(player(game).totalCash).toBe(1550);
     });
@@ -95,7 +84,7 @@ describe('GameService', () => {
     it('should pay for a purchase in cash when it costs less than half of it', () => {
       const { game } = createGame();
 
-      resolve(game, 49);
+      playCard(game, 49);
 
       expect(player(game).totalCash).toBe(1500);
       expect(player(game).assets.map(a => a.name)).toEqual(['Toster']);
@@ -104,7 +93,7 @@ describe('GameService', () => {
     it('should finance a purchase with a loan otherwise, and count down its instalments', () => {
       const { game } = createGame();
 
-      resolve(game, 51);
+      playCard(game, 51);
 
       const loan = player(game).expenses[1];
       expect(player(game).totalCash).toBe(1600);
@@ -112,7 +101,7 @@ describe('GameService', () => {
       expect(loan.value).toBe(-92);
       expect(loan.duration).toBe(12);
 
-      playTurns(game, 4);
+      playTurns(game, 3);
 
       expect(loan.duration).toBe(11);
       expect(player(game).totalCash).toBe(1600 + 1600 - 800 - 92);
@@ -122,7 +111,7 @@ describe('GameService', () => {
       const { game } = createGame();
       player(game).totalCash = 100000;
 
-      resolve(game, 1);
+      playCard(game, 1);
 
       expect(player(game).totalCash).toBe(90000);
       expect(game.totalIncomes$.value).toBe(2600);

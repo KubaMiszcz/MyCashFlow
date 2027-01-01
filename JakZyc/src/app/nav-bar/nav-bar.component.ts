@@ -15,6 +15,7 @@ export class NavBarComponent implements OnInit {
   currentPlayer: IPlayer;
 
   monthsList = MONTHS_LIST;
+  turnPending$ = this.gameService.turnPending$;
 
   constructor(
     private gameService: GameService,

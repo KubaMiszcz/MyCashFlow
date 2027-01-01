@@ -1,14 +1,12 @@
 <ng-template #infoCardModal let-modal>
-  <div class="modal-content" (keydown)="onKeyPressed($event)">
+  <div class="modal-content">
 
     <div class="modal-header">
       <h4 class="modal-title" id="modal-basic-title">Nowy Tydzien</h4>
-      <button type="button" class="close" aria-label="Close" (click)="modal.close('Cross click')">
-        <span aria-hidden="true">&times;</span>
-      </button>
     </div>
 
-    <div class="modal-body py-2">
+    <!-- takes the initial focus, so that a stray Enter or Space does not press a decision button -->
+    <div class="modal-body py-2" tabindex="-1" ngbAutofocus>
 
       <div class="row m-0 mt-3 mb-4 p-0 events">
         <div *ngFor="let item of eventTypes" class="event-type-tile card col"
@@ -21,7 +19,8 @@
 
       <div class="col">
         <div *ngIf="currentEvent" class="card-body m-0 p-0" [ngClass]="{ 'blur-event-card' : !eventPickingFinished} ">
-          <app-event-card [event]="currentEvent" (result)="onDialogClose($event)"></app-event-card>
+          <app-event-card [event]="currentEvent" [disabled]="!eventPickingFinished"
+                          (result)="onDialogClose($event)"></app-event-card>
         </div>
       </div>
     </div>

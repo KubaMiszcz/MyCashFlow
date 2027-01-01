@@ -10,6 +10,7 @@ import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 })
 export class EventCardComponent implements OnInit {
   @Input() event: IEvent = new Event();
+  @Input() disabled = false;
   @Output() result = new EventEmitter<DialogResultEnum>();
 
   constructor(

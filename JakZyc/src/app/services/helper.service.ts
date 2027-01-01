@@ -1,4 +1,3 @@
-import _ from 'lodash';
 import { Injectable } from '@angular/core';
 
 
@@ -16,11 +15,5 @@ export class HelperService {
 
   sumProperties(list: readonly any[], propName: string) {
     return list.reduce((sum, current) => sum + current[propName], 0);
-  }
-
-  removeFromArrayByProp<T>(array: T[], propName: string, value: any): T[] {
-    const list = _.reject(array, { [propName]: value }) as T[];
-
-    return list;
   }
 }

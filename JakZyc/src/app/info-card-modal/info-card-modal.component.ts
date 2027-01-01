@@ -1,10 +1,8 @@
 import { IIncome } from './../models/income.model';
-import { IPlayer } from './../models/player.model';
 import { IEvent, Event } from '../models/event.model';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { GameService } from '../services/game.service';
-import { GameSettingsService } from '../services/game-settings.service';
 import { IncomeTypeEnum } from '../models/constants/income-type.enum';
 
 @Component({
@@ -22,29 +20,26 @@ export class InfoCardModalComponent implements OnInit {
   payLoanButtonLabel = '';
 
 
-  private player: IPlayer;
+  private loanId?: number;
   private modalRef: NgbModalRef;
 
 
   constructor(
     private gameService: GameService,
     private modalService: NgbModal,
-    private gameSettingsService: GameSettingsService,
-
   ) { }
 
   ngOnInit(): void {
     this.gameService.showInfoCardE$.subscribe(income => {
       this.eventInfo = this.gameService.describeItem(income);
       this.hasEventLoan = income?.type === IncomeTypeEnum.Loan;
+      this.loanId = income?.loanId;
       if (this.hasEventLoan) {
-        this.isLoanPayable = this.getIsLoanPayable(income);
+        this.isLoanPayable = this.gameService.canPayOffLoan(income.loanId!);
         this.payLoanButtonLabel = this.getPayLoanButtonLabel(income);
       }
       this.showModal();
     })
-
-    this.gameService.player$.subscribe(p => this.player = p);
   }
 
   showModal() {
@@ -52,7 +47,9 @@ export class InfoCardModalComponent implements OnInit {
   }
 
   onPayLoan() {
-    this.gameService.payLoanForEvent(this.eventInfo);
+    if (this.loanId !== undefined) {
+      this.gameService.payOffLoan(this.loanId);
+    }
     this.modalRef.close();
   }
 
@@ -62,15 +59,9 @@ export class InfoCardModalComponent implements OnInit {
 
 
 
-  private getIsLoanPayable(income: IIncome): boolean {
-    let loanValue = Math.abs(income?.value! * income.duration!);
-    let availableCash = this.player.totalCash * (1 - this.gameSettingsService.personalExpensesRate);
-    return availableCash > loanValue;
-  }
-
   private getPayLoanButtonLabel(income: IIncome): string {
-    return this.getIsLoanPayable(income) ?
-      'Spłac pozostale ' + Math.round(income?.value! * income?.duration!) + 'PLN kredytu'
+    return this.isLoanPayable ?
+      'Spłac pozostale ' + Math.round(this.gameService.getLoanPayoffAmount(income)) + 'PLN kredytu'
       : 'Za malo kasy zeby splacic kredyt';
   }
 

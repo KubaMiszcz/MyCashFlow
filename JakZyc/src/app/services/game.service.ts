@@ -125,18 +125,35 @@ export class GameService {
     this.showInfoCardE$.emit(value);
   }
 
-  payLoanForEvent(event: IEvent) {
-    const player = this.player$.value;
-    const income = player.expenses.find(e => e.relatedEventId === event.id);
-    if (income?.value && income?.duration) {
-      player.totalCash += income?.value * income?.duration;
-    }
-
-    player.expenses = this.helperService.removeFromArrayByProp<IIncome>(player.expenses, 'name', income?.name);
+  /** What is still owed on a loan: all of its remaining instalments. */
+  getLoanPayoffAmount(loan: IIncome): number {
+    return Math.abs(loan.value * (loan.duration ?? 0));
   }
 
+  /** The only rule deciding whether a loan may be repaid early; the screens ask it too. */
+  canPayOffLoan(loanId: number): boolean {
+    const loan = this.findLoan(loanId);
+    const availableCash = this.player$.value.totalCash * (1 - this.gameSettingsService.personalExpensesRate);
 
+    return !!loan && availableCash > this.getLoanPayoffAmount(loan);
+  }
 
+  /** Repays one contract in full. Does nothing, and returns false, when the rule does not allow it. */
+  payOffLoan(loanId: number): boolean {
+    if (!this.canPayOffLoan(loanId)) {
+      return false;
+    }
+
+    const player = this.player$.value;
+    const loan = this.findLoan(loanId)!;
+    player.totalCash -= this.getLoanPayoffAmount(loan);
+    player.expenses = player.expenses.filter(e => e !== loan);
+
+    this.updateAndPublishTotalAmounts(player);
+    this.player$.next(player);
+
+    return true;
+  }
 
 
 
@@ -148,6 +165,10 @@ export class GameService {
   /////////////////////       PRIVATE      /////////////////////////
   /////////////////////                    /////////////////////////
   //////////////////////////////////////////////////////////////////
+
+  private findLoan(loanId: number): IIncome | undefined {
+    return this.player$.value.expenses.find(e => e.type === IncomeTypeEnum.Loan && e.loanId === loanId);
+  }
 
   private updateAndPublishTotalAmounts(player: IPlayer) {
     this.totalIncomes$.next(this.helperService.sumValues(player.incomes));

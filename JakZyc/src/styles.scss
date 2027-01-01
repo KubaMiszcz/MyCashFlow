@@ -49,7 +49,8 @@ body {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    height: 2em;
+    flex-wrap: wrap;
+    min-height: 2em; // grows when a long title or amount wraps
     padding: 0.5em;
     border-bottom: 1px solid #007bfb;
     border-radius: 8px 8px 0 0;
@@ -101,4 +102,9 @@ body {
 .align-items-right {
   display: flex;
   justify-content: flex-end;
+}
+
+// keeps the end of a page above the fixed footer
+app-root > .container-fluid {
+  padding-bottom: 1.5rem !important;
 }

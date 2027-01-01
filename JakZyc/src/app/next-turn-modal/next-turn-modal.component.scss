@@ -9,6 +9,8 @@
   align-content: space-between;
 
   .event-type-tile {
+    min-width: 0;
+    text-align: center;
     padding: 0px;
     margin: 0 0.25em 0 0.25em;
     height: 5em;
@@ -16,7 +18,20 @@
 
   .active-tile {
     background-color: red;
-    color: green;
+    color: white; // green on red could not be read
+    font-weight: bold;
+  }
+}
+
+@media (max-width: 575px) {
+  .events {
+    flex-wrap: wrap;
+
+    .event-type-tile {
+      flex: 1 1 40%;
+      margin-bottom: 0.5em;
+      height: 3.5em;
+    }
   }
 }
 

@@ -3,6 +3,7 @@
 ## [Niewydane] — 0.2.6 (gałąź `release/0.2.6`)
 
 ### Naprawione
+- Czytelność na wąskich ekranach: plansza układa się w jedną lub dwie kolumny, nagłówki kart rosną z tekstem, stopka nie zasłania treści, aktywna kategoria ma czytelny kolor.
 - E1.3.8: odliczanie do wypłaty nie zaniża o dzień; pasek miesiąca zaczyna się od zera; edycja wieku przed startem nie przesuwa roku; puste pole wieku lub wartości celu nie psuje stanu; polskie znaki i spójne etykiety; nieucięte etykiety formularza; lokalny obrazek zastępczy zamiast niedziałającego serwisu; stopka pokazuje wersję z `package.json`; podświetlenie bieżącej zakładki; pusta kategoria losowania powtarza rzut (wcześniej mogła dać kartę bez treści).
 - E1.3.7: „Majątek” pokazuje cenę nabycia (wcześniej przy okazjach pokazywał miesięczny przychód lub koszt, np. kawalerka 1500, auto −500).
 - E1.3.6: nie można zacząć tury przed rozstrzygnięciem poprzedniej; karta działa raz; obowiązkowej karty nie da się odrzucić, zamknąć krzyżykiem, klawiszem Escape ani kliknięciem w tło; przypadkowy klawisz nie podejmuje decyzji (wcześniej dowolny klawisz ją podejmował); przyciski są nieaktywne do końca animacji.
@@ -47,14 +48,14 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu.
 | E1.1a | Zabezpieczenie Git i stabilna baza | zakończony |
 | E1.2 | Dokumentacja | zakończony |
 | E1.3 | Naprawa silnika ekonomicznego i testy regresji | zakończony (8 z 8); rozkład losowania przeniesiony do E1.4 |
-| E1.3a | Modernizacja Angulara, Bootstrapa i zależności | |
+| E1.3a | Modernizacja Angulara, Bootstrapa i zależności | ocena gotowa ([MODERNIZATION.md](MODERNIZATION.md)), migracja czeka na zgodę |
 | E1.4 | Audyt koncepcyjny zawodów, zdarzeń, marzeń i balansu | rekomendacje gotowe ([AUDIT-E1.4.md](AUDIT-E1.4.md)), czekają na zatwierdzenie; zawiera decyzję o losowaniu kategorii |
 | E1.5 | Rozgrywka solo do końca, zapis i historia operacji | zapis i historia gotowe; **pozostają:** bankructwo, realizacja celu, koniec gry |
 | E1.5a | Raport strategii finansowej | wersja podstawowa gotowa |
 | E1.6 | Hot-seat i handel | podstawowy hot-seat gotowy; **pozostaje** handel (wymaga zasad) |
 | E1.7 | Redesign | |
-| E1.8 | Responsywność mobilna | |
-| E1.9 | Dystrybucja Android / Google Play | |
+| E1.8 | Responsywność mobilna | poprawione drobne usterki; pełne dopracowanie pozostaje |
+| E1.9 | Dystrybucja Android / Google Play | wykonalność oceniona ([MODERNIZATION.md](MODERNIZATION.md)) |
 | Epic II | Dodatkowy tryb i zdarzenia dla młodszych dzieci | odłożony |
 
 ## Przyrosty E1.3 (kolejność zaakceptowana)

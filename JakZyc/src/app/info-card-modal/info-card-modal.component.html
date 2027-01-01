@@ -4,9 +4,7 @@
 
     <div class="card-headesr modal-header">
       <h4 class="modal-title" id="modal-basic-title">{{eventInfo?.type || 'Stała pozycja'}}</h4>
-      <button type="button" class="close" aria-label="Close" (click)="closeModal('Cross click')">
-        <span aria-hidden="true">&times;</span>
-      </button>
+      <button type="button" class="btn-close ms-auto" aria-label="Zamknij" (click)="closeModal()"></button>
     </div>
 
     <div class="card-bosdy modal-body">
@@ -23,10 +21,12 @@
           <div class="col event-description my-2">
             <p class="mx-4">{{eventInfo.description}}</p>
           </div>
-          <div *ngIf="eventInfo?.monthlyProfit" class="col d-flex justify-content-end">
+          @if (eventInfo?.monthlyProfit) {
+<div class="col d-flex justify-content-end">
             <p class="event-description">Miesięczny {{( eventInfo?.monthlyProfit ?? 0) >=0 ? ' dochód' : 'wydatek'}}:
               {{eventInfo?.monthlyProfit | plnPipe}}</p>
           </div>
+}
           <div class="col d-flex justify-content-end">
             <p class="event-value">Wartość: {{eventInfo?.value | plnPipe}}</p>
           </div>
@@ -37,7 +37,8 @@
 
 
     <div class="card-footer modal-footer p-2">
-      <button *ngIf="hasEventLoan" type="button" name="" id=""
+      @if (hasEventLoan) {
+<button type="button" name="" id=""
               class="col btn btn-md btn-blxock"
               [ngClass]="{ 
                 'btn-outline-secondary' : !isLoanPayable,
@@ -46,9 +47,10 @@
               (click)="onPayLoan()" [disabled]="!isLoanPayable">
               {{payLoanButtonLabel}}
       </button>
+}
       <button type="button" name="" id=""
               class="col-4 btn btn-outline-success btn-md btn-blxock"
-              (click)="closeModal('OK')">
+              (click)="closeModal()">
         OK
       </button>
     </div>

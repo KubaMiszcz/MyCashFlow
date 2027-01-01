@@ -8,23 +8,11 @@ Gracz ma zawód i marzenie, co miesiąc dostaje pensję i ponosi koszty, a co ty
 
 ## Wymagania
 
-- Node.js **14.21.3** (zapisany w [`JakZyc/.nvmrc`](JakZyc/.nvmrc)); npm 6 jest dostarczany razem z nim.
-- Chrome (do testów).
-- Połączenie z internetem: Bootstrap i Font Awesome są pobierane z CDN.
+- Node.js **24** (wersja w [`JakZyc/.nvmrc`](JakZyc/.nvmrc)); obsługiwany zakres to `^22.22.3 || ^24.15.0 || >=26`.
 
-Node 14 nie jest już wspierany. To stan przejściowy do czasu modernizacji (E1.3a). Nowsze wersje Node nie są obsługiwane przez Angular 12 (np. na Node 24 build się wywraca).
+Po zainstalowaniu zależności gra, build i testy działają bez internetu.
 
 ## Uruchomienie
-
-Polecenia dla PowerShell z [nvm-windows](https://github.com/coreybutler/nvm-windows). Ustawienie `PATH` działa tylko w bieżącym oknie i nie zmienia globalnej wersji Node.
-
-```powershell
-nvm install 14.21.3
-```
-
-```powershell
-$env:PATH = "$env:APPDATA\nvm\v14.21.3;$env:PATH"
-```
 
 ```powershell
 cd JakZyc
@@ -40,7 +28,7 @@ npm start
 
 Gra działa pod adresem <http://localhost:4200/>.
 
-## Build i testy
+## Build, testy i lint
 
 W katalogu `JakZyc/`:
 
@@ -49,16 +37,14 @@ npm run build
 ```
 
 ```powershell
-npm test -- --watch=false --browsers=ChromeHeadless
+npm test -- --watch=false
 ```
-
-Wynik builda trafia do `JakZyc/dist/`. Build zgłasza ostrzeżenie o przekroczeniu budżetu 500 kB (znane, nie blokuje).
-
-Lint (TSLint, obecnie zgłasza wiele naruszeń):
 
 ```powershell
-npx tslint -c tslint.json "src/**/*.ts"
+npm run lint
 ```
+
+Testy działają w Vitest i jsdom (przeglądarka nie jest potrzebna). Wynik builda trafia do `JakZyc/dist/JakZyc/browser/`.
 
 ## Dokumentacja
 

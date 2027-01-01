@@ -1,11 +1,13 @@
 import { IIncome } from './../models/income.model';
 import { IEvent, Event } from '../models/event.model';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { GameService } from '../services/game.service';
 import { IncomeTypeEnum } from '../models/constants/income-type.enum';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-info-card-modal',
   templateUrl: './info-card-modal.component.html',
   styleUrls: ['./info-card-modal.component.scss']
@@ -53,7 +55,7 @@ export class InfoCardModalComponent implements OnInit {
     this.modalRef.close();
   }
 
-  closeModal(value: any) {
+  closeModal() {
     this.modalRef.close();
   }
 

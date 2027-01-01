@@ -15,7 +15,7 @@ describe('new game button', () => {
 
   it('should keep the current game when the player does not confirm', () => {
     const { game, page } = playedPage();
-    spyOn(window, 'confirm').and.returnValue(false);
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
 
     page.onNewGame();
 
@@ -24,13 +24,13 @@ describe('new game button', () => {
 
   it('should start over and refresh the form after confirmation', () => {
     const { game, page } = playedPage();
-    spyOn(window, 'confirm').and.returnValue(true);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
 
     page.onNewGame();
 
     expect(game.player$.value.turnsPlayed).toBe(0);
     expect(page.player).toBe(game.player$.value);
     expect(page.jobList).toBe(game.jobOffers);
-    expect(page.isEditionDisabled()).toBeFalse();
+    expect(page.isEditionDisabled()).toBe(false);
   });
 });

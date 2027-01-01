@@ -1,12 +1,14 @@
 import { DialogResultEnum } from './../models/constants/dialog-result.enum';
 import { IEvent } from './../models/event.model';
 import { GameService } from './../services/game.service';
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { EVENT_TYPES_LIST, IEventType } from './../models/event-type.model';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-next-turn-modal',
   templateUrl: './next-turn-modal.component.html',
   styleUrls: ['./next-turn-modal.component.scss']

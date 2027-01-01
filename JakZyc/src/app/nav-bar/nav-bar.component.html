@@ -2,12 +2,12 @@
   <div class="container-fluid">
     <a class="navbar-brand" href="#">Jak żyć?</a>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <button class="navbar-toggler" type="button" aria-controls="navbarSupportedContent" aria-label="Pokaż menu"
+            [attr.aria-expanded]="menuOpen" (click)="menuOpen = !menuOpen">
       <span class="navbar-toggler-icon"></span>
     </button>
 
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+    <div class="collapse navbar-collapse" id="navbarSupportedContent" [class.show]="menuOpen" (click)="menuOpen = false">
       <div class="col navbar-nav me-auto mb-2 mb-lg-0">
 
         <div class="col-3">
@@ -33,9 +33,9 @@
         <div class="col-6 my-auto">
           <div class="nav-item">
             <button type="button" name="" id=""
-                    class="btn btn-light btn-outline-dark btn-mdd btn-block msb-4 next-turn-btn"
+                    class="btn btn-light btn-outline-dark w-100 next-turn-btn"
                     [disabled]="turnPending$ | async"
-                    (click)="nextTurn()"><span style="font-size: 2em;">Następny tydzień</span>
+                    (click)="nextTurn()"><span class="fs-2">Następny tydzień</span>
             </button>
           </div>
 

@@ -1,11 +1,13 @@
 import { GameService } from './../services/game.service';
-import { GameGoal, GAME_GOALS_LIST, IGameGoal } from './../models/goal.model';
+import { GameGoal, GAME_GOALS_LIST } from './../models/goal.model';
 import { IPlayer } from './../models/player.model';
 import { IJob } from './../models/job.model';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-player-info-page',
   templateUrl: './player-info-page.component.html',
   styleUrls: ['./player-info-page.component.scss']

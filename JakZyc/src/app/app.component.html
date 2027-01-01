@@ -4,11 +4,15 @@
     <app-nav-bar></app-nav-bar>
   </div>
 
-  <div class="alert alert-warning m-2" role="alert" *ngIf="saveProblem$ | async as problem">
+  @if (saveProblem$ | async; as problem) {
+<div class="alert alert-warning m-2" role="alert">
     {{saveMessages[problem]}}
   </div>
+}
 
-  <div class="alert alert-info m-2 py-1 text-center turn-of" *ngIf="turnOf$ | async as turnOf">{{turnOf}}</div>
+  @if (turnOf$ | async; as turnOf) {
+<div class="alert alert-info m-2 py-1 text-center turn-of">{{turnOf}}</div>
+}
 
   <div class="col p-4">
     <router-outlet></router-outlet>

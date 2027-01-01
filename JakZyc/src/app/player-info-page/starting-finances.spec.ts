@@ -60,7 +60,7 @@ describe('starting finances', () => {
   it('should restore the drawn salary after several job changes, without drawing again', () => {
     const { game, random } = drawArchitect();
     const page = openPage(game);
-    const roll = spyOn(random, 'random').and.callThrough();
+    const roll = vi.spyOn(random, 'random');
 
     select(page, DIRECTOR);
     select(page, JANITOR);
@@ -88,7 +88,7 @@ describe('starting finances', () => {
     expect(player.name).toBe('Ola');
     expect(player.age).toEqual({ year: 33, month: 0, day: 1 });
     expect(player.goal!.name).toBe('Rower');
-    expect(page.isEditionDisabled()).toBeFalse();
+    expect(page.isEditionDisabled()).toBe(false);
   });
 
   it('should not change job or finances once the game has started', () => {

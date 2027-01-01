@@ -1,10 +1,12 @@
 import { MONTHS_LIST } from '../models/constants/monthsList';
-import { Component, OnInit } from '@angular/core';
-import { IAge, Age } from '../models/age.model';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Age } from '../models/age.model';
 import { GameService } from '../services/game.service';
 import { IPlayer } from '../models/player.model';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-nav-bar',
   templateUrl: './nav-bar.component.html',
   styleUrls: ['./nav-bar.component.scss']
@@ -14,11 +16,10 @@ export class NavBarComponent implements OnInit {
   currentPlayer: IPlayer;
 
   monthsList = MONTHS_LIST;
+  /** The menu collapses on narrow screens. */
+  menuOpen = false;
+  private gameService = inject(GameService);
   turnPending$ = this.gameService.turnPending$;
-
-  constructor(
-    private gameService: GameService,
-  ) { }
 
   ngOnInit(): void {
     this.gameService.player$.subscribe(p => {

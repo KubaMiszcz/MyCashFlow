@@ -5,9 +5,7 @@ Reguły gry opisuje [CONCEPTS.md](CONCEPTS.md). Tu jest implementacja.
 ## A. Stan obecny (0.2.6 w przygotowaniu)
 
 ### Technologia
-Angular 12.2, TypeScript 4.3, RxJS 6.6, `ng-bootstrap` 10, lodash. Testy: Karma + Jasmine. Aplikacja czysto przeglądarkowa: bez backendu i kont; zapis lokalny w przeglądarce.
-
-Bootstrap jest ładowany dwukrotnie: 4.6.1 z SCSS (`styles.scss`) i 5.1.3 (CSS i JS) z CDN w `index.html`. Font Awesome 5 z CDN.
+Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `Eager`), TypeScript 6.0, RxJS 7.8, Bootstrap 5.3 i `ng-bootstrap` 21, Font Awesome 7 — wszystko z npm, bez CDN. Build: `@angular/build:application`. Testy: Vitest + jsdom. Lint: ESLint z `angular-eslint`. Aplikacja czysto przeglądarkowa: bez backendu i kont; zapis lokalny w przeglądarce.
 
 ### Struktura `JakZyc/src/app`
 | Element | Rola |
@@ -79,16 +77,17 @@ Uwaga do audytu E1.1: brak możliwości odmowy zakupów jest **zamierzoną** mec
 
 ### Decyzje techniczne
 - Angular i TypeScript zostają; bez przejścia na Blazor lub Vanilla JS.
-- Node 14.21.3 to **tymczasowe** środowisko zgodności ze starym Angularem, do usunięcia w E1.3a. Wybrany, bo to najnowsza linia oficjalnie zgodna z Angular 12.2, a jej npm 6 nie przepisuje lockfile (`lockfileVersion: 1`).
-- TypeScript przypięty jako `~4.3.5`: Angular 12.2 wymaga `<4.4`.
+- Migracja z Angular 12 (E1.3a) przeniosła kod do nowej konfiguracji bez zmiany zachowania. `NgModule` i wstrzykiwanie przez konstruktor zostają; standalone i signals to osobna, opcjonalna praca.
+- TypeScript przypięty jako `~6.0`: Angular 22 przyjmuje tylko tę linię.
+- Zapisy sprzed migracji pilnuje test z prawdziwym zapisem 0.2.6 (`testing/fixtures/`).
 
 ## B. Planowane (niezaimplementowane)
 
 ### Silnik
 Pozostaje: wydzielenie reguł finansowych z `GameService` do czystego TypeScriptu; kredyt z rozbiciem na kapitał i odsetki; szacowana wartość aktywa i sprzedaż; utrata pracy; bankructwo, realizacja marzenia i koniec gry (po decyzjach z E1.4).
 
-### Modernizacja (E1.3a)
-Ocena i proponowana kolejność: [MODERNIZATION.md](MODERNIZATION.md). Pomysł z notatek: `IDeal` jako osobny typ okazji, domyślnie odrzucalny.
+### Po modernizacji
+Pomysł z notatek: `IDeal` jako osobny typ okazji, domyślnie odrzucalny.
 
 ### Handel w hot-seat (E1.6)
 Przekazywanie kart i okazji między graczami — po ustaleniu zasad. Bez multiplayera sieciowego.

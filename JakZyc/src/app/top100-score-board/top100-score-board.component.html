@@ -17,13 +17,15 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let item of top100" class="d-flex justify-content-between">
+          @for (item of top100; track item) {
+<tr class="d-flex justify-content-between">
             <td class="col-1 py-0 d-flex justify-content-center">{{item.placeNumber}}</td>
             <td class="col-2 py-0 d-flex justify-content-center">{{item.player.name}}</td>
             <td class="col-2 py-0 d-flex justify-content-end">{{item.totalCash | plnPipe}}</td>
             <td class="col-4 py-0 d-flex justify-content-center">{{item.goal?.name}}</td>
             <td class="col-3 py-0 d-flex justify-content-center">{{item.date}}</td>
           </tr>
+}
         </tbody>
       </table>
     </div>

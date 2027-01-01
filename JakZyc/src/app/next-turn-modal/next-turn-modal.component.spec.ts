@@ -1,4 +1,4 @@
-import { ComponentFixture, discardPeriodicTasks, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 import { EventCardComponent } from '../event-card/event-card.component';
@@ -16,6 +16,7 @@ describe('next turn modal', () => {
   let fixture: ComponentFixture<NextTurnModalComponent>;
 
   beforeEach(() => {
+    vi.useFakeTimers();
     game = createGame(new FakeRandom(), {
       imports: [NgbModule],
       declarations: [NextTurnModalComponent, EventCardComponent, PlnPipePipe],
@@ -24,7 +25,10 @@ describe('next turn modal', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => TestBed.inject(NgbModal).dismissAll());
+  afterEach(() => {
+    TestBed.inject(NgbModal).dismissAll();
+    vi.useRealTimers();
+  });
 
   const dialog = () => document.querySelector('ngb-modal-window') as HTMLElement | null;
   const buttons = () => Array.from(dialog()!.querySelectorAll('button')) as HTMLButtonElement[];
@@ -32,7 +36,8 @@ describe('next turn modal', () => {
   const cash = () => game.player$.value.totalCash;
 
   const render = (ms = 0) => {
-    tick(ms);
+    vi.advanceTimersByTime(ms);
+    TestBed.tick(); // checks the views attached outside the fixture, like the modal window
     fixture.detectChanges();
   };
 
@@ -46,8 +51,7 @@ describe('next turn modal', () => {
 
   const finish = () => {
     TestBed.inject(NgbModal).dismissAll();
-    flush();
-    discardPeriodicTasks();
+    vi.clearAllTimers();
   };
 
   const press = (target: HTMLElement, key: string) => {
@@ -55,7 +59,7 @@ describe('next turn modal', () => {
     render(500);
   };
 
-  it('should stay open and unresolved on Escape, other keys and backdrop clicks', fakeAsync(() => {
+  it('should stay open and unresolved on Escape, other keys and backdrop clicks', () => {
     startTurn(CINEMA);
     render(ANIMATION_MS);
 
@@ -69,38 +73,38 @@ describe('next turn modal', () => {
     expect(dialog()).not.toBeNull();
     expect(cash()).toBe(1600);
     finish();
-  }));
+  });
 
-  it('should offer only explicit decision buttons, with no close cross', fakeAsync(() => {
+  it('should offer only explicit decision buttons, with no close cross', () => {
     startTurn();
     render(ANIMATION_MS);
 
     expect(buttons().map(b => b.textContent!.trim())).toEqual(['Odrzuć', 'OK']);
     finish();
-  }));
+  });
 
-  it('should not put the keyboard focus on a decision button', fakeAsync(() => {
+  it('should not put the keyboard focus on a decision button', () => {
     startTurn();
     render(ANIMATION_MS);
 
     expect(document.activeElement?.tagName).not.toBe('BUTTON');
     finish();
-  }));
+  });
 
-  it('should not accept a decision before the card is revealed', fakeAsync(() => {
+  it('should not accept a decision before the card is revealed', () => {
     startTurn(CINEMA);
 
     button('OK').click();
     render(100);
 
-    expect(button('OK').disabled).toBeTrue();
+    expect(button('OK').disabled).toBe(true);
     expect(cash()).toBe(1600);
     render(ANIMATION_MS);
-    expect(button('OK').disabled).toBeFalse();
+    expect(button('OK').disabled).toBe(false);
     finish();
-  }));
+  });
 
-  it('should resolve a card once on a double click and close', fakeAsync(() => {
+  it('should resolve a card once on a double click and close', () => {
     startTurn(CINEMA);
     render(ANIMATION_MS);
 
@@ -111,10 +115,10 @@ describe('next turn modal', () => {
 
     expect(cash()).toBe(1550);
     expect(dialog()).toBeNull();
-    flush();
-  }));
+    vi.clearAllTimers();
+  });
 
-  it('should show the same card again after a reload', fakeAsync(() => {
+  it('should show the same card again after a reload', () => {
     startTurn(CINEMA);
     render(ANIMATION_MS);
     TestBed.inject(NgbModal).dismissAll();
@@ -129,14 +133,15 @@ describe('next turn modal', () => {
 
     expect(dialog()!.textContent).toContain('Kino');
     finish();
-  }));
+  });
 
-  it('should leave no animation timer behind when destroyed', fakeAsync(() => {
+  it('should leave no animation timer behind when destroyed', () => {
     startTurn();
 
     fixture.destroy();
     TestBed.inject(NgbModal).dismissAll();
-    tick(1000); // lets the window's own closing transition finish
-    // fakeAsync fails the test if the drawing animation interval is still scheduled here
-  }));
+    vi.advanceTimersByTime(1000); // lets the window's own closing transition finish
+
+    expect(vi.getTimerCount()).toBe(0); // the drawing animation interval is gone
+  });
 });

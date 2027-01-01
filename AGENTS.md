@@ -44,8 +44,6 @@ Wersja aplikacji jest w `JakZyc/package.json`. Zmienia się przy wydaniu, za zgo
 
 ## Testowanie
 
-Node 14 służy wyłącznie tymczasowej zgodności z Angular 12; nie dostosowuj do niego nowych rozwiązań (zniknie w E1.3a).
-
 - Przed zgłoszeniem zmiany jako gotowej: `npm run build` i testy na Node z `.nvmrc`.
 - Poprawka błędu ma test regresji, który przed poprawką nie przechodzi.
 - Nie wyłączaj, nie pomijaj i nie osłabiaj testów, żeby przeszły.

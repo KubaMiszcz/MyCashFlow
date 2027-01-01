@@ -1,15 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { map } from 'rxjs/operators';
 
 import { GameService } from '../services/game.service';
 import { buildReport } from './financial-report';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-report-page',
   templateUrl: './report-page.component.html',
 })
 export class ReportPageComponent {
+  private gameService = inject(GameService);
   report$ = this.gameService.player$.pipe(map(buildReport));
-
-  constructor(private gameService: GameService) { }
 }

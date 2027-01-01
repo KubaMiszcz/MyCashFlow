@@ -45,7 +45,7 @@ describe('financial report', () => {
     const report = buildReport(game.player$.value);
 
     expect(report.months.map(m => m.month)).toEqual([1, 2, 3, 4, 5]);
-    expect(report.recent).toEqual(jasmine.objectContaining({ months: 3, cards: 0, paydays: 2400, biggestSpending: [] }));
+    expect(report.recent).toEqual(expect.objectContaining({ months: 3, cards: 0, paydays: 2400, biggestSpending: [] }));
   });
 
   it('should render on its own screen', () => {

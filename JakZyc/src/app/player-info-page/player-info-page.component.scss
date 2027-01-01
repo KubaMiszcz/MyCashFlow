@@ -1,18 +1,13 @@
 .input-group {
   flex-wrap: nowrap; // a label and its field stay on one line
 
-  .input-group-prepend,
   > .input-group-text:first-child {
     flex: 0 0 auto;
-    width: auto; // Bootstrap 4 gives .col a full width
+    width: auto; // .col would take the whole line
     white-space: nowrap;
   }
 
-  .input-group-prepend > .input-group-text {
-    height: 100%;
-  }
-
-  > :not(.input-group-prepend):not(:first-child) {
+  > :not(:first-child) {
     flex: 1 1 0;
     width: 1%;
     min-width: 0;

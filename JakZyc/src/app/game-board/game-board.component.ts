@@ -1,9 +1,11 @@
 import { IIncome } from './../models/income.model';
 import { IPlayer } from './../models/player.model';
 import { GameService } from './../services/game.service';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-game-board',
   templateUrl: './game-board.component.html',
   styleUrls: ['./game-board.component.scss']

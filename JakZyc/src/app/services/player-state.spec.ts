@@ -85,8 +85,8 @@ describe('player state', () => {
     const [salary] = game.player$.value.incomes;
     const [costs] = game.player$.value.expenses;
 
-    expect(game.describeItem(salary)).toEqual(jasmine.objectContaining({ name: 'Wypłata', value: 1600, monthlyProfit: 1600 }));
-    expect(game.describeItem(costs)).toEqual(jasmine.objectContaining({ name: 'Wydatki domowe', value: -800, monthlyProfit: -800 }));
+    expect(game.describeItem(salary)).toEqual(expect.objectContaining({ name: 'Wypłata', value: 1600, monthlyProfit: 1600 }));
+    expect(game.describeItem(costs)).toEqual(expect.objectContaining({ name: 'Wydatki domowe', value: -800, monthlyProfit: -800 }));
   });
 
   it('should show the catalog price on the information card of a purchase', () => {

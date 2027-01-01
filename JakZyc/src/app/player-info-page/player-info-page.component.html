@@ -1,15 +1,19 @@
 <div class="container-fluid d-flex justify-content-center">
 
-  <form class="card col-12 col-md-9 col-lg-6 pt-3">
+  <form class="card col-12 col-md-9 col-lg-6 pt-3 px-3">
 
-    <div class="mb-3 d-flex flex-wrap players" *ngIf="players.length > 1">
-      <button type="button" class="btn btn-sm mr-1 mb-1" *ngFor="let p of players; let i = index"
+    @if (players.length > 1) {
+<div class="mb-3 d-flex flex-wrap players">
+      @for (p of players; track p; let i = $index) {
+<button type="button" class="btn btn-sm me-1 mb-1"
               [ngClass]="i === currentSeat ? 'btn-primary' : 'btn-outline-primary'"
               [disabled]="isEditionDisabled() && i !== currentSeat"
               (click)="selectPlayer(i)">
         {{i + 1}}. {{p.name}}
       </button>
+}
     </div>
+}
 
 
     <div class="row mb-4">
@@ -24,9 +28,7 @@
 
           <div class="col-12">
             <div class="input-group mb-3">
-              <div class="input-group-prepend input-group-label-name">
                 <span class="input-group-text " id="basic-addon1">Imię:</span>
-              </div>
               <input [(ngModel)]="player.name" [ngModelOptions]="{standalone: true}"
                      type="text" class="form-control text-align-center input-group-label-value" placeholder="Wpisz imię" aria-label="Username"
                      aria-describedby="basic-addon1">
@@ -36,9 +38,7 @@
 
           <div class="col-12">
             <div class="input-group mb-3">
-              <div class="input-group-prepend input-group-label-name">
                 <span class="input-group-text " id="basic-addon1">Wiek:</span>
-              </div>
               <input [(ngModel)]="player.age.year" [ngModelOptions]="{standalone: true}"
                      type="number" class="form-control text-align-right input-group-label-value" placeholder="Wpisz wiek" aria-label="Username"
                      aria-describedby="basic-addon1"
@@ -56,13 +56,13 @@
 
           <div class="col-12">
             <div class="input-group mb-3">
-              <div class="input-group-prepend input-group-label-name">
                 <label class="input-group-text" for="inputGroupSelect01">Zawód:</label>
-              </div>
-              <select class="custom-select text-align-center input-group-label-value" id="inputGroupSelect01"
+              <select class="form-select text-align-center input-group-label-value" id="inputGroupSelect01"
                       (change)="selectJob($event)"
                       [disabled]="isEditionDisabled()">
-                <option *ngFor="let item of jobList" [selected]="item.id===player.job?.id" [value]="item.id" cla>{{item.name}}</option>
+                @for (item of jobList; track item) {
+<option [selected]="item.id===player.job?.id" [value]="item.id" cla>{{item.name}}</option>
+}
               </select>
             </div>
           </div>
@@ -84,15 +84,15 @@
 
     <div class="mb-4">
 
-      <div class="row ml-0">
+      <div class="row ms-0">
 
         <div class="col-12">
           <div class="input-group mb-3">
-            <div class="input-group-prepend">
               <label class="input-group-text" for="inputGroupSelect01">Cel:</label>
-            </div>
-            <select class="custom-select text-align-center " id="inputGroupSelect01" (change)="selectGoal($event)">
-              <option *ngFor="let item of goalList" [selected]="item.id===player.goal?.id" [value]="item.id">{{item.name}}</option>
+            <select class="form-select text-align-center " id="inputGroupSelect01" (change)="selectGoal($event)">
+              @for (item of goalList; track item) {
+<option [selected]="item.id===player.goal?.id" [value]="item.id">{{item.name}}</option>
+}
             </select>
           </div>
         </div>
@@ -110,9 +110,7 @@
 
         <div class="col">
           <div class="input-group">
-            <div class="input-group-prepend">
               <span class="input-group-text col flex-column">Opis:</span>
-            </div>
             <textarea [value]="player.goal?.description"
                       class="form-control col disabled readonly" aria-label="With textarea" disabled readonly>
           </textarea>
@@ -127,20 +125,18 @@
 
     <div class="mb-4">
 
-      <div class="row ml-0">
+      <div class="row ms-0">
         <label class="col-12" for="exampleFormControlTextarea1">Własny cel:</label>
 
         <div class="col-6">
           <div class="input-group mb-3">
-            <div class="input-group-prepend">
               <label class="input-group-text" for="inputGroupSelect01">Cel:</label>
-            </div>
             <input [(ngModel)]="player.goal!.name" [ngModelOptions]="{standalone: true}" type="text" class="form-control text-align-center "
                    placeholder="Wpisz nazwę celu" aria-label="Username" aria-describedby="basic-addon1">
           </div>
         </div>
 
-        <div class="col-6 pl-0">
+        <div class="col-6 ps-0">
           <div class="input-group  ">
             <span class="input-group-text col " id="basic-addon3">Wartość:</span>
             <input [(ngModel)]="player.goal!.price" [ngModelOptions]="{standalone: true}" type="number"
@@ -154,9 +150,7 @@
 
         <div class="col">
           <div class="input-group">
-            <div class="input-group-prepend">
               <span class="input-group-text col flex-column">Opis:</span>
-            </div>
             <textarea [(ngModel)]="player.goal!.description" [ngModelOptions]="{standalone: true}" class="form-control col"
                       aria-label="With textarea"></textarea>
           </div>
@@ -168,16 +162,22 @@
 
     <div class="mb-3 d-flex justify-content-between">
       <div class="col-5 p-0 input-group">
-        <select class="custom-select player-count" aria-label="Liczba graczy w nowej grze" (change)="selectPlayerCount($event)">
-          <option *ngFor="let count of playerCounts" [value]="count" [selected]="count === newPlayerCount">
+        <select class="form-select player-count" aria-label="Liczba graczy w nowej grze" (change)="selectPlayerCount($event)">
+          @for (count of playerCounts; track count) {
+<option [value]="count" [selected]="count === newPlayerCount">
             Graczy: {{count}}
           </option>
+}
         </select>
         <button type="button" class="btn btn-outline-danger btn-md new-game" (click)="onNewGame()">Nowa gra</button>
       </div>
       <button type="button" name="" id="" class="col-6 btn btn-success btn-md" (click)="onSavePlayerInfo()">
-        <span *ngIf="isEditionDisabled()">Aktualizuj</span>
-        <span *ngIf="!isEditionDisabled()">Zapisz i zacznij grę</span>
+        @if (isEditionDisabled()) {
+<span>Aktualizuj</span>
+}
+        @if (!isEditionDisabled()) {
+<span>Zapisz i zacznij grę</span>
+}
       </button>
     </div>
 

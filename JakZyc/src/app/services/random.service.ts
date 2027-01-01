@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import _ from 'lodash';
 
 /** The only source of randomness in the game, so that tests can control it. */
 @Injectable({
@@ -7,8 +6,12 @@ import _ from 'lodash';
 })
 export class RandomService {
 
-  /** Same contract as `_.random`: 0..lower, or lower..upper; a float when a bound is a float. */
+  /** 0..lower, or lower..upper, both inclusive; whole numbers unless a bound has a fraction. */
   random(lower: number, upper?: number): number {
-    return upper === undefined ? _.random(lower) : _.random(lower, upper);
+    const [from, to] = upper === undefined ? [0, lower] : [lower, upper];
+
+    return Number.isInteger(from) && Number.isInteger(to)
+      ? from + Math.floor(Math.random() * (to - from + 1))
+      : from + Math.random() * (to - from);
   }
 }

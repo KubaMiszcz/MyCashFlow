@@ -135,7 +135,7 @@ describe('GameService', () => {
     // Known defect, to be fixed in E1.3.8: a category is drawn for every catalog entry, not once per turn.
     it('should currently draw a category separately for every catalog entry', () => {
       const { game, random } = createGame();
-      const roll = spyOn(random, 'random').and.callThrough();
+      const roll = vi.spyOn(random, 'random');
 
       game.startNewTurn();
 

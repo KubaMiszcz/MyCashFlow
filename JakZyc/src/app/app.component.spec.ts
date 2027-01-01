@@ -5,19 +5,19 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { AppComponent } from './app.component';
 import { GAME_STORAGE, SAVE_KEY } from './services/save.service';
 import { GameService } from './services/game.service';
-import { createGame, MemoryStorage, playTurns } from './testing/game-test-setup';
+import { MemoryStorage, playTurns } from './testing/game-test-setup';
 
-@Component({ selector: 'app-nav-bar', template: '' })
+@Component({ selector: 'app-nav-bar', template: '', standalone: false })
 class NavBarStubComponent { }
 
-@Component({ selector: 'app-footer', template: '' })
+@Component({ selector: 'app-footer', template: '', standalone: false })
 class FooterStubComponent { }
 
-@Component({ selector: 'app-info-card-modal', template: '' })
+@Component({ selector: 'app-info-card-modal', template: '', standalone: false })
 class InfoCardModalStubComponent { }
 
 describe('AppComponent', () => {
-  let navigate: jasmine.Spy;
+  let navigate: ReturnType<typeof vi.spyOn>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -33,7 +33,7 @@ describe('AppComponent', () => {
       providers: [{ provide: GAME_STORAGE, useValue: new MemoryStorage() }],
     }).compileComponents();
 
-    navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   });
 
   it('should create the app', () => {
@@ -52,7 +52,7 @@ describe('AppComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
     for (const selector of ['app-nav-bar', 'router-outlet', 'app-footer', 'app-info-card-modal']) {
-      expect(compiled.querySelector(selector)).withContext(selector).not.toBeNull();
+      expect(compiled.querySelector(selector), selector).not.toBeNull();
     }
   });
 

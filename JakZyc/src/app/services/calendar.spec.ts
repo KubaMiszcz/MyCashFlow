@@ -7,15 +7,14 @@ import { NavBarComponent } from '../nav-bar/nav-bar.component';
 import { PlayerCardComponent } from '../player-card/player-card.component';
 import { PlayerInfoPageComponent } from '../player-info-page/player-info-page.component';
 import { createGame, FakeRandom, playTurns } from '../testing/game-test-setup';
-import { GameService } from './game.service';
 import { GameSettingsService } from './game-settings.service';
 
 const thisYear = new Date().getFullYear();
 
 describe('calendar', () => {
 
-  const navBar = (game: GameService) => {
-    const bar = new NavBarComponent(game);
+  const navBar = () => {
+    const bar = TestBed.runInInjectionContext(() => new NavBarComponent());
     bar.ngOnInit();
     return bar;
   };
@@ -37,7 +36,7 @@ describe('calendar', () => {
 
   it('should move through weeks, months and years', () => {
     const { game } = createGame();
-    const bar = navBar(game);
+    const bar = navBar();
     const dates: string[] = [];
 
     for (let turn = 1; turn <= 49; turn++) {
@@ -56,7 +55,7 @@ describe('calendar', () => {
     const { game } = createGame();
     const page = new PlayerInfoPageComponent(game, { navigate: () => Promise.resolve(true) } as unknown as Router);
     page.ngOnInit();
-    const bar = navBar(game);
+    const bar = navBar();
 
     page.player.age.year = 40;
     page.onSavePlayerInfo();

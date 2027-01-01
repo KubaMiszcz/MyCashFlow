@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { GameService, SaveProblem } from './services/game.service';
@@ -14,11 +14,14 @@ const SAVE_MESSAGES: Record<Exclude<SaveProblem, null>, string> = {
 };
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
+  private gameService = inject(GameService);
   saveProblem$ = this.gameService.saveProblem$;
   saveMessages = SAVE_MESSAGES;
   /** Says whose turn it is when more than one person plays. */
@@ -28,7 +31,6 @@ export class AppComponent {
 
   constructor(
     private router: Router,
-    private gameService: GameService,
   ) {
     this.router.navigate([this.gameService.isPlayerNewlyCreated() ? '/player-info' : '/game']);
   }

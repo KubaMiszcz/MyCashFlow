@@ -40,7 +40,7 @@ describe('assets and cash flows', () => {
     const [asset] = game.player$.value.assets;
     const [, rent] = game.player$.value.incomes;
 
-    expect(game.describeItem(asset)).toEqual(jasmine.objectContaining({ value: 150000, monthlyProfit: 1500 }));
-    expect(game.describeItem(rent)).toEqual(jasmine.objectContaining({ value: 150000, monthlyProfit: 1500 }));
+    expect(game.describeItem(asset)).toEqual(expect.objectContaining({ value: 150000, monthlyProfit: 1500 }));
+    expect(game.describeItem(rent)).toEqual(expect.objectContaining({ value: 150000, monthlyProfit: 1500 }));
   });
 });

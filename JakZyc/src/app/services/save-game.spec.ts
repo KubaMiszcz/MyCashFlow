@@ -34,10 +34,10 @@ describe('saving and resuming', () => {
 
     const resumed = open(storage);
 
-    expect(resumed.turnPending$.value).toBeTrue();
+    expect(resumed.turnPending$.value).toBe(true);
     expect(resumed.currentEvent$.value).toEqual(first.currentEvent$.value);
     expect(resumed.player$.value.totalCash).toBe(2400);
-    expect(resumed.startNewTurn()).toBeFalse();
+    expect(resumed.startNewTurn()).toBe(false);
     expect(resumed.player$.value.totalCash).toBe(2400);
   });
 
@@ -50,8 +50,8 @@ describe('saving and resuming', () => {
 
     const resumed = open(storage);
 
-    expect(resumed.finishTurn(DialogResultEnum.Reject)).toBeFalse();
-    expect(resumed.finishTurn(DialogResultEnum.Accept)).toBeTrue();
+    expect(resumed.finishTurn(DialogResultEnum.Reject)).toBe(false);
+    expect(resumed.finishTurn(DialogResultEnum.Accept)).toBe(true);
     expect(resumed.player$.value.totalCash).toBe(1550);
     expect(open(storage).player$.value.totalCash).toBe(1550);
   });
@@ -152,7 +152,7 @@ describe('saving and resuming', () => {
     expect(player.turnsPlayed).toBe(0);
     expect(player.history).toEqual([]);
     expect(player.assets).toEqual([]);
-    expect(game.turnPending$.value).toBeFalse();
+    expect(game.turnPending$.value).toBe(false);
     expect(game.totalExpenses$.value).toBe(-800);
   });
 

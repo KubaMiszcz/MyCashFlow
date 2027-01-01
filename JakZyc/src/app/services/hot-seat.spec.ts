@@ -53,7 +53,7 @@ describe('hot-seat', () => {
     game.finishTurn(DialogResultEnum.Reject);
 
     expect(game.currentSeat).toBe(0);
-    expect(game.turnPending$.value).toBeTrue();
+    expect(game.turnPending$.value).toBe(true);
   });
 
   it('should show the totals of the player whose turn it is', () => {
@@ -77,7 +77,7 @@ describe('hot-seat', () => {
 
     expect(resumed.players).toEqual(game.players);
     expect(resumed.currentSeat).toBe(1);
-    expect(resumed.turnPending$.value).toBeTrue();
+    expect(resumed.turnPending$.value).toBe(true);
     expect(resumed.currentEvent$.value).toEqual(game.currentEvent$.value);
   });
 
@@ -97,7 +97,7 @@ describe('hot-seat', () => {
 
     expect(game.players[1].job.name).toBe('Dyrektor');
     expect(game.currentSeat).toBe(1);
-    expect(game.isPlayerNewlyCreated()).toBeFalse();
+    expect(game.isPlayerNewlyCreated()).toBe(false);
   });
 
   it('should begin with the first player even when another one was being prepared', () => {
@@ -123,7 +123,7 @@ describe('hot-seat', () => {
     const game = gameFor(1);
     const page = new PlayerInfoPageComponent(game, {} as Router);
     page.ngOnInit();
-    spyOn(window, 'confirm').and.returnValue(true);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
 
     expect(page.playerCounts).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     page.selectPlayerCount({ target: { value: '4' } });

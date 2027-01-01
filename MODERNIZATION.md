@@ -1,6 +1,6 @@
 # Modernizacja (E1.3a) i wersja na Androida (E1.9) — ocena (2027-01-01)
 
-Same rekomendacje. Niczego nie zmigrowano ani nie zainstalowano.
+**Status: punkty 1–2 wykonano (E1.3a, wariant B).** Tabele niżej opisują stan sprzed migracji; Capacitor (punkt 3) pozostaje planem.
 
 ## 1. Stan i cel
 

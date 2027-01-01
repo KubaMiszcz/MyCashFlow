@@ -17,7 +17,7 @@ describe('loans', () => {
 
     const ids = loans(game).map(loan => (loan as { loanId?: number }).loanId);
     expect(ids.length).toBe(2);
-    expect(ids.every(id => typeof id === 'number')).toBeTrue();
+    expect(ids.every(id => typeof id === 'number')).toBe(true);
     expect(ids[0]).not.toBe(ids[1]);
   });
 

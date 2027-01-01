@@ -25,17 +25,17 @@ describe('long play', () => {
   /** Things that have to stay true after any sequence of moves. */
   const check = (game: GameService, startingCash: number[], context: string) => {
     game.players.forEach((player, seat) => {
-      expect(player.totalCash).withContext(context + ' cash vs history')
+      expect(player.totalCash, context + ' cash vs history')
         .toBeCloseTo(startingCash[seat] + sum(player.history.map(e => e.cashChange)), 6);
       player.expenses.filter(e => e.type === IncomeTypeEnum.Loan).forEach(loan => {
-        expect(loan.duration! >= 1 && loan.duration! <= 12).withContext(context + ' loan duration').toBeTrue();
+        expect(loan.duration! >= 1 && loan.duration! <= 12, context + ' loan duration').toBe(true);
       });
       const ids = player.expenses.filter(e => e.type === IncomeTypeEnum.Loan).map(e => e.loanId);
-      expect(new Set(ids).size).withContext(context + ' loan ids').toBe(ids.length);
+      expect(new Set(ids).size, context + ' loan ids').toBe(ids.length);
     });
-    expect(game.totalExpenses$.value).withContext(context + ' totals').toBe(sum(game.player$.value.expenses.map(e => e.value)));
-    expect(game.totalAssets$.value).withContext(context + ' assets').toBe(sum(game.player$.value.assets.map(e => e.value)));
-    expect(game.saveProblem$.value).withContext(context + ' save').toBeNull();
+    expect(game.totalExpenses$.value, context + ' totals').toBe(sum(game.player$.value.expenses.map(e => e.value)));
+    expect(game.totalAssets$.value, context + ' assets').toBe(sum(game.player$.value.assets.map(e => e.value)));
+    expect(game.saveProblem$.value, context + ' save').toBeNull();
   };
 
   [{ seed: 11, players: 1 }, { seed: 23, players: 3 }, { seed: 47, players: 8 }].forEach(({ seed, players }) => {
@@ -47,12 +47,12 @@ describe('long play', () => {
       const startingCash = game.players.map(p => p.totalCash);
 
       for (let turn = 1; turn <= 600; turn++) {
-        expect(game.startNewTurn()).toBeTrue();
+        expect(game.startNewTurn()).toBe(true);
         if (random.next() < 0.05) {
           game = createGame(random as any, {}, storage).game; // reload with the card open
         }
         const rejected = game.currentEvent$.value.isRejectable && random.next() < 0.8;
-        expect(game.finishTurn(rejected ? DialogResultEnum.Reject : DialogResultEnum.Accept)).toBeTrue();
+        expect(game.finishTurn(rejected ? DialogResultEnum.Reject : DialogResultEnum.Accept)).toBe(true);
 
         const loan = game.player$.value.expenses.find(e => e.type === IncomeTypeEnum.Loan);
         if (loan && random.next() < 0.1) {

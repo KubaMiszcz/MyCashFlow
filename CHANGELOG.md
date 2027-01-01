@@ -16,8 +16,8 @@
 - Usunięto przestarzały test szablonowy; testy opisują rzeczywisty układ aplikacji.
 
 ### Zmienione
+- E1.3a: Angular 12 → 22, TypeScript 6, Node 24, jeden Bootstrap 5.3 i Font Awesome z npm (bez CDN, gra działa offline), Karma → Vitest, TSLint → ESLint; usunięte lodash, codelyzer i stare konfiguracje. Zachowanie gry i format zapisu bez zmian (test z zapisem 0.2.6).
 - E1.3.1: losowość przeniesiona do `RandomService`; zachowanie gry bez zmian.
-- Tymczasowo wymagany Node 14 (zgodność z Angular 12), zapisany w `.nvmrc` i `engines`.
 - Porządki w `event-type.model.ts`.
 - Dokumentacja: nowe README, AGENTS, ARCHITECTURE, CHANGELOG, CONCEPTS; dodany raport audytu E1.1; usunięte `JakZyc/README.md` (notatki przeniesione do CONCEPTS).
 
@@ -49,7 +49,7 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu.
 | E1.1a | Zabezpieczenie Git i stabilna baza | zakończony |
 | E1.2 | Dokumentacja | zakończony |
 | E1.3 | Naprawa silnika ekonomicznego i testy regresji | zakończony (8 z 8); rozkład losowania przeniesiony do E1.4 |
-| E1.3a | Modernizacja Angulara, Bootstrapa i zależności | ocena gotowa ([MODERNIZATION.md](MODERNIZATION.md)), migracja czeka na zgodę |
+| E1.3a | Modernizacja Angulara, Bootstrapa i zależności | zakończony |
 | E1.4 | Audyt koncepcyjny zawodów, zdarzeń, marzeń i balansu | rekomendacje gotowe ([AUDIT-E1.4.md](AUDIT-E1.4.md)), czekają na zatwierdzenie; zawiera decyzję o losowaniu kategorii |
 | E1.5 | Rozgrywka solo do końca, zapis i historia operacji | zapis i historia gotowe; **pozostają:** bankructwo, realizacja celu, koniec gry |
 | E1.5a | Raport strategii finansowej | wersja podstawowa gotowa |

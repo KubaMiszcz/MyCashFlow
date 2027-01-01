@@ -1,7 +1,9 @@
 import { ITopScore, TOP100 } from './../models/top-score.model';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-top100-score-board',
   templateUrl: './top100-score-board.component.html',
   styleUrls: ['./top100-score-board.component.scss']

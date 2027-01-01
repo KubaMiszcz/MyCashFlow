@@ -88,7 +88,7 @@ describe('paying a loan off early', () => {
     const card = openCard(game);
 
     game.showInfoCard(loans(game)[0]);
-    expect(card.isLoanPayable).toBeFalse();
+    expect(card.isLoanPayable).toBe(false);
     card.onPayLoan();
 
     expect(loans(game).length).toBe(1);

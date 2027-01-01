@@ -1,14 +1,24 @@
 import { DialogResultEnum } from '../models/constants/dialog-result.enum';
-import { ALL_EVENTS_LIST } from '../models/event.model';
-import { createGame, FakeRandom, MemoryStorage, playCard, playTurns } from '../testing/game-test-setup';
+import { createGame, FakeRandom, MemoryStorage, openCard, playCard, playTurns, setSalary } from '../testing/game-test-setup';
+import { FEE, OFFER, TV } from '../testing/test-cards';
 import { GameService } from './game.service';
 import { SAVE_KEY } from './save.service';
 
-const TV = 51;
-
 describe('saving and resuming', () => {
 
-  const open = (storage: Storage, random = new FakeRandom()) => createGame(random, {}, storage).game;
+  const open = (storage: Storage, random = new FakeRandom()) => {
+    let empty = false;
+    try {
+      empty = storage.getItem(SAVE_KEY) === null;
+    } catch {
+      // storage that refuses access; the game says so itself
+    }
+    const game = createGame(random, {}, storage).game;
+    if (game.saveProblem$.value === 'unavailable' || (empty && game.saveProblem$.value === null)) {
+      setSalary(game, 1600);
+    }
+    return game;
+  };
   const state = (game: GameService) => JSON.parse(JSON.stringify(
     [game.player$.value, game.jobOffers, game.turnPending$.value, game.totalIncomes$.value, game.totalExpenses$.value]));
 
@@ -44,8 +54,7 @@ describe('saving and resuming', () => {
   it('should not let a reload skip a mandatory card', () => {
     const storage = new MemoryStorage();
     const first = open(storage);
-    first.startNewTurn();
-    first.currentEvent$.next({ ...ALL_EVENTS_LIST.find(e => e.id === 27)! });
+    openCard(first, FEE);
     first.updatePlayerInfo(first.player$.value); // any save point
 
     const resumed = open(storage);
@@ -159,18 +168,20 @@ describe('saving and resuming', () => {
   it('should record the operations that actually happened', () => {
     const game = open(new MemoryStorage());
     playCard(game, TV); // a loan
-    playCard(game, 1, DialogResultEnum.Reject);
+    playCard(game, OFFER, DialogResultEnum.Reject);
     playTurns(game, 2); // the second one is a payday
-    game.player$.value.totalCash = 5000;
     game.payOffLoan(1);
 
-    const history = game.player$.value.history.filter(e => e.kind !== 'card' || e.label !== 'Szkolenie1');
+    const history = game.player$.value.history.filter(e => e.kind !== 'card' || e.label !== 'Złota moneta od znajomego');
 
     expect(history).toEqual([
-      { turn: 1, kind: 'card', label: 'Tv', accepted: true, cashChange: 0, cashAfter: 1600, instalment: -92 },
-      { turn: 2, kind: 'card', label: 'Dzialka RODOS', accepted: false, cashChange: 0, cashAfter: 1600 },
-      { turn: 4, kind: 'payday', label: 'Wypłata i opłaty', incomes: 1600, expenses: -892, cashChange: 708, cashAfter: 2308 },
-      { turn: 4, kind: 'payoff', label: 'Kredyt na 1100 za Tv (11mcy)', cashChange: -1012, cashAfter: 3988 },
+      { turn: 1, kind: 'card', label: 'Telewizor na raty', accepted: true, cashChange: 0, cashAfter: 1600, instalment: -339 },
+      { turn: 2, kind: 'card', label: 'Rower od sąsiada', accepted: false, cashChange: 0, cashAfter: 1600 },
+      {
+        turn: 4, kind: 'payday', label: 'Wypłata i opłaty', incomes: 1600, expenses: -1139, instalments: -339, interest: 8,
+        withoutSalary: false, cashChange: 461, cashAfter: 2061,
+      },
+      { turn: 4, kind: 'payoff', label: 'Kredyt na zakupy: Telewizor na raty', cashChange: -669, cashAfter: 1392 },
     ]);
   });
 });

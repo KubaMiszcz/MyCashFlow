@@ -1,0 +1,90 @@
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+
+import { assetsValue, loansOf, netWorth, outstandingPrincipal, regularIncome } from '../finance/balance';
+import { ILoanQuote } from '../finance/loan';
+import { IIncome } from '../models/income.model';
+import { IPlayer } from '../models/player.model';
+import { GameService } from '../services/game.service';
+
+@Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'app-bank-page',
+  templateUrl: './bank-page.component.html',
+})
+export class BankPageComponent {
+  private gameService = inject(GameService);
+  player$ = this.gameService.player$;
+
+  amount: number | null = 1000;
+  /** The amount waiting for a second click; any change of the field withdraws it. */
+  confirmingLoan: number | null = null;
+  confirmingSale: number | null = null;
+  prepayAmounts: { [loanId: number]: number | null } = {};
+
+  get canAct() {
+    return this.gameService.canAct;
+  }
+
+  get minimumLoan() {
+    return this.gameService.settings.credit.minimumCashLoan;
+  }
+
+  get quote(): ILoanQuote | null {
+    return this.gameService.quoteCashLoan(Number(this.amount));
+  }
+
+  summary(player: IPlayer) {
+    return {
+      income: regularIncome(player),
+      assets: assetsValue(player),
+      debt: outstandingPrincipal(player),
+      netWorth: netWorth(player),
+      limit: this.gameService.creditLimit(player),
+      available: this.gameService.availableCredit(player),
+    };
+  }
+
+  loans(player: IPlayer) {
+    return loansOf(player);
+  }
+
+  salePrice(asset: IIncome) {
+    return this.gameService.getSalePrice(asset);
+  }
+
+  borrow() {
+    const amount = Number(this.amount);
+    if (this.confirmingLoan !== amount) {
+      this.confirmingLoan = amount;
+
+      return;
+    }
+    this.gameService.borrow(amount);
+    this.confirmingLoan = null;
+  }
+
+  prepay(loan: IIncome) {
+    if (this.gameService.prepay(loan.loanId!, Number(this.prepayAmounts[loan.loanId!]))) {
+      delete this.prepayAmounts[loan.loanId!];
+    }
+  }
+
+  canPayOff(loan: IIncome) {
+    return this.gameService.canPayOffLoan(loan.loanId!);
+  }
+
+  payOff(loan: IIncome) {
+    this.gameService.payOffLoan(loan.loanId!);
+  }
+
+  sell(asset: IIncome) {
+    if (this.confirmingSale !== asset.assetId) {
+      this.confirmingSale = asset.assetId!;
+
+      return;
+    }
+    this.gameService.sellAsset(asset.assetId!);
+    this.confirmingSale = null;
+  }
+}

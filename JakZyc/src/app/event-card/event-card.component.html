@@ -1,47 +1,80 @@
 @if (event?.name) {
-<div class="modal-dialog">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h5 class="modal-title" id="exampleModalLabel">{{event.type}}</h5>
-    </div>
-    <div class="modal-body">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{event.type}}</h5>
+        @if (!event.isRejectable && event.value !== 0) {
+          <span class="badge bg-secondary ms-auto">bez możliwości odmowy</span>
+        }
+      </div>
+      <div class="modal-body">
 
-      <div class="row m-0">
-        <div class="col-3 m-0 p-0 pt-2">
-          <img src="assets/placeholder.svg" class="card-img-top" style="height: 9em;" alt="">
+        <div class="row m-0">
+          <div class="col-3 m-0 p-0 pt-2 d-none d-sm-block">
+            <img src="assets/placeholder.svg" class="card-img-top" style="height: 9em;" alt="">
+          </div>
+
+          <div class="col m-0 p-0">
+            <div class="event-value px-3">{{event.name}}</div>
+            <div class="event-description my-2">
+              <p class="mx-3">{{event.description}}</p>
+            </div>
+
+            @if (amount) {
+              <div class="d-flex justify-content-end">
+                <p class="event-value mb-1">{{amountLabel}}: {{amount | plnPipe}}</p>
+              </div>
+            }
+            @if (event.monthlyProfit) {
+              <p class="text-end mb-1" [class.text-red]="event.monthlyProfit < 0">
+                Co miesiąc: {{event.monthlyProfit > 0 ? '+' : ''}}{{event.monthlyProfit | plnPipe}}
+                @if (event.months) { <span>przez {{event.months}} mies.</span> }
+              </p>
+            }
+            @if (event.effect === 'jobLoss') {
+              <p class="text-end text-red mb-1">Bez wypłaty przez {{event.months}} mies. Rachunki i raty zostają.</p>
+            }
+            @if (event.asset) {
+              <p class="text-end text-muted small mb-1">Rzecz trafi do majątku; można ją potem sprzedać za 80% wartości.</p>
+            }
+
+            @if (plan) {
+              <div class="payment">
+                @if (!plan.possible) {
+                  <p class="alert alert-warning py-1 mb-0">
+                    {{event.cashOnly ? 'Ta okazja jest tylko za gotówkę, a na koncie brakuje pieniędzy.'
+                      : 'Brakuje gotówki, a bank nie pożyczy aż tyle.'}}
+                  </p>
+                } @else if (plan.loan && quote) {
+                  <p class="alert alert-warning py-1 mb-0">
+                    @if (plan.fromCash > 0) { Z konta: {{plan.fromCash | plnPipe}}. }
+                    Kredyt {{quote.borrowed | plnPipe}}, liczba rat: {{quote.months}}, po {{quote.instalment | plnPipe}}
+                    ({{quote.rate * 100}}% rocznie). Razem oddasz {{quote.total | plnPipe}}.
+                  </p>
+                }
+                @if (plan.possible && plan.fromCash > 0 && plan.fromCash > cash) {
+                  <p class="alert alert-danger py-1 mb-0 mt-1">
+                    Na koncie zabraknie pieniędzy. Niedobór rozliczy najbliższa wypłata.
+                  </p>
+                }
+              </div>
+            }
+          </div>
         </div>
 
-        <div class="col m-0 p-0">
-          <div class="col">
-            <div class="event-value">{{event.name}}</div>
-          </div>
-          <div class="col event-description my-2" >
-            <p class="mx-4">{{event.description}}</p>
-          </div>
-          <div class="col d-flex justify-content-end">
-            <p class="event-value">{{event.value | plnPipe}}</p>
-          </div>
-        </div>
-        </div>
-
-    </div>
+      </div>
 
 
-    <div class="modal-footer p-2">
-      @if (event.isRejectable) {
-<button type="button" name="" id=""
-              class="col-4 btn btn-outline-danger btn-md btn-bloxck me-2"
-              [disabled]="disabled"
-              (click)="rejectEvent()">
-        Odrzuć</button>
-}
-      <button type="button" name="" id="" 
-      class="col-4 btn btn-outline-success btn-md btn-blxock"
-      [disabled]="disabled"
-      (click)="acceptEvent()">
-        OK
-      </button>
+      <div class="modal-footer p-2">
+        @if (event.isRejectable) {
+          <button type="button" class="col-4 btn btn-outline-danger me-2" [disabled]="disabled" (click)="rejectEvent()">
+            Odrzuć</button>
+        }
+        <button type="button" class="col-4 btn btn-outline-success" [disabled]="disabled || plan?.possible === false"
+                (click)="acceptEvent()">
+          {{acceptLabel}}
+        </button>
+      </div>
     </div>
   </div>
-</div>
 }

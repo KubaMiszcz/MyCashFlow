@@ -12,5 +12,6 @@ import { buildReport } from './financial-report';
 })
 export class ReportPageComponent {
   private gameService = inject(GameService);
-  report$ = this.gameService.player$.pipe(map(buildReport));
+  report$ = this.gameService.player$.pipe(map(player =>
+    buildReport(player, this.gameService.settings.credit, this.gameService.settings.saleShare)));
 }

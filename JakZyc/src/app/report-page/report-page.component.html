@@ -1,94 +1,108 @@
 @if (report$ | async; as report) {
-<div class="row justify-content-center mb-5">
-  <div class="card col-12 col-lg-8 p-0">
-    <h5 class="card-header p-2">Raport finansowy</h5>
+  <div class="row justify-content-center mb-5">
+    <div class="card col-12 col-lg-8 p-0">
+      <h5 class="card-header p-2">Raport finansowy</h5>
+      <div class="card-body">
 
-    <div class="card-body">
-      <table class="table table-sm summary">
-        <tbody>
-          <tr><th>Gotówka</th><td class="text-align-right" [class.text-red]="report.cash < 0">{{report.cash | plnPipe}}</td></tr>
-          <tr><th>Miesięczne przychody</th><td class="text-align-right">{{report.monthlyIncomes | plnPipe}}</td></tr>
-          <tr><th>Miesięczne wydatki</th><td class="text-align-right">{{report.monthlyExpenses | plnPipe}}</td></tr>
-          <tr><th>Miesięczny bilans</th><td class="text-align-right" [class.text-red]="report.monthlyBalance < 0">{{report.monthlyBalance | plnPipe}}</td></tr>
-          @if (report.instalmentShare !== null) {
-<tr><th>Raty w dochodach</th><td class="text-align-right">{{report.instalmentShare}}%</td></tr>
-}
-        </tbody>
-      </table>
-
-      <h6>Zobowiązania</h6>
-      @if (!report.loans.length) {
-<p>Brak kredytów.</p>
-}
-      @if (report.loans.length) {
-<table class="table table-sm loans">
-        <thead><tr><th>Kredyt</th><th class="text-align-right">Rata</th><th class="text-align-right">Pozostało rat</th><th class="text-align-right">Do spłaty</th></tr></thead>
-        <tbody>
-          @for (loan of report.loans; track loan) {
-<tr>
-            <td>{{loan.name}}</td>
-            <td class="text-align-right">{{loan.instalment | plnPipe}}</td>
-            <td class="text-align-right">{{loan.monthsLeft}}</td>
-            <td class="text-align-right">{{loan.leftToPay | plnPipe}}</td>
-          </tr>
-}
-        </tbody>
-        <tfoot><tr><th colspan="3">Razem</th><th class="text-align-right">{{report.leftToPay | plnPipe}}</th></tr></tfoot>
-      </table>
-}
-
-      <h6>Co się zmieniło</h6>
-      @if (!report.recent) {
-<p>Jeszcze nic — rozegraj pierwszy tydzień.</p>
-}
-      @if (report.recent; as recent) {
-<div class="recent">
-        <p>
-          W ostatnich miesiącach gry ({{recent.months}}) gotówka
-          {{recent.cashChange >= 0 ? 'wzrosła' : 'spadła'}} o {{(recent.cashChange >= 0 ? recent.cashChange : -recent.cashChange) | plnPipe}}.
-        </p>
-        <ul>
-          <li>Wypłaty i stałe opłaty: {{recent.paydays | plnPipe}}</li>
-          <li>Karty (zdarzenia, zakupy, okazje): {{recent.cards | plnPipe}}</li>
-          @if (recent.payoffs) {
-<li>Wcześniejsze spłaty: {{recent.payoffs | plnPipe}}</li>
-}
-          @if (recent.newInstalments) {
-<li>Nowe raty: {{recent.newInstalments | plnPipe}} miesięcznie</li>
-}
-          @if (recent.loansFinished) {
-<li>Spłacone do końca kredyty: {{recent.loansFinished}}</li>
-}
-        </ul>
-        @if (recent.biggestSpending.length) {
-<div>
-          Największe wydatki z kart:
-          <ul>@for (item of recent.biggestSpending; track item) {
-<li>{{item.label}}: {{item.amount | plnPipe}}</li>
-}</ul>
-        </div>
-}
-      </div>
-}
-
-      @if (report.months.length) {
-
-        <h6>Saldo w kolejnych miesiącach gry</h6>
-        <table class="table table-sm months">
-          <thead><tr><th>Miesiąc</th><th class="text-align-right">Zmiana</th><th class="text-align-right">Gotówka na koniec</th></tr></thead>
+        <h6>Budżet miesięczny</h6>
+        <table class="table table-sm summary">
           <tbody>
-            @for (month of report.months; track month) {
-<tr>
-              <td>{{month.month}}</td>
-              <td class="text-align-right" [class.text-red]="month.change < 0">{{month.change | plnPipe}}</td>
-              <td class="text-align-right">{{month.cashAtEnd | plnPipe}}</td>
+            <tr><th>Gotówka</th><td class="text-align-right" [class.text-red]="report.cash < 0">{{report.cash | plnPipe}}</td></tr>
+            <tr><th>Miesięczne dochody</th><td class="text-align-right">{{report.monthlyIncomes | plnPipe}}</td></tr>
+            <tr><th>Miesięczne wydatki (z ratami)</th><td class="text-align-right">{{report.monthlyExpenses | plnPipe}}</td></tr>
+            <tr>
+              <th>{{report.monthlyBalance < 0 ? 'Miesięczny niedobór' : 'Miesięczna nadwyżka'}}</th>
+              <td class="text-align-right" [class.text-red]="report.monthlyBalance < 0">{{report.monthlyBalance | plnPipe}}</td>
             </tr>
-}
+            <tr><th>Suma rat</th><td class="text-align-right">{{report.monthlyInstalments | plnPipe}}</td></tr>
+            @if (report.instalmentShare !== null) {
+              <tr><th>Raty w pensji</th><td class="text-align-right" [class.text-red]="report.instalmentShare > 40">{{report.instalmentShare}}%</td></tr>
+            }
           </tbody>
         </table>
-      
-}
+
+        <h6>Majątek i zadłużenie</h6>
+        <table class="table table-sm wealth">
+          <tbody>
+            <tr><th>Wartość rzeczy na sprzedaż</th><td class="text-align-right">{{report.assets | plnPipe}}</td></tr>
+            <tr><th>Niespłacony kapitał kredytów</th><td class="text-align-right">{{report.debt | plnPipe}}</td></tr>
+            <tr><th>Majątek netto (gotówka + rzeczy − kredyty)</th><td class="text-align-right" [class.text-red]="report.netWorth < 0">{{report.netWorth | plnPipe}}</td></tr>
+            <tr><th>Gdyby dziś wszystko sprzedać i spłacić</th><td class="text-align-right" [class.text-red]="report.liquidationValue < 0">{{report.liquidationValue | plnPipe}}</td></tr>
+            <tr><th>Limit kredytowy / jeszcze dostępne</th><td class="text-align-right">{{report.creditLimit | plnPipe}} / {{report.availableCredit | plnPipe}}</td></tr>
+            <tr><th>Zapłacone odsetki</th><td class="text-align-right">{{report.interestPaid | plnPipe}}</td></tr>
+            <tr><th>Odsetki jeszcze przed Tobą</th><td class="text-align-right">{{report.interestAhead | plnPipe}}</td></tr>
+          </tbody>
+        </table>
+
+        <h6>Zobowiązania</h6>
+        @if (!report.loans.length) {
+          <p>Brak kredytów.</p>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-sm loans">
+              <thead><tr><th>Kredyt</th><th class="text-align-right">Rata</th><th class="text-align-right">Pozostało rat</th><th class="text-align-right">Do spłaty</th></tr></thead>
+              <tbody>
+                @for (loan of report.loans; track $index) {
+                  <tr>
+                    <td>{{loan.name}}</td>
+                    <td class="text-align-right">{{loan.instalment | plnPipe}}</td>
+                    <td class="text-align-right">{{loan.monthsLeft}}</td>
+                    <td class="text-align-right">{{loan.leftToPay | plnPipe}}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot><tr><th colspan="3">Razem z odsetkami</th><th class="text-align-right">{{report.leftToPay | plnPipe}}</th></tr></tfoot>
+            </table>
+          </div>
+        }
+
+        <h6>Co się zmieniło</h6>
+        @if (!report.recent) {
+          <p>Jeszcze nic — rozegraj pierwszy tydzień.</p>
+        } @else {
+          @if (report.recent; as recent) {
+            <div class="recent">
+              <p>
+                W ostatnich miesiącach gry ({{recent.months}}) gotówka
+                {{recent.cashChange >= 0 ? 'wzrosła' : 'spadła'}} o {{(recent.cashChange >= 0 ? recent.cashChange : -recent.cashChange) | plnPipe}}.
+              </p>
+              <ul>
+                <li>Wypłaty i stałe opłaty: {{recent.paydays | plnPipe}}</li>
+                <li>Jednorazowe karty (zdarzenia, zakupy, okazje): {{recent.cards | plnPipe}}</li>
+                @if (recent.borrowed) { <li>Pożyczone pieniądze: {{recent.borrowed | plnPipe}}</li> }
+                @if (recent.sales) { <li>Sprzedane rzeczy: {{recent.sales | plnPipe}}</li> }
+                @if (recent.payoffs) { <li>Nadpłaty i wcześniejsze spłaty: {{recent.payoffs | plnPipe}}</li> }
+                @if (recent.newInstalments) { <li>Nowe raty: {{recent.newInstalments | plnPipe}} miesięcznie</li> }
+                @if (recent.loansFinished) { <li>Spłacone do końca kredyty: {{recent.loansFinished}}</li> }
+              </ul>
+              @if (recent.biggestSpending.length) {
+                <div>
+                  Największe wydatki z kart:
+                  <ul>
+                    @for (item of recent.biggestSpending; track $index) { <li>{{item.label}}: {{item.amount | plnPipe}}</li> }
+                  </ul>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        @if (report.months.length) {
+          <h6>Oszczędności w kolejnych miesiącach gry</h6>
+          <table class="table table-sm months">
+            <thead><tr><th>Miesiąc</th><th class="text-align-right">Zmiana</th><th class="text-align-right">Gotówka na koniec</th></tr></thead>
+            <tbody>
+              @for (month of report.months; track month.month) {
+                <tr>
+                  <td>{{month.month}}</td>
+                  <td class="text-align-right" [class.text-red]="month.change < 0">{{month.change | plnPipe}}</td>
+                  <td class="text-align-right">{{month.cashAtEnd | plnPipe}}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
     </div>
   </div>
-</div>
 }

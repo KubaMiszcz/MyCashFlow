@@ -1,9 +1,10 @@
-import { IIncome } from './../models/income.model';
-import { IEvent, Event } from '../models/event.model';
 import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
-import { GameService } from '../services/game.service';
+
 import { IncomeTypeEnum } from '../models/constants/income-type.enum';
+import { IEvent, Event } from '../models/event.model';
+import { IIncome } from '../models/income.model';
+import { GameService } from '../services/game.service';
 
 @Component({
   standalone: false,
@@ -14,12 +15,17 @@ import { IncomeTypeEnum } from '../models/constants/income-type.enum';
 })
 export class InfoCardModalComponent implements OnInit {
   eventInfo: IEvent = new Event();
+  /** The position that was clicked. */
+  item?: IIncome;
 
   @ViewChild('infoCardModal') infoCardModal: any;
 
   hasEventLoan = false;
   isLoanPayable = false;
   payLoanButtonLabel = '';
+  /** What selling the item brings, or null when the position is not something that can be sold now. */
+  salePrice: number | null = null;
+  confirmingSale = false;
 
 
   private loanId?: number;
@@ -33,6 +39,7 @@ export class InfoCardModalComponent implements OnInit {
 
   ngOnInit(): void {
     this.gameService.showInfoCardE$.subscribe(income => {
+      this.item = income;
       this.eventInfo = this.gameService.describeItem(income);
       this.hasEventLoan = income?.type === IncomeTypeEnum.Loan;
       this.loanId = income?.loanId;
@@ -40,6 +47,9 @@ export class InfoCardModalComponent implements OnInit {
         this.isLoanPayable = this.gameService.canPayOffLoan(income.loanId!);
         this.payLoanButtonLabel = this.getPayLoanButtonLabel(income);
       }
+      const owned = this.gameService.player$.value.assets.includes(income) && !income.unsellable;
+      this.salePrice = owned && this.gameService.canAct ? this.gameService.getSalePrice(income) : null;
+      this.confirmingSale = false;
       this.showModal();
     })
   }
@@ -55,16 +65,26 @@ export class InfoCardModalComponent implements OnInit {
     this.modalRef.close();
   }
 
+  /** The first click asks, the second sells. */
+  onSell() {
+    if (!this.confirmingSale) {
+      this.confirmingSale = true;
+
+      return;
+    }
+    this.gameService.sellAsset(this.item!.assetId!);
+    this.modalRef.close();
+  }
+
   closeModal() {
     this.modalRef.close();
   }
 
-
-
   private getPayLoanButtonLabel(income: IIncome): string {
-    return this.isLoanPayable ?
-      'Spłać pozostałe ' + Math.round(this.gameService.getLoanPayoffAmount(income)) + ' PLN kredytu'
-      : 'Za mało kasy, żeby spłacić kredyt';
-  }
+    if (this.isLoanPayable) {
+      return 'Spłać pozostałe ' + this.gameService.getLoanPayoffAmount(income) + ' PLN kredytu';
+    }
 
+    return this.gameService.canAct ? 'Za mało kasy, żeby spłacić kredyt' : 'Teraz nie można spłacać';
+  }
 }

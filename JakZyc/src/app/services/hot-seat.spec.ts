@@ -1,18 +1,22 @@
 import { Router } from '@angular/router';
 
 import { DialogResultEnum } from '../models/constants/dialog-result.enum';
+import { JOBS_LIST } from '../models/job.model';
 import { PlayerInfoPageComponent } from '../player-info-page/player-info-page.component';
-import { createGame, FakeRandom, MemoryStorage, playCard, playTurns } from '../testing/game-test-setup';
+import { createGame, FakeRandom, MemoryStorage, openCard, playCard, playTurns, setSalary } from '../testing/game-test-setup';
+import { FEE, TV } from '../testing/test-cards';
 import { GameService } from './game.service';
-
-const CINEMA = 27; // mandatory, -50
-const TV = 51;
 
 describe('hot-seat', () => {
 
   const gameFor = (count: number, storage = new MemoryStorage()) => {
     const { game } = createGame(new FakeRandom(), {}, storage);
     game.startNewGame(count);
+    for (let seat = 0; seat < count; seat++) {
+      game.selectSeat(seat);
+      setSalary(game, 1600);
+    }
+    game.selectSeat(0);
     return game;
   };
 
@@ -23,7 +27,7 @@ describe('hot-seat', () => {
     const game = gameFor(3);
     const [first, second, third] = game.players;
 
-    playCard(game, CINEMA);
+    playCard(game, FEE);
 
     expect(new Set([first, second, third]).size).toBe(3);
     expect(first.incomes).not.toBe(second.incomes);
@@ -47,8 +51,7 @@ describe('hot-seat', () => {
 
   it('should keep the turn with the same player while the card is open or refused', () => {
     const game = gameFor(2);
-    game.startNewTurn();
-    game.currentEvent$.next({ id: CINEMA, name: 'Kino', description: '', value: -50 });
+    openCard(game, FEE);
 
     game.finishTurn(DialogResultEnum.Reject);
 
@@ -64,13 +67,14 @@ describe('hot-seat', () => {
     expect(game.currentSeat).toBe(1);
     expect(game.totalExpenses$.value).toBe(-800);
     playTurns(game, 1);
-    expect(game.totalExpenses$.value).toBe(-892);
+    expect(game.totalExpenses$.value).toBe(-1139);
   });
 
   it('should resume the whole party, the current player and the open card', () => {
     const storage = new MemoryStorage();
     const game = gameFor(3, storage);
     playTurns(game, 4);
+    game.confirmHandover();
     game.startNewTurn();
 
     const resumed = createGame(new FakeRandom(), {}, storage).game;
@@ -88,14 +92,14 @@ describe('hot-seat', () => {
     game.chooseStartingJob(5);
     game.selectSeat(0);
 
-    expect(game.players.map(p => p.job.name)).toEqual(['Dozorca', 'Dyrektor']);
-    expect(cash(game)).toEqual([1600, 10000]);
+    expect(game.players.map(p => p.job.id)).toEqual([1, 5]);
+    expect(cash(game)).toEqual([1600, JOBS_LIST.find(j => j.id === 5)!.salary]);
 
     playTurns(game, 1); // now it is the second player, who has not played yet
     game.chooseStartingJob(2);
     game.selectSeat(0);
 
-    expect(game.players[1].job.name).toBe('Dyrektor');
+    expect(game.players[1].job.id).toBe(5);
     expect(game.currentSeat).toBe(1);
     expect(game.isPlayerNewlyCreated()).toBe(false);
   });
@@ -117,6 +121,53 @@ describe('hot-seat', () => {
 
     expect(game.players.length).toBe(12);
     expect(game.currentSeat).toBe(1);
+  });
+
+  it('should not let anything happen until the next player takes the device', () => {
+    const game = gameFor(2);
+    playCard(game, FEE);
+
+    expect(game.handover$.value).toEqual({ from: 0 });
+    expect(game.canAct).toBe(false);
+    expect(game.startNewTurn()).toBe(false);
+    expect(game.borrow(500)).toBe(false);
+    expect(turns(game)).toEqual([1, 0]);
+
+    game.confirmHandover();
+
+    expect(game.handover$.value).toBeNull();
+    expect(game.startNewTurn()).toBe(true);
+  });
+
+  it('should keep waiting for the next player after a reload', () => {
+    const storage = new MemoryStorage();
+    const game = gameFor(2, storage);
+    playCard(game, FEE);
+
+    const resumed = createGame(new FakeRandom(), {}, storage).game;
+
+    expect(resumed.handover$.value).toEqual({ from: 0 });
+    expect(resumed.currentSeat).toBe(1);
+    expect(resumed.startNewTurn()).toBe(false);
+  });
+
+  it('should not ask a single player to hand the device over', () => {
+    const game = gameFor(1);
+
+    playCard(game, FEE);
+
+    expect(game.handover$.value).toBeNull();
+  });
+
+  [2, 4, 8].forEach(count => {
+    it(`should keep ${count} players in turn for several months`, () => {
+      const game = gameFor(count);
+
+      playTurns(game, count * 12);
+
+      expect(turns(game)).toEqual(Array(count).fill(12));
+      expect(cash(game)).toEqual(Array(count).fill(1600 + 3 * 800));
+    });
   });
 
   it('should offer one to eight players on the screen', () => {

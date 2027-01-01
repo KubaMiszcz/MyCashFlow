@@ -1,18 +1,14 @@
 import { DialogResultEnum } from '../models/constants/dialog-result.enum';
-import { ALL_EVENTS_LIST } from '../models/event.model';
-import { createGame, playTurns } from '../testing/game-test-setup';
+import { createGameWith, openCard, playTurns } from '../testing/game-test-setup';
+import { FEE } from '../testing/test-cards';
 import { GameService } from './game.service';
-
-const CINEMA = 27; // mandatory, -50
 
 describe('turn integrity', () => {
 
   const player = (game: GameService) => game.player$.value;
-  const show = (game: GameService, eventId: number) =>
-    game.currentEvent$.next({ ...ALL_EVENTS_LIST.find(e => e.id === eventId)! });
 
   it('should not start another turn before the current one is resolved', () => {
-    const { game } = createGame();
+    const game = createGameWith(1600);
     let cardsShown = 0;
     game.showNextTurnModalE$.subscribe(() => cardsShown++);
 
@@ -26,9 +22,8 @@ describe('turn integrity', () => {
   });
 
   it('should apply the effects of a card only once', () => {
-    const { game } = createGame();
-    game.startNewTurn();
-    show(game, CINEMA);
+    const game = createGameWith(1600);
+    openCard(game, FEE);
 
     game.finishTurn(DialogResultEnum.Accept);
     game.finishTurn(DialogResultEnum.Accept);
@@ -37,8 +32,8 @@ describe('turn integrity', () => {
   });
 
   it('should ignore a decision when no turn is open', () => {
-    const { game } = createGame();
-    show(game, CINEMA);
+    const game = createGameWith(1600);
+    game.currentEvent$.next({ ...FEE });
 
     game.finishTurn(DialogResultEnum.Accept);
 
@@ -46,9 +41,8 @@ describe('turn integrity', () => {
   });
 
   it('should keep a mandatory card open when it is rejected', () => {
-    const { game } = createGame();
-    game.startNewTurn();
-    show(game, CINEMA);
+    const game = createGameWith(1600);
+    openCard(game, FEE);
 
     game.finishTurn(DialogResultEnum.Reject);
     game.startNewTurn();
@@ -59,11 +53,20 @@ describe('turn integrity', () => {
   });
 
   it('should pay the salary once per month', () => {
-    const { game } = createGame();
+    const game = createGameWith(1600);
 
     playTurns(game, 4);
     game.finishTurn(DialogResultEnum.Accept);
 
     expect(player(game).totalCash).toBe(2400);
+  });
+
+  it('should refuse money operations while a card is open', () => {
+    const game = createGameWith(1600);
+    openCard(game, FEE);
+
+    expect(game.canAct).toBe(false);
+    expect(game.borrow(500)).toBe(false);
+    expect(player(game).totalCash).toBe(1600);
   });
 });

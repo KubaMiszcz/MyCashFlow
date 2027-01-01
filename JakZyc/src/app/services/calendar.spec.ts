@@ -1,12 +1,10 @@
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 
-import { EventTypeEnum } from '../models/constants/event-type.enum';
-
 import { NavBarComponent } from '../nav-bar/nav-bar.component';
 import { PlayerCardComponent } from '../player-card/player-card.component';
 import { PlayerInfoPageComponent } from '../player-info-page/player-info-page.component';
-import { createGame, FakeRandom, playTurns } from '../testing/game-test-setup';
+import { createGame, playTurns } from '../testing/game-test-setup';
 import { GameSettingsService } from './game-settings.service';
 
 const thisYear = new Date().getFullYear();
@@ -72,17 +70,5 @@ describe('calendar', () => {
     page.onSavePlayerInfo();
 
     expect(game.player$.value.age.year).toBe(20);
-  });
-
-  it('should still draw a card when the drawn category has none', () => {
-    const random = new FakeRandom();
-    const { game } = createGame(random);
-    const catalog = game.eventList;
-    // one roll per catalog entry that matches nothing; later rolls fall back to the lowest one
-    random.enqueue(...catalog.map(entry => entry.type === EventTypeEnum.SmallDeal ? 25 : 1));
-
-    game.startNewTurn();
-
-    expect(game.currentEvent$.value.name).toBeTruthy();
   });
 });

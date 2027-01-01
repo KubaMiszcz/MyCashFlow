@@ -124,5 +124,23 @@
       </div>
     </div>
 
+    @if (player.goal) {
+      <div class="goal mt-2">
+        <div class="d-flex justify-content-between small">
+          <span>Cel: {{player.goal.name}}</span>
+          <span>{{player.totalCash | plnPipe}} z {{player.goal.price | plnPipe}}</span>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Postęp do celu" [attr.aria-valuenow]="goalProgress"
+             aria-valuemin="0" aria-valuemax="100" style="height: 0.6em;">
+          <div class="progress-bar bg-success" [style.width.%]="goalProgress"></div>
+        </div>
+      </div>
+    }
+
+    @for (warning of warnings; track warning.text) {
+      <div class="alert py-1 px-2 mt-2 mb-0 small warning" [class.alert-danger]="warning.level === 'danger'"
+           [class.alert-warning]="warning.level === 'warning'" role="alert">{{warning.text}}</div>
+    }
+
   </div>
 </div>

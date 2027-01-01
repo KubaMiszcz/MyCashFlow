@@ -2,6 +2,8 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 
+import { JOBS_LIST } from '../models/job.model';
+
 import { PlnPipePipe } from '../pipes/pln.pipe';
 import { GameService } from '../services/game.service';
 import { createGame, FakeRandom } from '../testing/game-test-setup';
@@ -11,12 +13,16 @@ const ARCHITECT = 2;
 const JANITOR = 1;
 const DIRECTOR = 5;
 
+const catalog = (id: number) => JOBS_LIST.find(job => job.id === id)!.salary;
+/** The salary drawn with the highest roll. */
+const drawn = Math.floor(catalog(ARCHITECT) * 1.2 / 100) * 100;
+
 describe('starting finances', () => {
 
-  /** A player drawn as an architect (catalog salary 6000) with the highest salary roll. */
+  /** A player drawn as an architect with the highest salary roll. */
   const drawArchitect = () => {
     const random = new FakeRandom();
-    random.enqueue(0, 1, 1.2, 30, 0); // name, job, salary factor, age, goal
+    random.enqueue(0, JOBS_LIST.findIndex(j => j.id === ARCHITECT), 1.2, 30, 0); // name, job, salary factor, age, goal
     return createGame(random);
   };
 
@@ -54,7 +60,7 @@ describe('starting finances', () => {
 
     select(openPage(game), DIRECTOR);
 
-    expect(finances(game)).toEqual(financesFor(10000));
+    expect(finances(game)).toEqual(financesFor(catalog(DIRECTOR)));
   });
 
   it('should restore the drawn salary after several job changes, without drawing again', () => {
@@ -64,14 +70,14 @@ describe('starting finances', () => {
 
     select(page, DIRECTOR);
     select(page, JANITOR);
-    expect(finances(game)).toEqual(financesFor(2000));
+    expect(finances(game)).toEqual(financesFor(catalog(JANITOR)));
 
     select(page, ARCHITECT);
-    expect(finances(game)).toEqual(financesFor(7200));
+    expect(finances(game)).toEqual(financesFor(drawn));
 
     select(page, DIRECTOR);
     select(page, ARCHITECT);
-    expect(finances(game)).toEqual(financesFor(7200));
+    expect(finances(game)).toEqual(financesFor(drawn));
     expect(roll).not.toHaveBeenCalled();
   });
 
@@ -104,7 +110,7 @@ describe('starting finances', () => {
   });
 
   it('should show the salary, not the goal price, in the salary field', () => {
-    createGame(new FakeRandom(), {
+    const { game } = createGame(new FakeRandom(), {
       imports: [FormsModule],
       declarations: [PlayerInfoPageComponent, PlnPipePipe],
       providers: [{ provide: Router, useValue: {} }],
@@ -114,6 +120,6 @@ describe('starting finances', () => {
 
     const field = fixture.nativeElement.querySelector('span.input-group-label-value') as HTMLElement;
 
-    expect(field.textContent?.trim()).toBe('1600 PLN');
+    expect(field.textContent?.trim()).toBe(game.player$.value.job.salary + ' PLN');
   });
 });

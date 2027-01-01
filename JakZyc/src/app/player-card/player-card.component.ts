@@ -1,7 +1,13 @@
 import { GameService } from './../services/game.service';
 import { IPlayer } from '../models/player.model';
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { monthlyInstalments } from '../finance/balance';
 import { GameSettingsService } from '../services/game-settings.service';
+
+export interface IWarning {
+  level: 'danger' | 'warning';
+  text: string;
+}
 
 @Component({
   standalone: false,
@@ -31,6 +37,44 @@ export class PlayerCardComponent implements OnInit {
 
   get isBalanceNegative() {
     return this.totalIncomes - this.totalExpenses < 0;
+  }
+
+  /** How much of the dream's price is already in the account, in percent. */
+  get goalProgress(): number {
+    const price = this.player.goal?.price ?? 0;
+
+    return price > 0 ? Math.min(100, Math.max(0, Math.floor(100 * this.player.totalCash / price))) : 0;
+  }
+
+  /** What the player should know before going on; nothing here blocks a legal move by itself. */
+  get warnings(): IWarning[] {
+    const player = this.player;
+    const warnings: IWarning[] = [];
+
+    if (player.status === 'bankrupt') {
+      return [{ level: 'danger', text: 'Bankructwo: ta postać nie gra już dalej.' }];
+    }
+    if (player.insolvent) {
+      warnings.push({
+        level: 'danger',
+        text: `Brakuje ${-player.totalCash} PLN i bank nie pożyczy więcej. Sprzedaj coś (zakładka „Bank”), żeby grać dalej.`,
+      });
+    } else if (player.totalCash < 0) {
+      warnings.push({
+        level: 'danger',
+        text: 'Konto jest na minusie. Rozliczy to wypłata; jeśli nie wystarczy, bank udzieli kredytu awaryjnego.',
+      });
+    }
+    if (player.unemployedPaydays > 0) {
+      warnings.push({ level: 'danger', text: `Bez pracy: wypłat bez pensji przed Tobą: ${player.unemployedPaydays}.` });
+    }
+    if (monthlyInstalments(player) > player.job.salary) {
+      warnings.push({ level: 'warning', text: 'Same raty są większe niż Twoja pensja.' });
+    } else if (this.isBalanceNegative) {
+      warnings.push({ level: 'warning', text: 'Miesięczne wydatki są większe niż dochody.' });
+    }
+
+    return warnings;
   }
 
   constructor(

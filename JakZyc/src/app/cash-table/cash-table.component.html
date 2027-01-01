@@ -18,7 +18,7 @@
 <tr (click)="onRowClick(item)">
           <td class="col-8 py-0 px-1">
             <div class="income-row  rodw dd-flex jdustify-content-between">
-              <span class="cdol">{{item.name}}</span>
+              <span class="cdol">{{item.name}}@if (item.duration) { <small class="text-muted"> ({{item.duration}} mies.)</small> }</span>
               <span class="codl-auto mdr-auto"></span>
 
 

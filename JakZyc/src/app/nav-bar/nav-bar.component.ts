@@ -19,10 +19,14 @@ export class NavBarComponent implements OnInit {
   /** The menu collapses on narrow screens. */
   menuOpen = false;
   private gameService = inject(GameService);
-  turnPending$ = this.gameService.turnPending$;
+
+  get canStartWeek(): boolean {
+    return this.gameService.canAct && !this.currentPlayer?.insolvent;
+  }
 
   ngOnInit(): void {
     this.gameService.player$.subscribe(p => {
+      this.currentPlayer = p;
       this.currentDate = { ...p.age, year: p.birthYear + p.age.year };
     });
 

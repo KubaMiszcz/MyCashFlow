@@ -2,14 +2,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 import { EventCardComponent } from '../event-card/event-card.component';
-import { ALL_EVENTS_LIST } from '../models/event.model';
+import { IEvent } from '../models/event.model';
 import { PlnPipePipe } from '../pipes/pln.pipe';
 import { GameService } from '../services/game.service';
-import { createGame, FakeRandom } from '../testing/game-test-setup';
+import { createGame, FakeRandom, setSalary } from '../testing/game-test-setup';
+import { FEE, TV } from '../testing/test-cards';
 import { NextTurnModalComponent } from './next-turn-modal.component';
 
 const ANIMATION_MS = 3000;
-const CINEMA = 27; // mandatory, -50
 
 describe('next turn modal', () => {
   let game: GameService;
@@ -21,6 +21,7 @@ describe('next turn modal', () => {
       imports: [NgbModule],
       declarations: [NextTurnModalComponent, EventCardComponent, PlnPipePipe],
     }).game;
+    setSalary(game, 1600);
     fixture = TestBed.createComponent(NextTurnModalComponent);
     fixture.detectChanges();
   });
@@ -41,11 +42,16 @@ describe('next turn modal', () => {
     fixture.detectChanges();
   };
 
-  const startTurn = (eventId?: number) => {
-    game.startNewTurn();
-    if (eventId) {
-      game.currentEvent$.next({ ...ALL_EVENTS_LIST.find(e => e.id === eventId)! });
+  const startTurn = (card?: IEvent) => {
+    if (card) {
+      // the card has to be on the table before the dialog describes it
+      const emit = game.showNextTurnModalE$.emit.bind(game.showNextTurnModalE$);
+      vi.spyOn(game.showNextTurnModalE$, 'emit').mockImplementationOnce(show => {
+        game.currentEvent$.next({ ...card });
+        emit(show);
+      });
     }
+    game.startNewTurn();
     render();
   };
 
@@ -60,7 +66,7 @@ describe('next turn modal', () => {
   };
 
   it('should stay open and unresolved on Escape, other keys and backdrop clicks', () => {
-    startTurn(CINEMA);
+    startTurn(FEE);
     render(ANIMATION_MS);
 
     press(button('OK'), 'Escape');
@@ -79,7 +85,7 @@ describe('next turn modal', () => {
     startTurn();
     render(ANIMATION_MS);
 
-    expect(buttons().map(b => b.textContent!.trim())).toEqual(['Odrzuć', 'OK']);
+    expect(buttons().map(b => b.textContent!.trim())).toEqual(['Odrzuć', 'Kup']);
     finish();
   });
 
@@ -92,7 +98,7 @@ describe('next turn modal', () => {
   });
 
   it('should not accept a decision before the card is revealed', () => {
-    startTurn(CINEMA);
+    startTurn(FEE);
 
     button('OK').click();
     render(100);
@@ -105,7 +111,7 @@ describe('next turn modal', () => {
   });
 
   it('should resolve a card once on a double click and close', () => {
-    startTurn(CINEMA);
+    startTurn(FEE);
     render(ANIMATION_MS);
 
     const ok = button('OK');
@@ -119,7 +125,7 @@ describe('next turn modal', () => {
   });
 
   it('should show the same card again after a reload', () => {
-    startTurn(CINEMA);
+    startTurn(FEE);
     render(ANIMATION_MS);
     TestBed.inject(NgbModal).dismissAll();
     render(1000);
@@ -131,7 +137,37 @@ describe('next turn modal', () => {
     render();
     render(ANIMATION_MS);
 
-    expect(dialog()!.textContent).toContain('Kino');
+    expect(dialog()!.textContent).toContain('Opłata');
+    finish();
+  });
+
+  it('should show the terms of the loan before a purchase on credit', () => {
+    startTurn(TV);
+    render(ANIMATION_MS);
+
+    const text = dialog()!.textContent!.replace(/\s+/g, ' ');
+    expect(text).toContain('Kredyt 1000 PLN, liczba rat: 3, po 339 PLN');
+    expect(text).toContain('Razem oddasz 1017 PLN');
+    finish();
+  });
+
+  it('should not allow an offer that cannot be paid for', () => {
+    startTurn(); // the drawn card is a coin for 5000, only for cash
+    render(ANIMATION_MS);
+
+    expect(button('Kup').disabled).toBe(true);
+    expect(dialog()!.textContent).toContain('tylko za gotówkę');
+    finish();
+  });
+
+  it('should say that the bank has granted an emergency loan', () => {
+    game.player$.value.totalCash = -1000;
+    game.player$.value.age.day = 22; // the next week is a payday
+
+    startTurn();
+    render(ANIMATION_MS);
+
+    expect(dialog()!.querySelector('.emergency')!.textContent).toContain('kredytu awaryjnego: 1600 PLN');
     finish();
   });
 

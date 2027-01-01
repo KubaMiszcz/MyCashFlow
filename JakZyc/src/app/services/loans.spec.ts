@@ -1,69 +1,108 @@
-import { IncomeTypeEnum } from '../models/constants/income-type.enum';
-import { createGame, playCard, playTurns } from '../testing/game-test-setup';
+import { createGameWith, loans, openCard, playCard, playTurns } from '../testing/game-test-setup';
+import { FEE, TV } from '../testing/test-cards';
 import { GameService } from './game.service';
 
-const TV = 51; // 1000 PLN, financed: 12 instalments of 92
-const TOASTER_PRICE_TOO_HIGH_FOR_CASH = 53; // Lapek, 2000 PLN
+describe('loan contracts', () => {
 
-describe('loans', () => {
-
-  const loans = (game: GameService) => game.player$.value.expenses.filter(e => e.type === IncomeTypeEnum.Loan);
+  const player = (game: GameService) => game.player$.value;
 
   it('should give every loan contract its own id, also for the same purchase', () => {
-    const { game } = createGame();
+    const game = createGameWith(1600);
 
     playCard(game, TV);
     playCard(game, TV);
 
-    const ids = loans(game).map(loan => (loan as { loanId?: number }).loanId);
-    expect(ids.length).toBe(2);
-    expect(ids.every(id => typeof id === 'number')).toBe(true);
-    expect(ids[0]).not.toBe(ids[1]);
+    const ids = loans(game).map(loan => loan.loanId);
+    expect(ids).toEqual([1, 2]);
   });
 
-  it('should stop charging a loan after its last instalment', () => {
-    const { game } = createGame();
-    playCard(game, TV);
+  it('should pay the schedule it announced and then stop charging', () => {
+    const game = createGameWith(1600);
+    const quote = game.quoteCashLoan(1200)!;
+    game.borrow(1200);
+    const start = player(game).totalCash;
 
-    playTurns(game, 47); // twelfth payday, together with a birthday gift of 400
-    const cashAfterLastInstalment = game.player$.value.totalCash;
+    playTurns(game, quote.months * 4);
+
+    const months = player(game).history.filter(e => e.kind === 'payday');
+    expect(loans(game)).toEqual([]);
+    expect(-months.reduce((sum, m) => sum + m.instalments!, 0)).toBe(quote.total);
+    expect(months.reduce((sum, m) => sum + m.interest!, 0)).toBe(quote.total - 1200);
+    expect(player(game).totalCash).toBe(start + quote.months * 800 - quote.total);
+    expect(player(game).history.filter(e => e.kind === 'loanEnd').length).toBe(1);
+  });
+
+  it('should count the capital down payment by payment', () => {
+    const game = createGameWith(1600);
+    game.borrow(6000);
+    const [loan] = loans(game);
+    expect([loan.principal, loan.duration]).toEqual([6000, 12]);
+
     playTurns(game, 4);
 
-    expect(cashAfterLastInstalment).toBe(1600 + 12 * (800 - 92) + 400);
-    expect(loans(game)).toEqual([]);
-    expect(game.player$.value.totalCash).toBe(cashAfterLastInstalment + 800);
-  });
-
-  it('should remove only the finished contract when a similar one is still running', () => {
-    const { game } = createGame();
-    playCard(game, TV);
-    playTurns(game, 7); // two paydays
-    game.player$.value.totalCash = 1600; // not enough to buy the second one outright
-    playCard(game, TV);
-
-    playTurns(game, 39); // up to the twelfth payday
-
-    expect(loans(game).map(loan => loan.duration)).toEqual([2]);
-    expect(game.totalExpenses$.value).toBe(-892);
+    expect(loan.principal).toBe(6000 - (-loan.value - 60));
+    expect(loan.duration).toBe(11);
   });
 
   it('should refresh the monthly totals as soon as a loan ends', () => {
-    const { game } = createGame();
-    playCard(game, TV);
-    playTurns(game, 46);
+    const game = createGameWith(1600);
+    playCard(game, TV); // three instalments
+    playTurns(game, 10);
 
-    game.startNewTurn(); // twelfth payday, the card is still open
+    game.startNewTurn(); // third payday, the card is still open
 
     expect(game.totalExpenses$.value).toBe(-800);
   });
 
-  it('should not collect spaces in the loan name while it is being repaid', () => {
-    const { game } = createGame();
-    playCard(game, TOASTER_PRICE_TOO_HIGH_FOR_CASH);
-    expect(loans(game)[0].name).toBe('Kredyt na 2200 za Lapek (12mcy)');
+  it('should lower the capital and shorten the term on a partial repayment', () => {
+    const game = createGameWith(1600);
+    game.borrow(6000);
+    const [loan] = loans(game);
+    const instalment = loan.value;
+    const cash = player(game).totalCash;
 
-    playTurns(game, 31);
+    expect(game.prepay(loan.loanId!, 3000)).toBe(true);
 
-    expect(loans(game)[0].name).toBe('Kredyt na 2200 za Lapek (4mce)');
+    expect(loan.principal).toBe(3000);
+    expect(loan.value).toBe(instalment);
+    expect(loan.duration).toBeLessThan(12);
+    expect(player(game).totalCash).toBe(cash - 3000);
+    expect(player(game).history.at(-1)).toEqual(expect.objectContaining({ kind: 'prepay', cashChange: -3000 }));
+  });
+
+  it('should close the contract when all the capital is repaid, without future interest', () => {
+    const game = createGameWith(1600);
+    game.borrow(6000);
+    const [loan] = loans(game);
+
+    expect(game.payOffLoan(loan.loanId!)).toBe(true);
+
+    expect(loans(game)).toEqual([]);
+    expect(player(game).totalCash).toBe(1600);
+    expect(game.totalExpenses$.value).toBe(-800);
+  });
+
+  it('should refuse a repayment it cannot take', () => {
+    const game = createGameWith(1600);
+    game.borrow(6000);
+    const [loan] = loans(game);
+    player(game).totalCash = 100;
+
+    const refused = [101, 6001, 0, -5, 1.5, NaN].map(amount => game.prepay(loan.loanId!, amount));
+    expect(refused).toEqual([false, false, false, false, false, false]);
+    expect(game.prepay(99, 100)).toBe(false);
+    expect(game.payOffLoan(loan.loanId!)).toBe(false);
+    openCard(game, FEE);
+    expect(game.prepay(loan.loanId!, 50)).toBe(false);
+    expect(loan.principal).toBe(6000);
+  });
+
+  it('should repay a contract in full with exactly the money it takes', () => {
+    const game = createGameWith(1600);
+    game.borrow(6000);
+    player(game).totalCash = 6000;
+
+    expect(game.payOffLoan(loans(game)[0].loanId!)).toBe(true);
+    expect(player(game).totalCash).toBe(0);
   });
 });

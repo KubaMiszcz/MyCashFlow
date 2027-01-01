@@ -5,10 +5,12 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { BankPageComponent } from './bank-page/bank-page.component';
 import { CashTableComponent } from './cash-table/cash-table.component';
 import { EventCardComponent } from './event-card/event-card.component';
 import { FooterComponent } from './footer/footer.component';
 import { GameBoardComponent } from './game-board/game-board.component';
+import { GameOverlayComponent } from './game-overlay/game-overlay.component';
 import { HelpPageComponent } from './help-page/help-page.component';
 import { InfoCardModalComponent } from './info-card-modal/info-card-modal.component';
 import { NavBarComponent } from './nav-bar/nav-bar.component';
@@ -21,10 +23,12 @@ import { ReportPageComponent } from './report-page/report-page.component';
 @NgModule({
   declarations: [
     AppComponent,
+    BankPageComponent,
     CashTableComponent,
     EventCardComponent,
     FooterComponent,
     GameBoardComponent,
+    GameOverlayComponent,
     HelpPageComponent,
     InfoCardModalComponent,
     NavBarComponent,

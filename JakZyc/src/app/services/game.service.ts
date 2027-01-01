@@ -1,26 +1,42 @@
-import { GameSettingsService } from './game-settings.service';
-import { DialogResultEnum } from './../models/constants/dialog-result.enum';
-import { EventType, EVENT_TYPES_LIST, IEventType } from './../models/event-type.model';
-import { GAME_GOALS_LIST } from './../models/goal.model';
-import { HelperService } from './helper.service';
-import { IIncome } from './../models/income.model';
 import { EventEmitter, Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { IPlayer, createEmptyPlayer } from '../models/player.model';
-import { IEvent, Event, ALL_EVENTS_LIST, SALARY_EVENT_ID, LIVING_COSTS_EVENT_ID } from './../models/event.model';
-import { EventTypeEnum } from '../models/constants/event-type.enum';
-import { IJob, JOBS_LIST } from '../models/job.model';
-import { RandomService } from './random.service';
-import { PLAYER_NAMES_LIST } from '../models/constants/playerNamesList';
+
+import {
+  availableCredit, creditLimit, loansOf, monthlyExpenses, monthlyIncome, saleValue, saleValueOfAll,
+} from '../finance/balance';
+import { ICardPlan, planPayment } from '../finance/card-payment';
+import { drawCard } from '../finance/deck';
+import { ILoanQuote, quoteLoan, schedule } from '../finance/loan';
+import { settleMonth } from '../finance/settlement';
+import { DialogResultEnum } from '../models/constants/dialog-result.enum';
 import { IncomeTypeEnum } from '../models/constants/income-type.enum';
+import { PLAYER_NAMES_LIST } from '../models/constants/playerNamesList';
+import { EVENT_TYPES_LIST } from '../models/event-type.model';
+import {
+  ALL_EVENTS_LIST, BIRTHDAY_EVENT_IDS, Event, IEvent, LIVING_COSTS_EVENT_ID, QUIET_WEEK_EVENT_ID, SALARY_EVENT_ID,
+} from '../models/event.model';
+import { GAME_GOALS_LIST } from '../models/goal.model';
 import { IHistoryEntry } from '../models/history.model';
-import { ISaveGame, ISeat } from '../models/save-game.model';
+import { IIncome, LoanKind } from '../models/income.model';
+import { IJob, JOBS_LIST } from '../models/job.model';
+import { createEmptyPlayer, IPlayer } from '../models/player.model';
+import { IHandover, ISaveGame, ISeat } from '../models/save-game.model';
+import { GameSettingsService } from './game-settings.service';
+import { HelperService } from './helper.service';
+import { RandomService } from './random.service';
 import { SaveService } from './save.service';
 
 /** Why the game is not being saved right now; null when it is. */
 export type SaveProblem = 'damaged' | 'newer' | 'unavailable' | 'failed' | 'conflict' | null;
 
+const LOAN_NAMES: Record<LoanKind, string> = {
+  purchase: 'Kredyt na zakupy',
+  cash: 'Pożyczka gotówkowa',
+  emergency: 'Kredyt awaryjny',
+  legacy: 'Kredyt',
+};
 
+/** Owns the state of the game and the order in which things happen; the arithmetic is in `finance/`. */
 @Injectable({
   providedIn: 'root'
 })
@@ -35,9 +51,14 @@ export class GameService {
   showNextTurnModalE$ = new EventEmitter<boolean>();
   /** True from the start of a turn until its card has been resolved. */
   turnPending$ = new BehaviorSubject<boolean>(false);
+  handover$ = new BehaviorSubject<IHandover | null>(null);
   saveProblem$ = new BehaviorSubject<SaveProblem>(null);
+  /** True when this session read a save written before the current economy. */
+  loadedOldSave = false;
 
-  eventList: ReadonlyArray<Readonly<IEvent>> = [];
+  /** Cards that can be drawn: the catalog without the fixed items and the birthdays. */
+  eventList: ReadonlyArray<Readonly<IEvent>> =
+    ALL_EVENTS_LIST.filter(e => e.id > 0 || e.id === QUIET_WEEK_EVENT_ID);
   /** This game's copy of the job catalog; the drawn job carries the player's drawn salary. */
   jobOffers: IJob[] = [];
   /** Everybody at the table, in turn order; `player$` publishes the one whose turn it is. */
@@ -46,14 +67,13 @@ export class GameService {
 
   constructor(
     private helperService: HelperService,
-    private gameSettingsService: GameSettingsService,
+    public settings: GameSettingsService,
     private randomService: RandomService,
     private saveService: SaveService,
   ) {
-    this.eventList = ALL_EVENTS_LIST.filter(e => e.id > 0);
-
     const result = this.saveService.load();
     if (result.status === 'loaded') {
+      this.loadedOldSave = result.migrated;
       this.restore(result.save);
       return;
     }
@@ -70,9 +90,25 @@ export class GameService {
     return this.seats.map(seat => seat.player);
   }
 
+  get winner(): IPlayer | undefined {
+    return this.players.find(p => p.status === 'won');
+  }
+
+  /** The party ends when somebody reaches their dream, or when nobody is left. */
+  get isOver(): boolean {
+    return !!this.winner || this.players.every(p => p.status === 'bankrupt');
+  }
+
+  /** Whether the player shown may manage their money now (not while a card or a hand-over is open). */
+  get canAct(): boolean {
+    return !this.isOver && !this.handover$.value && !this.turnPending$.value && this.player$.value.status === 'playing';
+  }
+
   /** Throws the current game away. The screens ask the players to confirm first. */
   startNewGame(playerCount = 1) {
     this.turnPending$.next(false);
+    this.handover$.next(null);
+    this.loadedOldSave = false;
     this.setUpNewGame(playerCount);
     this.save(true);
   }
@@ -88,9 +124,9 @@ export class GameService {
     this.save();
   }
 
-  /** Moves time by a week and shows its card. Refused while the previous card is unresolved. */
+  /** Moves time by a week and shows its card. Refused while anything else has to be done first. */
   startNewTurn(): boolean {
-    if (this.turnPending$.value) {
+    if (!this.canAct || this.player$.value.insolvent) {
       return false;
     }
     // characters may have been prepared in any order, but the first player begins
@@ -108,13 +144,20 @@ export class GameService {
 
     if (player.age.day === 1) {
       this.applyPayday(player);
-      this.settleLoanInstalments(player);
-      this.updateAndPublishTotalAmounts(player);
+    }
+    this.settleStatus(player);
+
+    if (player.status !== 'playing') {
+      // the settlement ended the game for this player: there is no card this week
+      this.turnPending$.next(false);
+      this.passTurn();
+      this.save();
+
+      return true;
     }
 
-    this.player$.next(player);
-
-    const event = (player.age.month === 0 && player.age.day === 1) ? this.getBirthDayEvent() : this.drawEvent();
+    this.publish(player);
+    const event = (player.age.month === 0 && player.age.day === 1) ? this.getBirthDayEvent() : this.drawEvent(player);
 
     this.currentEvent$.next(event);
     this.save(); // time, payday and the card are stored together, so a reload repeats none of them
@@ -123,11 +166,23 @@ export class GameService {
     return true;
   }
 
-  /** Resolves the open card, exactly once. Only an offer marked as rejectable can be rejected. */
+  /** How the open card would be paid for; the screens show it before the decision. */
+  cardPlan(): ICardPlan {
+    return planPayment(this.player$.value, this.currentEvent$.value, this.settings.credit);
+  }
+
+  /**
+   * Resolves the open card, exactly once. Only an offer marked as rejectable can be rejected,
+   * and only one that can be paid for can be accepted.
+   */
   finishTurn(result: DialogResultEnum): boolean {
-    const currentEvent = this.currentEvent$.value;
-    const refused = result === DialogResultEnum.Reject && !currentEvent.isRejectable;
-    if (!this.turnPending$.value || refused) {
+    const card = this.currentEvent$.value;
+    const accepted = result === DialogResultEnum.Accept;
+    if (!this.turnPending$.value || (!accepted && !card.isRejectable)) {
+      return false;
+    }
+    const plan = this.cardPlan();
+    if (accepted && !plan.possible) {
       return false;
     }
     this.turnPending$.next(false);
@@ -136,24 +191,133 @@ export class GameService {
     this.cleanIsNewStatuses(player);
 
     const cashBefore = player.totalCash;
-    const loansBefore = player.loansTaken;
-    const accepted = result === DialogResultEnum.Accept;
-    if (accepted) {
-      this.handleWithCurrentEvent(player, currentEvent);
-    }
+    const loan = accepted ? this.applyCard(player, card, plan) : undefined;
 
     const entry: Omit<IHistoryEntry, 'turn' | 'cashAfter'> =
-      { kind: 'card', label: currentEvent.name, accepted, cashChange: player.totalCash - cashBefore };
-    if (player.loansTaken > loansBefore) {
-      entry.instalment = this.findLoan(player.loansTaken)!.value;
+      { kind: 'card', label: card.name, accepted, cashChange: player.totalCash - cashBefore };
+    if (loan) {
+      entry.instalment = loan.value;
     }
     this.record(player, entry);
+    this.settleStatus(player);
 
     // the card's effects and the hand-over to the next player are stored together
-    this.activate((this.currentSeat + 1) % this.seats.length);
+    this.passTurn();
     this.save();
 
     return true;
+  }
+
+  creditLimit(player = this.player$.value): number {
+    return creditLimit(player, this.settings.credit);
+  }
+
+  availableCredit(player = this.player$.value): number {
+    return availableCredit(player, this.settings.credit);
+  }
+
+  /** Terms of a cash loan of this amount, or null when the bank would not lend it. */
+  quoteCashLoan(amount: number): ILoanQuote | null {
+    const rules = this.settings.credit;
+    const allowed = Number.isInteger(amount) && amount >= rules.minimumCashLoan && amount <= this.availableCredit();
+
+    return allowed ? quoteLoan(amount, rules.rates.cash, rules.terms) : null;
+  }
+
+  /** Terms of the loan that would finance a card. */
+  quotePurchaseLoan(amount: number): ILoanQuote {
+    return quoteLoan(amount, this.settings.credit.rates.purchase, this.settings.credit.terms);
+  }
+
+  /** A loan the player asks for; the money lands on the account. */
+  borrow(amount: number): boolean {
+    if (!this.canAct || !this.quoteCashLoan(amount)) {
+      return false;
+    }
+
+    const player = this.player$.value;
+    const loan = this.signLoan(player, amount, 'cash', 'gotówka');
+    player.totalCash += amount;
+    this.record(player, {
+      kind: 'loan', loanKind: 'cash', label: loan.name, cashChange: amount, instalment: loan.value,
+    });
+    this.afterMoneyOperation(player);
+
+    return true;
+  }
+
+  /** Repays part of one contract, or all of it. The instalment stays and the term gets shorter. */
+  prepay(loanId: number, amount: number): boolean {
+    const player = this.player$.value;
+    const loan = this.findLoan(loanId);
+    if (!this.canAct || !loan || !Number.isInteger(amount) || amount < 1
+      || amount > loan.principal! || amount > player.totalCash) {
+      return false;
+    }
+
+    const name = loan.name;
+    player.totalCash -= amount;
+    loan.principal! -= amount;
+    if (loan.principal! > 0) {
+      loan.duration = schedule(loan.principal!, loan.rate!, Math.abs(loan.value), loan.duration!).length;
+      this.record(player, { kind: 'prepay', label: name, cashChange: -amount });
+    } else {
+      player.expenses = player.expenses.filter(e => e !== loan);
+      this.record(player, { kind: 'payoff', label: name, cashChange: -amount });
+    }
+    this.afterMoneyOperation(player);
+
+    return true;
+  }
+
+  /** What repaying a contract in full costs now: the capital left, no future interest. */
+  getLoanPayoffAmount(loan: IIncome): number {
+    return loan.principal ?? 0;
+  }
+
+  /** The only rule deciding whether a loan may be repaid in full; the screens ask it too. */
+  canPayOffLoan(loanId: number): boolean {
+    const loan = this.findLoan(loanId);
+
+    return this.canAct && !!loan && this.player$.value.totalCash >= loan.principal!;
+  }
+
+  /** Repays one contract in full. Does nothing, and returns false, when the rule does not allow it. */
+  payOffLoan(loanId: number): boolean {
+    return this.canPayOffLoan(loanId) && this.prepay(loanId, this.findLoan(loanId)!.principal!);
+  }
+
+  /** What selling an item brings now. */
+  getSalePrice(asset: IIncome): number {
+    return saleValue(asset, this.settings.saleShare);
+  }
+
+  /** Sells one item; its monthly income or upkeep ends. A loan taken to buy it stays. */
+  sellAsset(assetId: number): boolean {
+    const player = this.player$.value;
+    const asset = player.assets.find(a => a.assetId === assetId);
+    if (!this.canAct || !asset || asset.unsellable) {
+      return false;
+    }
+
+    const price = this.getSalePrice(asset);
+    player.totalCash += price;
+    player.assets = player.assets.filter(a => a !== asset);
+    player.incomes = player.incomes.filter(i => i.assetId !== assetId);
+    player.expenses = player.expenses.filter(e => e.assetId !== assetId);
+    this.record(player, { kind: 'sale', label: asset.name, cashChange: price });
+    this.afterMoneyOperation(player);
+
+    return true;
+  }
+
+  /** The next player has the device in hand. */
+  confirmHandover() {
+    if (this.handover$.value) {
+      this.handover$.next(null);
+      this.publish(this.player$.value);
+      this.save();
+    }
   }
 
   /** Switches the job before the game starts and recalculates the starting finances from its salary. */
@@ -166,8 +330,7 @@ export class GameService {
     const player = this.player$.value;
     player.job = { ...offer };
     this.setStartingFinances(player);
-    this.updateAndPublishTotalAmounts(player);
-    this.player$.next(player);
+    this.publish(player);
     this.save();
   }
 
@@ -184,10 +347,20 @@ export class GameService {
 
   /** Data for the information card of a player's item. Always a copy of the catalog entry. */
   describeItem(item: IIncome): IEvent {
-    const event: IEvent = { ...ALL_EVENTS_LIST.find(e => e.id === item.relatedEventId)! };
+    const entry = ALL_EVENTS_LIST.find(e => e.id === item.relatedEventId);
+    const event: IEvent = { ...entry ?? { id: 0, name: item.name, description: '', value: item.value } };
 
-    if (event.id === SALARY_EVENT_ID || event.id === LIVING_COSTS_EVENT_ID) {
-      event.value = item.value;
+    if (item.type === IncomeTypeEnum.Loan) {
+      return { id: event.id, name: item.name, description: entry ? 'Za: ' + entry.name : '', value: item.value };
+    }
+
+    // the player's own amounts: the salary drawn, the value of this copy of the item, its flows
+    event.value = item.value;
+    if (item.assetId !== undefined && this.player$.value.assets.includes(item)) {
+      const flows = [...this.player$.value.incomes, ...this.player$.value.expenses]
+        .filter(f => f.assetId === item.assetId);
+      event.monthlyProfit = this.helperService.sumValues(flows);
+    } else if (item.value !== 0) {
       event.monthlyProfit = item.value;
     }
 
@@ -202,56 +375,188 @@ export class GameService {
     this.showInfoCardE$.emit(value);
   }
 
-  /** What is still owed on a loan: all of its remaining instalments. */
-  getLoanPayoffAmount(loan: IIncome): number {
-    return Math.abs(loan.value * (loan.duration ?? 0));
-  }
-
-  /** The only rule deciding whether a loan may be repaid early; the screens ask it too. */
-  canPayOffLoan(loanId: number): boolean {
-    const loan = this.findLoan(loanId);
-    const availableCash = this.player$.value.totalCash * (1 - this.gameSettingsService.personalExpensesRate);
-
-    return !!loan && availableCash > this.getLoanPayoffAmount(loan);
-  }
-
-  /** Repays one contract in full. Does nothing, and returns false, when the rule does not allow it. */
-  payOffLoan(loanId: number): boolean {
-    if (!this.canPayOffLoan(loanId)) {
-      return false;
-    }
-
-    const player = this.player$.value;
-    const loan = this.findLoan(loanId)!;
-    const amount = this.getLoanPayoffAmount(loan);
-    player.totalCash -= amount;
-    player.expenses = player.expenses.filter(e => e !== loan);
-    this.record(player, { kind: 'payoff', label: loan.name, cashChange: -amount });
-
-    this.updateAndPublishTotalAmounts(player);
-    this.player$.next(player);
-    this.save();
-
-    return true;
-  }
-
-
-
-
-
-
   //////////////////////////////////////////////////////////////////
   /////////////////////                    /////////////////////////
   /////////////////////       PRIVATE      /////////////////////////
   /////////////////////                    /////////////////////////
   //////////////////////////////////////////////////////////////////
 
+  /** Returns the loan signed for the card, if any. */
+  private applyCard(player: IPlayer, card: IEvent, plan: ICardPlan): IIncome | undefined {
+    if (card.id > 0) {
+      player.takenCards[card.id] = player.turnsPlayed;
+    }
+
+    const loan = plan.loan ? this.signLoan(player, plan.loan, 'purchase', card.name, card.id) : undefined;
+    if (plan.cost) {
+      player.totalCash -= plan.fromCash;
+    } else if (card.value > 0) {
+      player.totalCash += card.value;
+    }
+
+    if (card.effect === 'jobLoss') {
+      player.unemployedPaydays = card.months!;
+    }
+
+    if (card.effect === 'subscription') {
+      player.expenses.push({
+        ...this.createItem(card, card.name, card.monthlyProfit!),
+        type: IncomeTypeEnum.Subscription,
+        duration: card.months,
+      });
+
+      return loan;
+    }
+
+    const asset = card.asset ? this.createAsset(player, card) : undefined;
+    const monthly = card.incomeOutcomes
+      ? card.incomeOutcomes[this.randomService.random(card.incomeOutcomes.length - 1)]
+      : card.monthlyProfit;
+
+    if (monthly) {
+      const prefix = !asset ? '' : monthly > 0 ? this.settings.incomeNamePrefix : this.settings.expenseNamePrefix;
+      const flow = this.createItem(card, prefix + card.name, monthly);
+      if (asset) {
+        flow.assetId = asset.assetId;
+      }
+      (monthly > 0 ? player.incomes : player.expenses).push(flow);
+    }
+
+    return loan;
+  }
+
+  private createAsset(player: IPlayer, card: IEvent): IIncome {
+    const value = card.valueOutcomes
+      ? card.valueOutcomes[this.randomService.random(card.valueOutcomes.length - 1)]
+      : card.assetValue ?? card.value;
+    const asset = { ...this.createItem(card, card.name, value), assetId: ++player.assetsAcquired };
+    player.assets.push(asset);
+
+    return asset;
+  }
+
+  private createItem(event: IEvent, name: string, value: number): IIncome {
+    return { name, value, isNew: true, relatedEventId: event.id };
+  }
+
+  private signLoan(player: IPlayer, amount: number, kind: Exclude<LoanKind, 'legacy'>,
+    purpose: string, relatedEventId?: number): IIncome {
+    const rate = this.settings.credit.rates[kind];
+    const terms = quoteLoan(amount, rate, this.settings.credit.terms);
+
+    const loan: IIncome = {
+      name: kind === 'purchase' ? `${LOAN_NAMES[kind]}: ${purpose}` : LOAN_NAMES[kind],
+      type: IncomeTypeEnum.Loan,
+      loanKind: kind,
+      loanId: ++player.loansTaken,
+      borrowed: amount,
+      principal: amount,
+      rate,
+      value: -terms.instalment,
+      duration: terms.months,
+      isNew: true,
+    };
+    if (relatedEventId !== undefined) {
+      loan.relatedEventId = relatedEventId;
+    }
+    player.expenses.push(loan);
+
+    return loan;
+  }
+
+  private applyPayday(player: IPlayer) {
+    const month = settleMonth(player);
+    this.record(player, {
+      kind: 'payday',
+      label: month.withoutSalary ? 'Opłaty bez wypłaty' : 'Wypłata i opłaty',
+      incomes: month.incomes,
+      expenses: month.expenses,
+      instalments: month.instalments,
+      interest: month.interest,
+      withoutSalary: month.withoutSalary,
+      cashChange: month.incomes + month.expenses,
+    });
+    month.finishedLoans.forEach(loan => this.record(player, { kind: 'loanEnd', label: loan.name, cashChange: 0 }));
+
+    if (player.totalCash >= 0) {
+      return;
+    }
+
+    this.grantEmergencyLoan(player);
+    player.insolvent = player.totalCash < 0;
+  }
+
+  /** A tenth of the limit, or whatever is missing, within what may still be borrowed. */
+  private grantEmergencyLoan(player: IPlayer) {
+    const usual = Math.ceil(this.creditLimit(player) * this.settings.credit.emergencyLimitShare);
+    const amount = Math.min(this.availableCredit(player), Math.max(usual, Math.ceil(-player.totalCash)));
+    if (amount <= 0) {
+      return;
+    }
+
+    const loan = this.signLoan(player, amount, 'emergency', '');
+    player.totalCash += amount;
+    this.record(player, {
+      kind: 'loan', loanKind: 'emergency', label: loan.name, cashChange: amount, instalment: loan.value,
+    });
+  }
+
+  /** Decides whether the dream has been reached, or whether nothing is left to cover a deficit. */
+  private settleStatus(player: IPlayer) {
+    if (player.status !== 'playing') {
+      return;
+    }
+
+    const price = player.goal?.price ?? 0;
+    if (price > 0 && player.totalCash >= price) {
+      player.status = 'won';
+      player.insolvent = false;
+      this.record(player, { kind: 'victory', label: player.goal!.name, cashChange: 0 });
+    } else if (player.totalCash >= 0) {
+      player.insolvent = false;
+    } else if (player.insolvent && saleValueOfAll(player, this.settings.saleShare) < -player.totalCash) {
+      player.insolvent = false;
+      player.status = 'bankrupt';
+      this.record(player, { kind: 'bankruptcy', label: 'Bankructwo', cashChange: 0 });
+    }
+  }
+
+  private afterMoneyOperation(player: IPlayer) {
+    this.settleStatus(player);
+    if (player.status === 'bankrupt') {
+      this.passTurn();
+    } else {
+      this.publish(player);
+    }
+    this.save();
+  }
+
+  /** Gives the turn to the next player still in the game; with more than one, the device changes hands. */
+  private passTurn() {
+    const next = this.seats
+      .map((_, offset) => (this.currentSeat + 1 + offset) % this.seats.length)
+      .find(index => this.seats[index].player.status === 'playing');
+
+    if (this.isOver || next === undefined) {
+      this.publish(this.player$.value);
+
+      return;
+    }
+
+    if (next !== this.currentSeat) {
+      this.handover$.next({ from: this.currentSeat });
+    }
+    this.activate(next);
+  }
+
   /** An emptied number field gives `null`; before the start the calendar follows the edited age. */
   private keepFormValuesUsable(player: IPlayer) {
     const thisYear = new Date().getFullYear();
 
-    if (player.goal && !Number.isFinite(player.goal.price)) {
-      player.goal.price = 0;
+    if (player.goal && !(Number.isFinite(player.goal.price) && player.goal.price > 0)) {
+      // a dream that costs nothing would be reached at once
+      const catalogGoal = GAME_GOALS_LIST.find(g => g.id === player.goal!.id) ?? GAME_GOALS_LIST[0];
+      player.goal.price = catalogGoal.price;
     }
 
     if (!this.isPlayerNewlyCreated()) {
@@ -272,21 +577,21 @@ export class GameService {
   private setUpNewGame(playerCount = 1) {
     this.seats = Array.from({ length: Math.max(1, Math.floor(playerCount) || 1) }, () => this.createSeat());
     this.activate(0);
-    this.currentEvent$.next(this.drawEvent());
+    this.currentEvent$.next(new Event);
   }
 
   private activate(index: number) {
     const seat = this.seats[index];
     this.currentSeat = index;
     this.jobOffers = seat.jobOffers;
-    this.updateAndPublishTotalAmounts(seat.player);
-    this.player$.next(seat.player);
+    this.publish(seat.player);
   }
 
   private restore(save: ISaveGame) {
     this.seats = save.seats;
     this.currentEvent$.next(save.currentEvent);
     this.turnPending$.next(save.turnPending);
+    this.handover$.next(save.handover);
     this.activate(save.currentSeat);
   }
 
@@ -304,24 +609,26 @@ export class GameService {
       currentSeat: this.currentSeat,
       currentEvent: this.currentEvent$.value,
       turnPending: this.turnPending$.value,
+      handover: this.handover$.value,
     }, replace);
 
     this.saveProblem$.next(result === 'saved' ? null : result);
   }
 
   private findLoan(loanId: number): IIncome | undefined {
-    return this.player$.value.expenses.find(e => e.type === IncomeTypeEnum.Loan && e.loanId === loanId);
+    return loansOf(this.player$.value).find(e => e.loanId === loanId);
   }
 
-  private updateAndPublishTotalAmounts(player: IPlayer) {
-    this.totalIncomes$.next(this.helperService.sumValues(player.incomes));
-    this.totalExpenses$.next(this.helperService.sumValues(player.expenses));
-    this.totalAssets$.next(this.helperService.sumValues(player.assets));
+  private publish(player: IPlayer) {
+    this.totalIncomes$.next(monthlyIncome(player));
+    this.totalExpenses$.next(monthlyExpenses(player));
+    this.totalAssets$.next(this.helperService.sumValues(player.assets.filter(a => !a.unsellable)));
+    this.player$.next(player);
   }
 
   private increasePlayerAge(player: IPlayer) {
     player.age.day += 7;
-    if (player.age.day > (this.gameSettingsService.turnDurationInDays * this.gameSettingsService.paydayIntervalInWeeks)) {
+    if (player.age.day > (this.settings.turnDurationInDays * this.settings.paydayIntervalInWeeks)) {
       player.age.day = 1;
       player.age.month += 1;
     }
@@ -332,12 +639,16 @@ export class GameService {
     }
   }
 
-  private getBirthDayEvent() {
-    const rate = this.gameSettingsService.birthDayGiftRate;
+  private drawEvent(player: IPlayer): IEvent {
+    return drawCard(this.eventList, EVENT_TYPES_LIST, player, (from, to) => this.randomService.random(from, to));
+  }
+
+  private getBirthDayEvent(): IEvent {
+    const rate = this.settings.birthDayGiftRate;
     const deviation = 1 + this.randomService.random(-rate, rate);
-    const event = { ...ALL_EVENTS_LIST.filter(e => e.id === -3 || e.id === -4)[this.randomService.random(1)], };
-    const gift = Math.round((event.value * deviation) / 10) * 10;
-    event.value = gift;
+    const id = BIRTHDAY_EVENT_IDS[this.randomService.random(1)];
+    const event: IEvent = { ...ALL_EVENTS_LIST.find(e => e.id === id)! };
+    event.value = Math.round((event.value * deviation) / 10) * 10;
 
     return event;
   }
@@ -346,118 +657,6 @@ export class GameService {
     player.incomes.forEach(i => i.isNew = false);
     player.expenses.forEach(i => i.isNew = false);
     player.assets.forEach(i => i.isNew = false);
-  }
-
-  private handleWithCurrentEvent(player: IPlayer, currentEvent: IEvent) {
-    switch (currentEvent.type) {
-      case EventTypeEnum.SmallDeal:
-        this.handleWithDeal(player, currentEvent);
-        break;
-
-      case EventTypeEnum.BigDeal:
-        this.handleWithDeal(player, currentEvent);
-        break;
-
-      case EventTypeEnum.Event:
-        player.totalCash += currentEvent.value;
-        break;
-
-      case EventTypeEnum.Purchase:
-        if (this.hasPlayerEnoughCash(player, currentEvent)) {
-          player.totalCash -= currentEvent.value;
-        } else {
-          player.expenses.push(this.createNewLoan(player, currentEvent));
-        }
-
-        player.assets.push(this.createAsset(currentEvent));
-        break;
-
-      case EventTypeEnum.SpecialEvent:
-        break;
-
-      default:
-        break;
-    }
-  }
-
-  private applyPayday(player: IPlayer) {
-    const totalIncomes = this.helperService.sumValues(player.incomes);
-    const totalExpenses = this.helperService.sumValues(player.expenses);
-
-    player.totalCash += totalIncomes + totalExpenses;
-    this.record(player, {
-      kind: 'payday', label: 'Wypłata i opłaty',
-      incomes: totalIncomes, expenses: totalExpenses, cashChange: totalIncomes + totalExpenses,
-    });
-  }
-
-  private handleWithDeal(player: IPlayer, currentEvent: IEvent) {
-    if (this.hasPlayerEnoughCash(player, currentEvent)) {
-      player.totalCash -= currentEvent.value;
-    } else {
-      player.expenses.push(this.createNewLoan(player, currentEvent));
-    }
-
-    if (currentEvent.monthlyProfit) {
-      if (currentEvent.monthlyProfit > 0) {
-        player.incomes.push(this.createCashFlow(currentEvent));
-      }
-      if (currentEvent.monthlyProfit < 0) {
-        player.expenses.push(this.createCashFlow(currentEvent));
-      }
-    }
-
-    player.assets.push(this.createAsset(currentEvent));
-  }
-
-  /** What the player owns, valued at what was paid for it. */
-  private createAsset(event: IEvent): IIncome {
-    return this.createItem(event, event.name, event.value);
-  }
-
-  /** What an asset brings in or takes out every month. */
-  private createCashFlow(event: IEvent): IIncome {
-    const amount = event.monthlyProfit!;
-    const prefix = amount > 0 ? this.gameSettingsService.incomeNamePrefix : this.gameSettingsService.expenseNamePrefix;
-
-    return this.createItem(event, prefix + event.name, amount);
-  }
-
-  private createItem(event: IEvent, name: string, value: number): IIncome {
-    return { name, value, isNew: true, relatedEventId: event.id };
-  }
-
-  private drawEvent(): IEvent {
-    let list: ReadonlyArray<Readonly<IEvent>>;
-    do {
-      // A category is drawn per entry (see E1.4), so in rare cases nothing matches; draw again.
-      list = this.eventList.filter(e => e.type === this.drawEventType().type);
-    } while (!list.length);
-
-    return { ...list[this.randomService.random(list.length - 1)] };
-  }
-
-  private drawEventType(): IEventType {
-    const probabilitySum = this.helperService.sumProperties(EVENT_TYPES_LIST, 'probabilityRate');
-    const typeHit = this.randomService.random(0.001, probabilitySum - 1);
-
-    let drawedType = new EventType();
-    let low = 0;
-    let high = 0;
-
-    EVENT_TYPES_LIST.forEach(t => {
-      high = low + t.probabilityRate;
-      if (typeHit > low && typeHit <= high) {
-        drawedType = t;
-      }
-      low = high;
-    });
-
-    return drawedType;
-  }
-
-  private hasPlayerEnoughCash(player: IPlayer, currentEvent: IEvent) {
-    return ((player.totalCash / 2) - currentEvent.value) > 0;
   }
 
   private createSeat(): ISeat {
@@ -482,7 +681,7 @@ export class GameService {
 
   private setStartingFinances(player: IPlayer) {
     const salary = player.job.salary;
-    const livingCosts = -1 * salary * this.gameSettingsService.initialPersonalExpensesRate;
+    const livingCosts = -1 * salary * this.settings.initialPersonalExpensesRate;
 
     player.totalCash = salary;
     player.incomes = [this.createInitialItem(SALARY_EVENT_ID, salary)];
@@ -493,44 +692,5 @@ export class GameService {
     const event = ALL_EVENTS_LIST.find(e => e.id === eventId)!;
 
     return this.createItem(event, event.name, amount);
-  }
-
-  private createNewLoan(player: IPlayer, currentEvent: IEvent) {
-    const loanValue = Math.round(currentEvent.value * (1 + this.gameSettingsService.loanDefaultInterestRate));
-    const installment = Math.round(loanValue / this.gameSettingsService.loanDefaultDurationForSmallDeal);
-    const duration = this.gameSettingsService.loanDefaultDurationForSmallDeal;
-
-    const loan: IIncome = {
-      name: 'Kredyt na ' + loanValue + ' za ' + currentEvent.name + ' (' + duration + 'mcy)',
-      type: IncomeTypeEnum.Loan,
-      loanId: ++player.loansTaken,
-      value: -1 * installment,
-      isNew: true,
-      duration: duration,
-      relatedEventId: currentEvent.id,
-    };
-
-    return loan;
-  }
-
-  /** Counts the instalment just paid and drops the contracts that have been repaid in full. */
-  private settleLoanInstalments(player: IPlayer) {
-    player.expenses.filter(e => e.type === IncomeTypeEnum.Loan).forEach(loan => {
-      loan.duration = (loan.duration ?? 0) - 1;
-      loan.name = this.updateLoanSuffix(loan);
-      if (loan.duration <= 0) {
-        this.record(player, { kind: 'loanEnd', label: loan.name, cashChange: 0 });
-      }
-    });
-
-    player.expenses = player.expenses.filter(e => e.type !== IncomeTypeEnum.Loan || (e.duration ?? 0) > 0);
-  }
-
-  private updateLoanSuffix(loan: IIncome) {
-    const name = loan.name.replace(/\s*\(\d+(mcy|mce|mc)\)$/, '');
-    const ending = (loan.duration ?? 0) > 4 ? 'mcy'
-      : (loan.duration ?? 0) > 1 ? 'mce' : 'mc';
-
-    return name + ' (' + loan.duration + ending + ')';
   }
 }

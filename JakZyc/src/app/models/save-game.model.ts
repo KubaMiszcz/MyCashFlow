@@ -2,12 +2,17 @@ import { IEvent } from './event.model';
 import { IJob } from './job.model';
 import { IPlayer } from './player.model';
 
-/** Raise it whenever the saved shape changes, and decide what happens to older saves. */
-export const SAVE_VERSION = 1;
+/** Raise it whenever the saved shape changes, and teach `save-migration.ts` to read the older one. */
+export const SAVE_VERSION = 2;
 
 export interface ISeat {
   player: IPlayer;
   jobOffers: IJob[];
+}
+
+/** The device is on its way from one player to the next; nothing may be done until it is taken. */
+export interface IHandover {
+  from: number;
 }
 
 export interface ISaveGame {
@@ -19,6 +24,7 @@ export interface ISaveGame {
   /** The card of the open turn; only the current player can have one. */
   currentEvent: IEvent;
   turnPending: boolean;
+  handover: IHandover | null;
 }
 
 const isObject = (value: any): boolean => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -27,7 +33,8 @@ const isNumber = (value: any): boolean => typeof value === 'number' && Number.is
 const isItemList = (list: any): boolean => Array.isArray(list)
   && list.every(item => isObject(item) && typeof item.name === 'string' && isNumber(item.value));
 
-const isPlayer = (p: any): boolean => isObject(p)
+/** What saves of every version contain. */
+const isBasicPlayer = (p: any): boolean => isObject(p)
   && typeof p.name === 'string'
   && isObject(p.job) && isNumber(p.job.salary)
   && isNumber(p.totalCash)
@@ -36,14 +43,25 @@ const isPlayer = (p: any): boolean => isObject(p)
   && isNumber(p.loansTaken) && isNumber(p.birthYear) && isNumber(p.turnsPlayed)
   && Array.isArray(p.history);
 
-/** Checks the shape the engine relies on; anything else is treated as a damaged save. */
-export function isSaveGame(save: any): save is ISaveGame {
+const isPlayer = (p: any): boolean => isBasicPlayer(p)
+  && ['playing', 'won', 'bankrupt'].includes(p.status)
+  && isNumber(p.assetsAcquired) && isNumber(p.unemployedPaydays)
+  && typeof p.insolvent === 'boolean' && isObject(p.takenCards)
+  && p.expenses.every((e: any) => e.type !== 'Kredyt' || (isNumber(e.principal) && isNumber(e.rate) && isNumber(e.duration)));
+
+/** The parts of a save that did not change between versions. */
+export function isBasicSaveGame(save: any, checkPlayer = isBasicPlayer): boolean {
   return isObject(save)
     && isNumber(save.revision)
     && Array.isArray(save.seats) && save.seats.length > 0
-    && save.seats.every((seat: any) => isObject(seat) && isPlayer(seat.player) && Array.isArray(seat.jobOffers))
+    && save.seats.every((seat: any) => isObject(seat) && checkPlayer(seat.player) && Array.isArray(seat.jobOffers))
     && Number.isInteger(save.currentSeat) && save.currentSeat >= 0 && save.currentSeat < save.seats.length
     && typeof save.turnPending === 'boolean'
     && isObject(save.currentEvent)
     && (!save.turnPending || (typeof save.currentEvent.name === 'string' && isNumber(save.currentEvent.value)));
+}
+
+/** Checks the shape the engine relies on; anything else is treated as a damaged save. */
+export function isSaveGame(save: any): save is ISaveGame {
+  return isBasicSaveGame(save, isPlayer);
 }

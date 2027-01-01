@@ -16,6 +16,9 @@ class FooterStubComponent { }
 @Component({ selector: 'app-info-card-modal', template: '', standalone: false })
 class InfoCardModalStubComponent { }
 
+@Component({ selector: 'app-game-overlay', template: '', standalone: false })
+class GameOverlayStubComponent { }
+
 describe('AppComponent', () => {
   let navigate: ReturnType<typeof vi.spyOn>;
 
@@ -29,6 +32,7 @@ describe('AppComponent', () => {
         NavBarStubComponent,
         FooterStubComponent,
         InfoCardModalStubComponent,
+        GameOverlayStubComponent,
       ],
       providers: [{ provide: GAME_STORAGE, useValue: new MemoryStorage() }],
     }).compileComponents();
@@ -51,7 +55,7 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
 
-    for (const selector of ['app-nav-bar', 'router-outlet', 'app-footer', 'app-info-card-modal']) {
+    for (const selector of ['app-nav-bar', 'router-outlet', 'app-footer', 'app-info-card-modal', 'app-game-overlay']) {
       expect(compiled.querySelector(selector), selector).not.toBeNull();
     }
   });

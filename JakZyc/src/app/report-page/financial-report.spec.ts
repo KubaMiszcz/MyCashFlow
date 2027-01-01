@@ -1,62 +1,80 @@
 import { TestBed } from '@angular/core/testing';
 
 import { PlnPipePipe } from '../pipes/pln.pipe';
-import { createGame, FakeRandom, playCard, playTurns } from '../testing/game-test-setup';
+import { GameService } from '../services/game.service';
+import { createGame, createGameWith, FakeRandom, playCard, playTurns, setSalary } from '../testing/game-test-setup';
+import { FEE, TV } from '../testing/test-cards';
 import { buildReport } from './financial-report';
 import { ReportPageComponent } from './report-page.component';
 
-const TV = 51;
-const CINEMA = 27;
-
 describe('financial report', () => {
 
-  it('should describe a new game without any history', () => {
-    const { game } = createGame();
+  const report = (game: GameService) => buildReport(game.player$.value, game.settings.credit, game.settings.saleShare);
 
-    expect(buildReport(game.player$.value)).toEqual({
+  it('should describe a new game without any history', () => {
+    const game = createGameWith(1600);
+
+    expect(report(game)).toEqual({
       cash: 1600, monthlyIncomes: 1600, monthlyExpenses: -800, monthlyBalance: 800,
-      loans: [], leftToPay: 0, instalmentShare: 0, months: [], recent: null,
+      loans: [], debt: 0, leftToPay: 0, monthlyInstalments: 0, instalmentShare: 0, interestPaid: 0, interestAhead: 0,
+      assets: 0, netWorth: 1600, liquidationValue: 1600, creditLimit: 16000, availableCredit: 16000, months: [], recent: null,
     });
   });
 
   it('should sum up loans, months and recent changes from what happened', () => {
-    const { game } = createGame();
-    playCard(game, TV); // a loan of 12 x 92
-    playCard(game, CINEMA);
+    const game = createGameWith(1600);
+    playCard(game, TV); // three instalments of 339
+    playCard(game, FEE);
     playTurns(game, 2); // the first payday
 
-    const report = buildReport(game.player$.value);
+    const result = report(game);
 
-    expect(report.loans).toEqual([{ name: 'Kredyt na 1100 za Tv (11mcy)', instalment: 92, monthsLeft: 11, leftToPay: 1012 }]);
-    expect(report.instalmentShare).toBe(6);
-    expect(report.monthlyBalance).toBe(708);
-    expect(report.months).toEqual([{ month: 1, cashAtEnd: 2258, change: 658 }]);
-    expect(report.recent).toEqual({
-      months: 1, cashChange: 658, paydays: 708, cards: -50, payoffs: 0, newInstalments: 92, loansFinished: 0,
-      biggestSpending: [{ label: 'Kino', amount: 50 }],
+    expect(result.loans).toEqual([{
+      name: 'Kredyt na zakupy: Telewizor na raty', rate: 0.1, instalment: 339, monthsLeft: 2, principal: 669, leftToPay: 678,
+    }]);
+    expect(result).toEqual(expect.objectContaining({
+      debt: 669, leftToPay: 678, monthlyInstalments: 339, instalmentShare: 21, interestPaid: 8, interestAhead: 9,
+      monthlyBalance: 461, assets: 1000, netWorth: 2011 + 1000 - 669, liquidationValue: 2011 + 800 - 669,
+      creditLimit: 16800, availableCredit: 16131,
+    }));
+    expect(result.months).toEqual([{ month: 1, cashAtEnd: 2011, change: 411 }]);
+    expect(result.recent).toEqual({
+      months: 1, cashChange: 411, paydays: 461, cards: -50, payoffs: 0, borrowed: 0, sales: 0, newInstalments: 339,
+      loansFinished: 0, biggestSpending: [{ label: 'Opłata', amount: 50 }],
     });
   });
 
+  it('should show borrowing, prepaying and selling apart from the cards', () => {
+    const game = createGameWith(1600);
+    playCard(game, TV);
+    game.borrow(2000);
+    game.prepay(2, 500);
+    game.sellAsset(1);
+
+    expect(report(game).recent).toEqual(expect.objectContaining({ borrowed: 2000, payoffs: -500, sales: 800 }));
+  });
+
   it('should cover only the last three months in the recent changes', () => {
-    const { game } = createGame();
-    playCard(game, CINEMA);
+    const game = createGameWith(1600);
+    playCard(game, FEE);
     playTurns(game, 19); // five months
 
-    const report = buildReport(game.player$.value);
+    const result = report(game);
 
-    expect(report.months.map(m => m.month)).toEqual([1, 2, 3, 4, 5]);
-    expect(report.recent).toEqual(expect.objectContaining({ months: 3, cards: 0, paydays: 2400, biggestSpending: [] }));
+    expect(result.months.map(m => m.month)).toEqual([1, 2, 3, 4, 5]);
+    expect(result.recent).toEqual(expect.objectContaining({ months: 3, cards: 0, paydays: 2400, biggestSpending: [] }));
   });
 
   it('should render on its own screen', () => {
     const { game } = createGame(new FakeRandom(), { declarations: [ReportPageComponent, PlnPipePipe] });
+    setSalary(game, 1600);
     playCard(game, TV);
 
     const fixture = TestBed.createComponent(ReportPageComponent);
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent!;
-    expect(text).toContain('Kredyt na 1100 za Tv');
+    expect(text).toContain('Kredyt na zakupy: Telewizor na raty');
     expect(text).toContain('Co się zmieniło');
   });
 });

@@ -1,0 +1,71 @@
+<ng-template #facts let-outcome>
+  <table class="table table-sm mb-2">
+    <tbody>
+      <tr><th>Marzenie</th><td class="text-align-right">{{outcome.dream}} ({{outcome.dreamPrice | plnPipe}})</td></tr>
+      <tr><th>Miesięcy gry</th><td class="text-align-right">{{outcome.months}}</td></tr>
+      <tr><th>Gotówka</th><td class="text-align-right">{{outcome.cash | plnPipe}}</td></tr>
+      <tr><th>Rzeczy na sprzedaż</th><td class="text-align-right">{{outcome.assets | plnPipe}}</td></tr>
+      <tr><th>Niespłacone kredyty</th><td class="text-align-right">{{outcome.debt | plnPipe}}</td></tr>
+      <tr><th>Zapłacone odsetki</th><td class="text-align-right">{{outcome.interestPaid | plnPipe}}</td></tr>
+    </tbody>
+  </table>
+</ng-template>
+
+<ng-template #bankruptcy let-outcome>
+  <div class="bankruptcy">
+    <p class="mb-2">Po rozliczeniu miesiąca na rachunki brakuje pieniędzy, bank nie pożyczy więcej, a sprzedaż rzeczy nie pokryłaby braku.</p>
+    <ng-container *ngTemplateOutlet="facts; context: {$implicit: outcome}"></ng-container>
+    @if (outcome.factors.length) {
+      <h6>Co obciążało budżet</h6>
+      <ul class="factors">
+        @for (factor of outcome.factors; track $index) { <li>{{factor}}</li> }
+      </ul>
+    }
+  </div>
+</ng-template>
+
+@if (isOver) {
+  @if (resultHidden) {
+    <div class="alert alert-info m-2 d-flex justify-content-between align-items-center result-bar">
+      <span>Gra zakończona.</span>
+      <button type="button" class="btn btn-sm btn-outline-primary show-result" (click)="resultHidden = false">Pokaż wynik</button>
+    </div>
+  } @else {
+    <div class="game-overlay end-screen" role="dialog" aria-modal="true" aria-labelledby="end-title">
+      <div class="card p-3 overlay-card">
+        <h3 id="end-title" class="text-center">
+          @if (outcomes[0].status === 'won') { <i class="fa fa-trophy me-2" aria-hidden="true"></i> }
+          {{title}}
+        </h3>
+        @for (outcome of outcomes; track $index) {
+          <section class="outcome mb-3">
+            @if (outcomes.length > 1) { <h5>{{outcome.name}}</h5> }
+            @if (outcome.status === 'bankrupt') {
+              <ng-container *ngTemplateOutlet="bankruptcy; context: {$implicit: outcome}"></ng-container>
+            } @else {
+              <ng-container *ngTemplateOutlet="facts; context: {$implicit: outcome}"></ng-container>
+            }
+          </section>
+        }
+        <div class="d-flex justify-content-between">
+          <button type="button" class="btn btn-outline-secondary see-board" (click)="resultHidden = true">Zobacz planszę</button>
+          <button type="button" class="btn btn-success new-game" (click)="newGame()">Nowa gra</button>
+        </div>
+      </div>
+    </div>
+  }
+} @else if (handover$ | async; as handover) {
+  <div class="game-overlay handover" role="dialog" aria-modal="true" aria-labelledby="handover-title">
+    <div class="card p-3 overlay-card text-center">
+      @if (droppedOut(handover.from); as outcome) {
+        <section class="outcome text-start mb-3">
+          <h5>{{outcome.name}}: bankructwo, koniec udziału w tej partii</h5>
+          <ng-container *ngTemplateOutlet="bankruptcy; context: {$implicit: outcome}"></ng-container>
+        </section>
+      }
+      <h3 id="handover-title">Teraz gra: {{playerName}}</h3>
+      <p>Przekaż urządzenie.</p>
+      <button type="button" class="btn btn-lg btn-success take-over" (click)="takeOver()">Przejmij turę</button>
+    </div>
+  </div>
+}

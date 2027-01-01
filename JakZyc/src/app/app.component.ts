@@ -24,8 +24,14 @@ export class AppComponent {
   private gameService = inject(GameService);
   saveProblem$ = this.gameService.saveProblem$;
   saveMessages = SAVE_MESSAGES;
+  oldSaveNoticeClosed = false;
+
+  get showOldSaveNotice(): boolean {
+    return this.gameService.loadedOldSave && !this.oldSaveNoticeClosed;
+  }
+
   /** Says whose turn it is when more than one person plays. */
-  turnOf$ = this.gameService.player$.pipe(map(player => this.gameService.players.length > 1
+  turnOf$ = this.gameService.player$.pipe(map(player => this.gameService.players.length > 1 && !this.gameService.isOver
     ? `Teraz gra: ${player.name} (${this.gameService.currentSeat + 1} z ${this.gameService.players.length})`
     : null));
 

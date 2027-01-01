@@ -1,11 +1,11 @@
 import { DialogResultEnum } from '../models/constants/dialog-result.enum';
-import { EventTypeEnum } from '../models/constants/event-type.enum';
 import { IncomeTypeEnum } from '../models/constants/income-type.enum';
 import { ALL_EVENTS_LIST } from '../models/event.model';
-import { createGame, playCard, playTurns } from '../testing/game-test-setup';
+import { JOBS_LIST } from '../models/job.model';
+import { createGame, createGameWith, loans, openCard, playCard, playTurns } from '../testing/game-test-setup';
+import { COINS, COURSE, FEE, GADGET, OFFER, STREAMING, STUDIO, TV, WINDFALL } from '../testing/test-cards';
 import { GameService } from './game.service';
 
-// These tests pin down how the engine behaves today; they do not state that every rule is final.
 describe('GameService', () => {
 
   const player = (game: GameService) => game.player$.value;
@@ -21,20 +21,21 @@ describe('GameService', () => {
 
     it('should create the same player for the same rolls', () => {
       const { game } = createGame();
+      const salary = Math.floor(JOBS_LIST[0].salary * 0.8 / 100) * 100;
 
-      expect(player(game).job.name).toBe('Dozorca');
-      expect(player(game).job.salary).toBe(1600);
-      expect(player(game).totalCash).toBe(1600);
+      expect(player(game).job.name).toBe(JOBS_LIST[0].name);
+      expect(player(game).job.salary).toBe(salary);
+      expect(player(game).totalCash).toBe(salary);
       expect(player(game).age).toEqual({ year: 20, month: 0, day: 1 });
-      expect(player(game).incomes.map(i => i.value)).toEqual([1600]);
-      expect(player(game).expenses.map(i => i.value)).toEqual([-800]);
-      expect(game.currentEvent$.value.name).toBe('Szkolenie1');
+      expect(player(game).incomes.map(i => i.value)).toEqual([salary]);
+      expect(player(game).expenses.map(i => i.value)).toEqual([-salary / 2]);
+      expect(player(game).status).toBe('playing');
     });
   });
 
   describe('time', () => {
     it('should advance one week per turn without a payday inside the month', () => {
-      const { game } = createGame();
+      const game = createGameWith(1600);
 
       playTurns(game, 3);
 
@@ -43,7 +44,7 @@ describe('GameService', () => {
     });
 
     it('should settle incomes and expenses on the fourth turn', () => {
-      const { game } = createGame();
+      const game = createGameWith(1600);
 
       playTurns(game, 4);
 
@@ -52,7 +53,7 @@ describe('GameService', () => {
     });
 
     it('should start a new year with a birthday gift', () => {
-      const { game } = createGame();
+      const game = createGameWith(1600);
       player(game).age = { year: 20, month: 11, day: 22 };
 
       game.startNewTurn();
@@ -61,85 +62,141 @@ describe('GameService', () => {
       expect(game.currentEvent$.value.id).toBe(-3);
       expect(game.currentEvent$.value.value).toBe(400);
     });
+
+    it('should let a quiet week pass like any other turn', () => {
+      const { game, random } = createGame();
+      random.enqueue(100); // the last quarter of the category roll
+
+      game.startNewTurn();
+
+      expect(game.currentEvent$.value.name).toBe('Spokojny tydzień');
+      expect(game.cardPlan()).toEqual({ cost: 0, fromCash: 0, loan: 0, possible: true });
+      expect(game.finishTurn(DialogResultEnum.Accept)).toBe(true);
+      expect(player(game).age.day).toBe(8);
+    });
   });
 
-  describe('resolving an event', () => {
+  describe('resolving a card', () => {
     it('should change nothing when an offer is rejected', () => {
-      const { game } = createGame();
+      const game = createGameWith(1600);
 
-      playCard(game, 1, DialogResultEnum.Reject);
+      playCard(game, OFFER, DialogResultEnum.Reject);
 
       expect(player(game).totalCash).toBe(1600);
       expect(player(game).assets).toEqual([]);
     });
 
     it('should apply the value of a one time event to cash', () => {
-      const { game } = createGame();
+      const game = createGameWith(1600);
 
-      playCard(game, 26);
+      playCard(game, FEE);
+      playCard(game, WINDFALL);
 
-      expect(player(game).totalCash).toBe(1550);
+      expect(player(game).totalCash).toBe(1600 - 50 + 500);
     });
 
-    it('should pay for a purchase in cash when it costs less than half of it', () => {
-      const { game } = createGame();
+    it('should pay for a purchase from the account when the money is there', () => {
+      const game = createGameWith(1600);
 
-      playCard(game, 49);
+      playCard(game, GADGET);
 
-      expect(player(game).totalCash).toBe(1500);
-      expect(player(game).assets.map(a => a.name)).toEqual(['Toster']);
+      expect(player(game).totalCash).toBe(700);
+      expect(loans(game)).toEqual([]);
+      expect(player(game).assets.map(a => [a.name, a.value])).toEqual([['Gadżet', 900]]);
     });
 
-    it('should finance a purchase with a loan otherwise, and count down its instalments', () => {
-      const { game } = createGame();
+    it('should borrow only what is missing', () => {
+      const game = createGameWith(600);
 
-      playCard(game, 51);
+      playCard(game, GADGET);
 
-      const loan = player(game).expenses[1];
+      expect(player(game).totalCash).toBe(0);
+      expect(loans(game).map(l => [l.borrowed, l.loanKind, l.rate])).toEqual([[300, 'purchase', 0.1]]);
+    });
+
+    it('should borrow the whole price of a purchase made on instalments', () => {
+      const game = createGameWith(1600);
+
+      playCard(game, TV);
+
+      const [loan] = loans(game);
       expect(player(game).totalCash).toBe(1600);
       expect(loan.type).toBe(IncomeTypeEnum.Loan);
-      expect(loan.value).toBe(-92);
-      expect(loan.duration).toBe(12);
+      expect([loan.borrowed, loan.value, loan.duration]).toEqual([1000, -339, 3]);
+    });
 
-      playTurns(game, 3);
+    it('should charge the account for a cost of life even below zero', () => {
+      const game = createGameWith(1600);
+      player(game).totalCash = 20;
 
-      expect(loan.duration).toBe(11);
-      expect(player(game).totalCash).toBe(1600 + 1600 - 800 - 92);
+      playCard(game, FEE);
+
+      expect(player(game).totalCash).toBe(-30);
+      expect(loans(game)).toEqual([]);
+      expect(player(game).status).toBe('playing');
+    });
+
+    it('should not let an offer be taken without the means to pay for it', () => {
+      const game = createGameWith(1600);
+      openCard(game, { ...OFFER, value: 100000 });
+
+      expect(game.cardPlan().possible).toBe(false);
+      expect(game.finishTurn(DialogResultEnum.Accept)).toBe(false);
+      expect(game.turnPending$.value).toBe(true);
+      expect(game.finishTurn(DialogResultEnum.Reject)).toBe(true);
+      expect(player(game).totalCash).toBe(1600);
+    });
+
+    it('should never lend money for a small opportunity', () => {
+      const game = createGameWith(1600);
+      player(game).totalCash = 499;
+      openCard(game, COINS);
+
+      expect(game.cardPlan()).toEqual({ cost: 500, fromCash: 500, loan: 0, possible: false });
+    });
+
+    it('should tell what a speculative purchase is worth only after it is made', () => {
+      const game = createGameWith(1600);
+      game['randomService'].random = () => 1;
+      openCard(game, COINS);
+
+      game.finishTurn(DialogResultEnum.Accept);
+
+      expect(player(game).totalCash).toBe(1100);
+      expect(player(game).assets[0].value).toBe(300);
     });
 
     it('should add a monthly income for a profitable deal and refresh the totals', () => {
-      const { game } = createGame();
-      player(game).totalCash = 100000;
+      const game = createGameWith(1600);
+      player(game).totalCash = 200000;
 
-      playCard(game, 1);
+      playCard(game, STUDIO);
 
-      expect(player(game).totalCash).toBe(90000);
-      expect(game.totalIncomes$.value).toBe(2600);
-    });
-  });
-
-  describe('drawing events', () => {
-    it('should map a roll to an event category by its weight', () => {
-      const { game, random } = createGame();
-      const typeFor = (roll: number) => {
-        random.enqueue(roll);
-        return game['drawEventType']().type;
-      };
-
-      expect(typeFor(12)).toBe(EventTypeEnum.SmallDeal);
-      expect(typeFor(14)).toBe(EventTypeEnum.BigDeal);
-      expect(typeFor(20)).toBe(EventTypeEnum.Event);
-      expect(typeFor(25)).toBe(EventTypeEnum.Purchase);
+      expect(player(game).totalCash).toBe(50000);
+      expect(game.totalIncomes$.value).toBe(3100);
     });
 
-    // Known defect, to be fixed in E1.3.8: a category is drawn for every catalog entry, not once per turn.
-    it('should currently draw a category separately for every catalog entry', () => {
-      const { game, random } = createGame();
-      const roll = vi.spyOn(random, 'random');
+    it('should pay for a training once and add the income it turns out to give', () => {
+      const game = createGameWith(1600);
+      game['randomService'].random = () => 1;
 
-      game.startNewTurn();
+      playCard(game, COURSE);
 
-      expect(roll).toHaveBeenCalledTimes(game.eventList.length + 1);
+      expect(player(game).totalCash).toBe(1300);
+      expect(player(game).incomes.map(i => i.value)).toEqual([1600, 60]);
+      expect(player(game).assets).toEqual([]);
+      expect(player(game).takenCards[COURSE.id]).toBe(1);
+    });
+
+    it('should charge a subscription at every payday until it runs out', () => {
+      const game = createGameWith(1600);
+      playCard(game, STREAMING);
+      expect(game.totalExpenses$.value).toBe(-850);
+
+      playTurns(game, 11); // three paydays
+
+      expect(game.totalExpenses$.value).toBe(-800);
+      expect(player(game).totalCash).toBe(1600 + 3 * 800 - 3 * 50);
     });
   });
 });

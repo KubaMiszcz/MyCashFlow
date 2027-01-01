@@ -4,6 +4,9 @@ import { GameService } from './../services/game.service';
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { EVENT_TYPES_LIST, IEventType } from './../models/event-type.model';
+import { ICardPlan } from '../finance/card-payment';
+import { ILoanQuote } from '../finance/loan';
+import { emergencyLoanThisTurn } from '../finance/summary';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
@@ -20,6 +23,11 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
   activeTypeName = '';
 
   eventPickingFinished = false;
+  /** How the card would be paid for, fixed when it is shown. */
+  plan: ICardPlan | null = null;
+  quote: ILoanQuote | null = null;
+  cash = 0;
+  emergencyLoan = 0;
 
 
   @ViewChild('infoCardModal') infoCardModal: any;
@@ -74,6 +82,7 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
   showModal() {
     this.stopAnimation();
     this.eventPickingFinished = false;
+    this.describePayment();
     this.modalRef = this.modalService.open(this.infoCardModal, {
       ariaLabelledBy: 'modal-basic-title',
       size: 'lg',
@@ -105,6 +114,14 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
     if (this.eventPickingFinished && this.gameService.finishTurn(value)) {
       this.closeModal();
     }
+  }
+
+  private describePayment(): void {
+    const player = this.gameService.player$.value;
+    this.plan = this.gameService.cardPlan();
+    this.quote = this.plan.loan ? this.gameService.quotePurchaseLoan(this.plan.loan) : null;
+    this.cash = player.totalCash;
+    this.emergencyLoan = emergencyLoanThisTurn(player);
   }
 
   private stopAnimation(): void {

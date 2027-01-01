@@ -1,6 +1,12 @@
-import { IncomeTypeEnum } from '../models/constants/income-type.enum';
+import {
+  assetsValue, availableCredit, creditLimit, liquidationValue, loansOf, monthlyExpenses, monthlyIncome,
+  monthlyInstalments, netWorth, outstandingPrincipal,
+} from '../finance/balance';
+import { schedule } from '../finance/loan';
+import { biggestSpending, interestPaid, ISpending, WEEKS_PER_MONTH } from '../finance/summary';
 import { IHistoryEntry } from '../models/history.model';
 import { IPlayer } from '../models/player.model';
+import { ICreditRules } from '../services/game-settings.service';
 
 /** Facts about one player's money. It describes what happened and does not grade it. */
 export interface IFinancialReport {
@@ -9,13 +15,33 @@ export interface IFinancialReport {
   /** Negative, like the expenses themselves. */
   monthlyExpenses: number;
   monthlyBalance: number;
-  loans: { name: string, instalment: number, monthsLeft: number, leftToPay: number }[];
+  loans: ILoanLine[];
+  /** Capital owed. */
+  debt: number;
+  /** All the instalments still to be paid, interest included. */
   leftToPay: number;
-  /** Share of the monthly income that goes on loan instalments, in percent; null without income. */
+  monthlyInstalments: number;
+  /** Share of the salary that goes on loan instalments, in percent; null without a salary. */
   instalmentShare: number | null;
+  interestPaid: number;
+  interestAhead: number;
+  assets: number;
+  netWorth: number;
+  liquidationValue: number;
+  creditLimit: number;
+  availableCredit: number;
   /** Months of play, the oldest first. */
   months: IMonthSummary[];
   recent: IRecentChanges | null;
+}
+
+export interface ILoanLine {
+  name: string;
+  rate: number;
+  instalment: number;
+  monthsLeft: number;
+  principal: number;
+  leftToPay: number;
 }
 
 export interface IMonthSummary {
@@ -28,41 +54,54 @@ export interface IRecentChanges {
   months: number;
   cashChange: number;
   paydays: number;
+  /** One-off cards: events, purchases and offers paid from the account. */
   cards: number;
   payoffs: number;
+  borrowed: number;
+  sales: number;
   newInstalments: number;
   loansFinished: number;
-  /** The accepted cards that took the most cash. */
-  biggestSpending: { label: string, amount: number }[];
+  biggestSpending: ISpending[];
 }
 
-export const WEEKS_PER_MONTH = 4;
 const RECENT_MONTHS = 3;
 const SHOWN_MONTHS = 12;
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 const monthOf = (entry: IHistoryEntry) => Math.ceil(entry.turn / WEEKS_PER_MONTH);
 
-export function buildReport(player: IPlayer): IFinancialReport {
-  const monthlyIncomes = sum(player.incomes.map(i => i.value));
-  const monthlyExpenses = sum(player.expenses.map(e => e.value));
-  const loans = player.expenses
-    .filter(e => e.type === IncomeTypeEnum.Loan)
-    .map(loan => ({
-      name: loan.name,
-      instalment: Math.abs(loan.value),
-      monthsLeft: loan.duration ?? 0,
-      leftToPay: Math.abs(loan.value) * (loan.duration ?? 0),
-    }));
+export function buildReport(player: IPlayer, rules: ICreditRules, saleShare: number): IFinancialReport {
+  const incomes = monthlyIncome(player);
+  const expenses = monthlyExpenses(player);
+  const loans: ILoanLine[] = loansOf(player).map(loan => ({
+    name: loan.name,
+    rate: loan.rate!,
+    instalment: Math.abs(loan.value),
+    monthsLeft: loan.duration!,
+    principal: loan.principal!,
+    leftToPay: sum(schedule(loan.principal!, loan.rate!, Math.abs(loan.value), loan.duration!).map(p => p.payment)),
+  }));
+  const debt = outstandingPrincipal(player);
+  const leftToPay = sum(loans.map(l => l.leftToPay));
+  const instalments = monthlyInstalments(player);
 
   return {
     cash: player.totalCash,
-    monthlyIncomes,
-    monthlyExpenses,
-    monthlyBalance: monthlyIncomes + monthlyExpenses,
+    monthlyIncomes: incomes,
+    monthlyExpenses: expenses,
+    monthlyBalance: incomes + expenses,
     loans,
-    leftToPay: sum(loans.map(l => l.leftToPay)),
-    instalmentShare: monthlyIncomes > 0 ? Math.round(100 * sum(loans.map(l => l.instalment)) / monthlyIncomes) : null,
+    debt,
+    leftToPay,
+    monthlyInstalments: instalments,
+    instalmentShare: player.job.salary > 0 ? Math.round(100 * instalments / player.job.salary) : null,
+    interestPaid: interestPaid(player),
+    interestAhead: leftToPay - debt,
+    assets: assetsValue(player),
+    netWorth: netWorth(player),
+    liquidationValue: liquidationValue(player, saleShare),
+    creditLimit: creditLimit(player, rules),
+    availableCredit: availableCredit(player, rules),
     months: summariseMonths(player.history).slice(-SHOWN_MONTHS),
     recent: summariseRecent(player),
   };
@@ -92,20 +131,19 @@ function summariseRecent(player: IPlayer): IRecentChanges | null {
     return null;
   }
 
-  const changeOf = (kind: IHistoryEntry['kind']) => sum(entries.filter(e => e.kind === kind).map(e => e.cashChange));
+  const changeOf = (...kinds: IHistoryEntry['kind'][]) =>
+    sum(entries.filter(e => kinds.includes(e.kind)).map(e => e.cashChange));
 
   return {
     months: lastMonth - firstMonth + 1,
     cashChange: sum(entries.map(e => e.cashChange)),
     paydays: changeOf('payday'),
     cards: changeOf('card'),
-    payoffs: changeOf('payoff'),
+    payoffs: changeOf('prepay', 'payoff'),
+    borrowed: changeOf('loan'),
+    sales: changeOf('sale'),
     newInstalments: Math.abs(sum(entries.map(e => e.instalment ?? 0))),
     loansFinished: entries.filter(e => e.kind === 'loanEnd').length,
-    biggestSpending: entries
-      .filter(e => e.kind === 'card' && e.cashChange < 0)
-      .sort((a, b) => a.cashChange - b.cashChange)
-      .slice(0, 3)
-      .map(e => ({ label: e.label, amount: -e.cashChange })),
+    biggestSpending: biggestSpending(entries),
   };
 }

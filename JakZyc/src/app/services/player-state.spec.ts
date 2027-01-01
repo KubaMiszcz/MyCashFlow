@@ -5,7 +5,7 @@ import { ALL_EVENTS_LIST } from '../models/event.model';
 import { GAME_GOALS_LIST } from '../models/goal.model';
 import { JOBS_LIST } from '../models/job.model';
 import { PlayerInfoPageComponent } from '../player-info-page/player-info-page.component';
-import { createGame } from '../testing/game-test-setup';
+import { createGame, createGameWith } from '../testing/game-test-setup';
 import { GameService } from './game.service';
 
 const snapshot = () => JSON.stringify([ALL_EVENTS_LIST, JOBS_LIST, GAME_GOALS_LIST]);
@@ -45,11 +45,12 @@ describe('player state', () => {
   it('should keep the drawn salary when the drawn job is selected again', () => {
     const { game } = createGame();
     const page = openPlayerPage(game);
+    const drawn = page.player.job.salary;
 
     page.selectJob(select(5));
     page.selectJob(select(1));
 
-    expect(page.player.job.salary).toBe(1600);
+    expect(page.player.job.salary).toBe(drawn);
   });
 
   it('should give every game its own player, including nested objects', () => {
@@ -62,10 +63,10 @@ describe('player state', () => {
     const second = createGame().game.player$.value;
 
     expect(second).not.toBe(first);
-    expect(second.job.salary).toBe(1600);
+    expect(second.job.salary).toBe(Math.floor(JOBS_LIST[0].salary * 0.8 / 100) * 100);
     expect(second.goal!.name).toBe(GAME_GOALS_LIST[0].name);
     expect(second.age.year).toBe(20);
-    expect(second.incomes.map(i => i.value)).toEqual([1600]);
+    expect(second.incomes.map(i => i.value)).toEqual([second.job.salary]);
     expect(second.expenses.length).toBe(1);
     expect(second.assets).toEqual([]);
   });
@@ -81,7 +82,7 @@ describe('player state', () => {
     expect(snapshot()).toBe(catalogs);
   });
   it('should show the player\'s own salary and living costs on the information cards', () => {
-    const { game } = createGame();
+    const game = createGameWith(1600);
     const [salary] = game.player$.value.incomes;
     const [costs] = game.player$.value.expenses;
 
@@ -92,10 +93,10 @@ describe('player state', () => {
   it('should show the catalog price on the information card of a purchase', () => {
     const { game } = createGame();
 
-    const card = game.describeItem({ name: 'Tv', value: 1000, relatedEventId: 51 });
+    const card = game.describeItem({ name: 'Nowy toster', value: 150, relatedEventId: 201 });
 
-    expect(card.value).toBe(1000);
-    expect(card).not.toBe(ALL_EVENTS_LIST.find(e => e.id === 51)!);
+    expect(card.value).toBe(150);
+    expect(card).not.toBe(ALL_EVENTS_LIST.find(e => e.id === 201)!);
   });
 
 });

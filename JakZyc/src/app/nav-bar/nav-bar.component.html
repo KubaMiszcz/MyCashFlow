@@ -34,7 +34,7 @@
           <div class="nav-item">
             <button type="button" name="" id=""
                     class="btn btn-light btn-outline-dark w-100 next-turn-btn"
-                    [disabled]="turnPending$ | async"
+                    [disabled]="!canStartWeek"
                     (click)="nextTurn()"><span class="fs-2">Następny tydzień</span>
             </button>
           </div>
@@ -43,6 +43,12 @@
 
         <div class="col-3">
           <div class="row nav-items d-flex justify-content-end">
+
+            <div class="nav-item col-4 p-1 center ">
+              <a class="nav-link d-flex center" [routerLink]="['/bank']" routerLinkActive="active">
+                <span class="navbar-item">Bank</span>
+              </a>
+            </div>
 
             <div class="nav-item col-4 p-1 center ">
               <a class="nav-link d-flex center" [routerLink]="['/report']" routerLinkActive="active">

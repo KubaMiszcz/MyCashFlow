@@ -1,0 +1,75 @@
+import { FormsModule } from '@angular/forms';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { PlnPipePipe } from '../pipes/pln.pipe';
+import { GameService } from '../services/game.service';
+import { createGame, loans, openCard, playCard, setSalary } from '../testing/game-test-setup';
+import { FEE, GIFT } from '../testing/test-cards';
+import { BankPageComponent } from './bank-page.component';
+
+describe('bank page', () => {
+  let game: GameService;
+  let fixture: ComponentFixture<BankPageComponent>;
+
+  beforeEach(() => {
+    game = createGame(undefined, { imports: [FormsModule], declarations: [BankPageComponent, PlnPipePipe] }).game;
+    setSalary(game, 2000);
+    fixture = TestBed.createComponent(BankPageComponent);
+    fixture.detectChanges();
+  });
+
+  const page = () => fixture.nativeElement as HTMLElement;
+  const text = (selector: string) => page().querySelector(selector)!.textContent!.replace(/\s+/g, ' ').trim();
+  const click = (selector: string) => {
+    (page().querySelector(selector) as HTMLButtonElement).click();
+    fixture.detectChanges();
+  };
+
+  it('should show the limit and what is left of it', () => {
+    expect(text('.limit')).toBe('20000 PLN');
+    expect(text('.available')).toBe('20000 PLN');
+  });
+
+  it('should show the terms first and lend only after a confirmation', () => {
+    fixture.componentInstance.amount = 10000;
+    fixture.detectChanges();
+    expect(text('.quote')).toContain('Liczba rat: 24, po 471 PLN');
+
+    click('.borrow');
+    expect(loans(game)).toEqual([]);
+    expect(text('.borrow')).toBe('Potwierdź: pożyczam 10000 PLN');
+    click('.borrow');
+
+    expect(loans(game).length).toBe(1);
+    expect(game.player$.value.totalCash).toBe(12000);
+    expect(text('.available')).toBe('10000 PLN');
+  });
+
+  it('should offer no loan beyond the limit', () => {
+    fixture.componentInstance.amount = 20001;
+    fixture.detectChanges();
+
+    expect(page().querySelector('.borrow')).toBeNull();
+  });
+
+  it('should sell a thing after a confirmation', () => {
+    playCard(game, GIFT);
+    fixture.detectChanges();
+
+    click('.sell');
+    expect(game.player$.value.assets.length).toBe(1);
+    click('.sell');
+
+    expect(game.player$.value.assets).toEqual([]);
+    expect(game.player$.value.totalCash).toBe(2800);
+  });
+
+  it('should be closed while a card is open', async () => {
+    openCard(game, FEE);
+    fixture.detectChanges();
+    await fixture.whenStable(); // the form control is disabled asynchronously
+
+    expect(text('.closed')).toContain('Bank jest teraz zamknięty');
+    expect((page().querySelector('.loan-amount') as HTMLInputElement).disabled).toBe(true);
+  });
+});

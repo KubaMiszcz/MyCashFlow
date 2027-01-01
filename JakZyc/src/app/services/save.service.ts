@@ -1,8 +1,11 @@
 import { Inject, Injectable, InjectionToken } from '@angular/core';
 
-import { isSaveGame, ISaveGame, SAVE_VERSION } from '../models/save-game.model';
+import { isBasicSaveGame, isSaveGame, ISaveGame, SAVE_VERSION } from '../models/save-game.model';
+import { migrateFromVersion1 } from '../models/save-migration';
 
 export const SAVE_KEY = 'jakzyc.save';
+/** A copy of a version 1 save, kept before it is first overwritten in the new format. */
+export const OLD_SAVE_BACKUP_KEY = 'jakzyc.save.v1';
 
 /** The browser may refuse access to local storage altogether; then there is none. */
 export const GAME_STORAGE = new InjectionToken<Storage | null>('GAME_STORAGE', {
@@ -17,7 +20,7 @@ export const GAME_STORAGE = new InjectionToken<Storage | null>('GAME_STORAGE', {
 });
 
 export type LoadResult =
-  | { status: 'loaded', save: ISaveGame }
+  | { status: 'loaded', save: ISaveGame, migrated: boolean }
   | { status: 'empty' | 'damaged' | 'newer' | 'unavailable' };
 
 export type WriteResult = 'saved' | 'conflict' | 'failed';
@@ -48,9 +51,18 @@ export class SaveService {
       return { status: 'empty' };
     }
 
-    const save = this.parse(text);
+    let save = this.parse(text);
     if (save?.version > SAVE_VERSION) {
       return { status: 'newer' };
+    }
+
+    const migrated = save?.version === 1 && isBasicSaveGame(save);
+    if (migrated) {
+      try {
+        save = migrateFromVersion1(save);
+      } catch {
+        return { status: 'damaged' };
+      }
     }
     if (save?.version !== SAVE_VERSION || !isSaveGame(save)) {
       return { status: 'damaged' };
@@ -58,7 +70,7 @@ export class SaveService {
 
     this.revision = save.revision;
 
-    return { status: 'loaded', save };
+    return { status: 'loaded', save, migrated };
   }
 
   /** `replace` is for a new game the player has asked for: it overwrites whatever is there. */
@@ -69,11 +81,15 @@ export class SaveService {
       }
 
       const stored = this.storage.getItem(SAVE_KEY);
-      if (!replace && stored !== null && this.parse(stored)?.revision !== this.revision) {
+      const previous = this.parse(stored ?? '');
+      if (!replace && stored !== null && previous?.revision !== this.revision) {
         return 'conflict';
       }
+      if (previous?.version === 1) {
+        this.storage.setItem(OLD_SAVE_BACKUP_KEY, stored!);
+      }
 
-      const revision = (this.parse(stored ?? '')?.revision ?? 0) + 1;
+      const revision = (previous?.revision ?? 0) + 1;
       this.storage.setItem(SAVE_KEY, JSON.stringify({ ...game, version: SAVE_VERSION, revision }));
       this.revision = revision;
 

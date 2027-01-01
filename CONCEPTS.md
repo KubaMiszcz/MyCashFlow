@@ -80,6 +80,7 @@ Tak działa wersja 0.2.x; to nie są zatwierdzone reguły.
 | Decyzja o karcie | tylko przyciskiem; karty obowiązkowej nie można pominąć |
 | Wartość majątku | cena nabycia; bez amortyzacji, zmian rynkowych i sprzedaży; miesięczny przychód lub koszt liczony osobno |
 | Zapis | automatyczny, lokalny, jedna partia; przeładowanie nie pomija karty ani nie powtarza wypłaty; nowa gra tylko po potwierdzeniu |
+| Gra na zmianę | 1–8 osób na ekranie (silnik bez limitu); każdy ma osobne finanse i kalendarz; po karcie tura przechodzi dalej; postacie można przygotować tylko przed pierwszą turą partii |
 | Koniec kredytu | po ostatniej racie umowa znika; inne umowy na taki sam zakup zostają |
 | Pensja wylosowanego zawodu | ±20%, zaokrąglona w dół do setek |
 | Gotówka na start | jedna pensja |

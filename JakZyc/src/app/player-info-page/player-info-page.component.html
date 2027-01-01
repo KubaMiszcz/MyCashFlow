@@ -2,6 +2,15 @@
 
   <form class="card col-6 pt-3">
 
+    <div class="mb-3 d-flex flex-wrap players" *ngIf="players.length > 1">
+      <button type="button" class="btn btn-sm mr-1 mb-1" *ngFor="let p of players; let i = index"
+              [ngClass]="i === currentSeat ? 'btn-primary' : 'btn-outline-primary'"
+              [disabled]="isEditionDisabled() && i !== currentSeat"
+              (click)="selectPlayer(i)">
+        {{i + 1}}. {{p.name}}
+      </button>
+    </div>
+
 
     <div class="row mb-4">
       <div class="col-3">
@@ -158,10 +167,15 @@
     </div>
 
     <div class="mb-3 d-flex justify-content-between">
-      <button type="button" class="col-4 btn btn-outline-danger btn-md new-game" (click)="onNewGame()">
-        Nowa gra
-      </button>
-      <button type="button" name="" id="" class="col-6 btn btn-success btn-md btn-block" (click)="onSavePlayerInfo()">
+      <div class="col-5 p-0 input-group">
+        <select class="custom-select player-count" aria-label="Liczba graczy w nowej grze" (change)="selectPlayerCount($event)">
+          <option *ngFor="let count of playerCounts" [value]="count" [selected]="count === newPlayerCount">
+            Graczy: {{count}}
+          </option>
+        </select>
+        <button type="button" class="btn btn-outline-danger btn-md new-game" (click)="onNewGame()">Nowa gra</button>
+      </div>
+      <button type="button" name="" id="" class="col-6 btn btn-success btn-md" (click)="onSavePlayerInfo()">
         <span *ngIf="isEditionDisabled()">Aktualizuj</span>
         <span *ngIf="!isEditionDisabled()">Zapisz i zacznij grę</span>
       </button>

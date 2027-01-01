@@ -1,0 +1,124 @@
+import { Router } from '@angular/router';
+
+import { DialogResultEnum } from '../models/constants/dialog-result.enum';
+import { PlayerInfoPageComponent } from '../player-info-page/player-info-page.component';
+import { createGame, FakeRandom, MemoryStorage, playCard, playTurns } from '../testing/game-test-setup';
+import { GameService } from './game.service';
+
+const CINEMA = 27; // mandatory, -50
+const TV = 51;
+
+describe('hot-seat', () => {
+
+  const gameFor = (count: number, storage = new MemoryStorage()) => {
+    const { game } = createGame(new FakeRandom(), {}, storage);
+    game.startNewGame(count);
+    return game;
+  };
+
+  const cash = (game: GameService) => game.players.map(p => p.totalCash);
+  const turns = (game: GameService) => game.players.map(p => p.turnsPlayed);
+
+  it('should give every player a separate character and finances', () => {
+    const game = gameFor(3);
+    const [first, second, third] = game.players;
+
+    playCard(game, CINEMA);
+
+    expect(new Set([first, second, third]).size).toBe(3);
+    expect(first.incomes).not.toBe(second.incomes);
+    expect(cash(game)).toEqual([1550, 1600, 1600]);
+    expect(second.history).toEqual([]);
+  });
+
+  it('should pass the turn on after each card and come back to the first player', () => {
+    const game = gameFor(3);
+    const order: number[] = [];
+
+    for (let i = 0; i < 4; i++) {
+      order.push(game.currentSeat);
+      playTurns(game, 1);
+    }
+
+    expect(order).toEqual([0, 1, 2, 0]);
+    expect(turns(game)).toEqual([2, 1, 1]);
+    expect(game.player$.value).toBe(game.players[1]);
+  });
+
+  it('should keep the turn with the same player while the card is open or refused', () => {
+    const game = gameFor(2);
+    game.startNewTurn();
+    game.currentEvent$.next({ id: CINEMA, name: 'Kino', description: '', value: -50 });
+
+    game.finishTurn(DialogResultEnum.Reject);
+
+    expect(game.currentSeat).toBe(0);
+    expect(game.turnPending$.value).toBeTrue();
+  });
+
+  it('should show the totals of the player whose turn it is', () => {
+    const game = gameFor(2);
+
+    playCard(game, TV); // the first player takes a loan
+
+    expect(game.currentSeat).toBe(1);
+    expect(game.totalExpenses$.value).toBe(-800);
+    playTurns(game, 1);
+    expect(game.totalExpenses$.value).toBe(-892);
+  });
+
+  it('should resume the whole party, the current player and the open card', () => {
+    const storage = new MemoryStorage();
+    const game = gameFor(3, storage);
+    playTurns(game, 4);
+    game.startNewTurn();
+
+    const resumed = createGame(new FakeRandom(), {}, storage).game;
+
+    expect(resumed.players).toEqual(game.players);
+    expect(resumed.currentSeat).toBe(1);
+    expect(resumed.turnPending$.value).toBeTrue();
+    expect(resumed.currentEvent$.value).toEqual(game.currentEvent$.value);
+  });
+
+  it('should let every player prepare a character before the first turn only', () => {
+    const game = gameFor(2);
+
+    game.selectSeat(1);
+    game.chooseStartingJob(5);
+    game.selectSeat(0);
+
+    expect(game.players.map(p => p.job.name)).toEqual(['Dozorca', 'Dyrektor']);
+    expect(cash(game)).toEqual([1600, 10000]);
+
+    playTurns(game, 1); // now it is the second player, who has not played yet
+    game.chooseStartingJob(2);
+    game.selectSeat(0);
+
+    expect(game.players[1].job.name).toBe('Dyrektor');
+    expect(game.currentSeat).toBe(1);
+    expect(game.isPlayerNewlyCreated()).toBeFalse();
+  });
+
+  it('should not limit the number of players in the engine', () => {
+    const game = gameFor(12);
+
+    playTurns(game, 13);
+
+    expect(game.players.length).toBe(12);
+    expect(game.currentSeat).toBe(1);
+  });
+
+  it('should offer one to eight players on the screen', () => {
+    const game = gameFor(1);
+    const page = new PlayerInfoPageComponent(game, {} as Router);
+    page.ngOnInit();
+    spyOn(window, 'confirm').and.returnValue(true);
+
+    expect(page.playerCounts).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    page.selectPlayerCount({ target: { value: '4' } });
+    page.onNewGame();
+
+    expect(game.players.length).toBe(4);
+  });
+});

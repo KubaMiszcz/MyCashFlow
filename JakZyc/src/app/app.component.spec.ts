@@ -72,4 +72,18 @@ describe('AppComponent', () => {
 
     expect((fixture.nativeElement as HTMLElement).querySelector('.alert')!.textContent).toContain('uszkodzony');
   });
+
+  it('should say whose turn it is only when several people play', () => {
+    const game = TestBed.inject(GameService);
+    const fixture = TestBed.createComponent(AppComponent);
+    const banner = () => (fixture.nativeElement as HTMLElement).querySelector('.turn-of');
+    fixture.detectChanges();
+    expect(banner()).toBeNull();
+
+    game.startNewGame(2);
+    playTurns(game, 1);
+    fixture.detectChanges();
+
+    expect(banner()!.textContent).toContain('(2 z 2)');
+  });
 });

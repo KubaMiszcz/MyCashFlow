@@ -14,7 +14,7 @@ import { RandomService } from './random.service';
 import { PLAYER_NAMES_LIST } from '../models/constants/playerNamesList';
 import { IncomeTypeEnum } from '../models/constants/income-type.enum';
 import { IHistoryEntry } from '../models/history.model';
-import { ISaveGame } from '../models/save-game.model';
+import { ISaveGame, ISeat } from '../models/save-game.model';
 import { SaveService } from './save.service';
 
 /** Why the game is not being saved right now; null when it is. */
@@ -40,6 +40,9 @@ export class GameService {
   eventList: ReadonlyArray<Readonly<IEvent>> = [];
   /** This game's copy of the job catalog; the drawn job carries the player's drawn salary. */
   jobOffers: IJob[] = [];
+  /** Everybody at the table, in turn order; `player$` publishes the one whose turn it is. */
+  private seats: ISeat[] = [];
+  currentSeat = 0;
 
   constructor(
     private helperService: HelperService,
@@ -63,11 +66,26 @@ export class GameService {
     }
   }
 
-  /** Throws the current game away. The screens ask the player to confirm first. */
-  startNewGame() {
+  get players(): IPlayer[] {
+    return this.seats.map(seat => seat.player);
+  }
+
+  /** Throws the current game away. The screens ask the players to confirm first. */
+  startNewGame(playerCount = 1) {
     this.turnPending$.next(false);
-    this.setUpNewGame();
+    this.setUpNewGame(playerCount);
     this.save(true);
+  }
+
+  /** While the characters are being prepared, shows the one to edit. Refused once the game has started. */
+  selectSeat(index: number) {
+    if (!this.isPlayerNewlyCreated() || !this.seats[index]) {
+      return;
+    }
+
+    this.keepFormValuesUsable(this.player$.value);
+    this.activate(index);
+    this.save();
   }
 
   /** Moves time by a week and shows its card. Refused while the previous card is unresolved. */
@@ -126,8 +144,8 @@ export class GameService {
     }
     this.record(player, entry);
 
-    this.updateAndPublishTotalAmounts(player);
-    this.player$.next(player);
+    // the card's effects and the hand-over to the next player are stored together
+    this.activate((this.currentSeat + 1) % this.seats.length);
     this.save();
 
     return true;
@@ -154,8 +172,9 @@ export class GameService {
     this.save();
   }
 
+  /** True until the first turn of the game, whoever is shown. */
   isPlayerNewlyCreated(): boolean {
-    return this.player$.value.turnsPlayed === 0;
+    return this.seats.every(seat => seat.player.turnsPlayed === 0);
   }
 
   /** Data for the information card of a player's item. Always a copy of the catalog entry. */
@@ -230,7 +249,7 @@ export class GameService {
       player.goal.price = 0;
     }
 
-    if (player.turnsPlayed > 0) {
+    if (!this.isPlayerNewlyCreated()) {
       return;
     }
 
@@ -245,19 +264,25 @@ export class GameService {
     player.history.push({ ...entry, turn: player.turnsPlayed, cashAfter: player.totalCash });
   }
 
-  private setUpNewGame() {
-    this.createNewPlayer();
-    this.updateAndPublishTotalAmounts(this.player$.value);
+  private setUpNewGame(playerCount = 1) {
+    this.seats = Array.from({ length: Math.max(1, Math.floor(playerCount) || 1) }, () => this.createSeat());
+    this.activate(0);
     this.currentEvent$.next(this.drawEvent());
   }
 
-  private restore(save: ISaveGame) {
-    const seat = save.seats[save.currentSeat];
+  private activate(index: number) {
+    const seat = this.seats[index];
+    this.currentSeat = index;
     this.jobOffers = seat.jobOffers;
-    this.currentEvent$.next(save.currentEvent);
-    this.turnPending$.next(save.turnPending);
     this.updateAndPublishTotalAmounts(seat.player);
     this.player$.next(seat.player);
+  }
+
+  private restore(save: ISaveGame) {
+    this.seats = save.seats;
+    this.currentEvent$.next(save.currentEvent);
+    this.turnPending$.next(save.turnPending);
+    this.activate(save.currentSeat);
   }
 
   private save(replace = false) {
@@ -267,8 +292,8 @@ export class GameService {
     }
 
     const result = this.saveService.write({
-      seats: [{ player: this.player$.value, jobOffers: this.jobOffers }],
-      currentSeat: 0,
+      seats: this.seats,
+      currentSeat: this.currentSeat,
       currentEvent: this.currentEvent$.value,
       turnPending: this.turnPending$.value,
     }, replace);
@@ -427,12 +452,12 @@ export class GameService {
     return ((player.totalCash / 2) - currentEvent.value) > 0;
   }
 
-  private createNewPlayer() {
+  private createSeat(): ISeat {
     const player = createEmptyPlayer();
     player.name = PLAYER_NAMES_LIST[this.randomService.random(PLAYER_NAMES_LIST.length - 1)];
 
-    this.jobOffers = JOBS_LIST.map(job => ({ ...job }));
-    const drawnJob = this.jobOffers[this.randomService.random(this.jobOffers.length - 1)];
+    const jobOffers = JOBS_LIST.map(job => ({ ...job }));
+    const drawnJob = jobOffers[this.randomService.random(jobOffers.length - 1)];
     drawnJob.salary = Math.floor(drawnJob.salary * this.randomService.random(0.8, 1.2) / 100) * 100;
     player.job = { ...drawnJob };
 
@@ -443,7 +468,8 @@ export class GameService {
 
     this.setStartingFinances(player);
 
-    this.player$.next(player);
+
+    return { player, jobOffers };
   }
 
   private setStartingFinances(player: IPlayer) {

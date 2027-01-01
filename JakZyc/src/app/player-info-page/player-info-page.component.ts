@@ -19,12 +19,25 @@ export class PlayerInfoPageComponent implements OnInit {
 
   goalList = GAME_GOALS_LIST;
 
+  /** The screen offers a table of up to eight; the engine has no such limit. */
+  readonly playerCounts = [1, 2, 3, 4, 5, 6, 7, 8];
+  newPlayerCount = 1;
+
   constructor(
     private gameService: GameService,
     private router: Router,
   ) { }
 
+  get players(): IPlayer[] {
+    return this.gameService.players;
+  }
+
+  get currentSeat(): number {
+    return this.gameService.currentSeat;
+  }
+
   ngOnInit(): void {
+    this.newPlayerCount = Math.min(this.players.length, this.playerCounts.length);
     this.gameService.player$.subscribe(p => {
       this.player = p
       this.player.goal = this.player.goal ?? new GameGoal();
@@ -41,14 +54,23 @@ export class PlayerInfoPageComponent implements OnInit {
     this.player.goal = goal ? { ...goal } : new GameGoal();
   }
 
+  selectPlayerCount(event: any) {
+    this.newPlayerCount = Number(event.target.value);
+  }
+
+  selectPlayer(index: number) {
+    this.gameService.selectSeat(index);
+  }
+
   onNewGame() {
     if (window.confirm('Rozpocząć nową grę? Obecna partia i jej zapis zostaną utracone.')) {
-      this.gameService.startNewGame();
+      this.gameService.startNewGame(this.newPlayerCount);
     }
   }
 
   onSavePlayerInfo() {
     this.gameService.updatePlayerInfo(this.player);
+    this.gameService.selectSeat(0); // before the first turn the first player begins; later this does nothing
     this.router.navigate(['/game']);
   }
 

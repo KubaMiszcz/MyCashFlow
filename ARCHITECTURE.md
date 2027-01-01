@@ -66,6 +66,7 @@ Katalogi: `JOBS_LIST`, `GAME_GOALS_LIST`, `ALL_EVENTS_LIST`, `EVENT_TYPES_LIST`,
 - `SaveService` trzyma jedną partię w `localStorage` pod kluczem `jakzyc.save`; dostęp przez token `GAME_STORAGE` (w testach `MemoryStorage`).
 - Schemat (`models/save-game.model.ts`): `version`, `revision`, `seats[] {player, jobOffers}`, `currentSeat`, `currentEvent`, `turnPending`. Historia operacji jest częścią gracza (`player.history`).
 - Zapis następuje po utworzeniu gry, zmianie zawodu, zapisaniu danych gracza, rozpoczęciu i rozstrzygnięciu tury oraz spłacie kredytu.
+- Hot-seat korzysta z tego samego schematu: `GameService` trzyma listę `seats` i indeks `currentSeat`, `player$` publikuje gracza, który ma turę. Solo to lista z jednym miejscem.
 - Zapisu uszkodzonego, z nowszej wersji lub zmienionego w innym oknie gra nie nadpisuje; robi to dopiero „Nowa gra”.
 - Zmiana kształtu zapisu wymaga podniesienia `SAVE_VERSION` i decyzji, co ze starymi zapisami (dziś są traktowane jako niezgodne).
 
@@ -92,8 +93,8 @@ Uwaga do audytu E1.1: brak możliwości odmowy zakupów jest **zamierzoną** mec
 ### Modernizacja (E1.3a)
 Po testach regresji: sprawdzić aktualne wspierane wersje, porównać `ng update` krok po kroku ze świeżym szkieletem, jedno źródło Bootstrap 5, ograniczyć CDN, usunąć przestarzałe zależności i podatności przed publiczną dystrybucją. Bez automatycznego `npm audit fix --force`. Pomysł z notatek: `IDeal` jako osobny typ okazji, domyślnie odrzucalny.
 
-### Hot-seat (E1.6)
-Stan gry z dynamiczną kolekcją graczy i kolejnością tur; silnik nie zakłada limitu, limit 1–8 należy do interfejsu. Bez multiplayera sieciowego.
+### Handel w hot-seat (E1.6)
+Przekazywanie kart i okazji między graczami — po ustaleniu zasad. Bez multiplayera sieciowego.
 
 ### Dystrybucja (E1.7–E1.9)
 Najpierw desktop, potem redesign i mobile. Do zbadania: Angular + Capacitor dla Androida i Google Play.

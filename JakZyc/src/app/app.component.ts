@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { map } from 'rxjs/operators';
 import { GameService, SaveProblem } from './services/game.service';
 
 const SAVE_MESSAGES: Record<Exclude<SaveProblem, null>, string> = {
@@ -20,6 +21,10 @@ const SAVE_MESSAGES: Record<Exclude<SaveProblem, null>, string> = {
 export class AppComponent {
   saveProblem$ = this.gameService.saveProblem$;
   saveMessages = SAVE_MESSAGES;
+  /** Says whose turn it is when more than one person plays. */
+  turnOf$ = this.gameService.player$.pipe(map(player => this.gameService.players.length > 1
+    ? `Teraz gra: ${player.name} (${this.gameService.currentSeat + 1} z ${this.gameService.players.length})`
+    : null));
 
   constructor(
     private router: Router,

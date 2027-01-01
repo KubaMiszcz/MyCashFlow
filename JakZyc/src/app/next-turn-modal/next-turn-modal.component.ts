@@ -93,6 +93,12 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
     }, this.hitInterval);
   }
 
+  get title(): string {
+    const name = this.gameService.players.length > 1 ? this.gameService.player$.value.name : '';
+
+    return name ? 'Nowy tydzień — ' + name : 'Nowy tydzień';
+  }
+
   onDialogClose(value: DialogResultEnum) {
     if (this.eventPickingFinished && this.gameService.finishTurn(value)) {
       this.closeModal();

@@ -55,7 +55,7 @@ Wersja aplikacji jest w `JakZyc/package.json`. Zmienia się przy wydaniu, za zgo
 ## Organizacja kodu
 
 - Aplikacja w `JakZyc/`; komponenty w osobnych katalogach, modele i dane w `src/app/models/`, logika w `src/app/services/`.
-- Reguły finansowe należą do serwisów (docelowo do czystego TypeScriptu), nie do komponentów ani szablonów.
+- Reguły finansowe należą do czystego TypeScriptu w `src/app/finance/` i do serwisów, nie do komponentów ani szablonów.
 - Katalogi danych (zawody, zdarzenia, marzenia) traktuj jako niemutowalne.
-- Styl: `.prettierrc`, `.editorconfig`, `tslint.json`.
+- Styl (w `JakZyc/`): `.prettierrc`, `.editorconfig`, `eslint.config.js` (`npm run lint`).
 - Bez kodu diagnostycznego (`console.*`, tymczasowe modyfikacje danych) w commitach.

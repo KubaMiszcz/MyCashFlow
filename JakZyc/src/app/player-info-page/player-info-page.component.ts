@@ -1,6 +1,6 @@
 import { GameService } from './../services/game.service';
 import { GameGoal, GAME_GOALS_LIST, IGameGoal } from './../models/goal.model';
-import { INITIAL_PLAYER, IPlayer } from './../models/player.model';
+import { IPlayer } from './../models/player.model';
 import { IJob, Job, JOBS_LIST } from './../models/job.model';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
@@ -20,14 +20,11 @@ export class PlayerInfoPageComponent implements OnInit {
   constructor(
     private gameService: GameService,
     private router: Router,
-  ) {
-    let player = INITIAL_PLAYER;
-  }
+  ) { }
 
   ngOnInit(): void {
     this.gameService.player$.subscribe(p => {
       this.player = p
-      this.player.job = this.player.job;
       this.player.goal = this.player.goal ?? new GameGoal();
     });
 

@@ -6,15 +6,15 @@ Dokumentacja i komunikacja z właścicielem po polsku; identyfikatory w kodzie i
 
 ## Zakres samodzielnych decyzji
 
-**Bez pytania:** czytanie kodu, uruchamianie builda i testów, zmiany mieszczące się w zleconym zadaniu, testy do tych zmian, aktualizacja dokumentacji, której zmiana dotyczy.
+**Bez pytania:** czytanie kodu, uruchamianie builda i testów, zmiany mieszczące się w zleconym zadaniu, testy do tych zmian, aktualizacja dokumentacji, której zmiana dotyczy. W ramach zatwierdzonego i zweryfikowanego przyrostu także **commity i push na gałąź roboczą** — bez każdorazowej zgody.
 
 **Wymaga zgody właściciela:**
-- commit, merge, utworzenie lub usunięcie gałęzi i plików spoza zadania;
-- push inny niż opisany w sekcji „Publikowanie”;
-- dodanie lub aktualizacja zależności (w tym `npm audit fix`);
-- zmiana numeru wersji;
+- zmiana zakresu zatwierdzonego przyrostu, nowe funkcje i refaktoryzacja poza zadaniem;
+- dodanie, usunięcie lub aktualizacja zależności (w tym `npm audit fix`);
 - reguły gry, kwoty, balans i treść zdarzeń;
-- nowe funkcje i refaktoryzacja poza zadaniem.
+- zmiana numeru wersji;
+- merge do `develop` lub `master`;
+- utworzenie lub usunięcie gałęzi oraz plików spoza zadania.
 
 Nierozstrzygniętych reguł (oznaczonych w CONCEPTS.md jako **otwarte**) nie wolno rozstrzygać przy okazji poprawki technicznej. Zachowaj obecne zachowanie i zgłoś pytanie.
 
@@ -49,7 +49,7 @@ Node 14 służy wyłącznie tymczasowej zgodności z Angular 12; nie dostosowuj 
 - Przed zgłoszeniem zmiany jako gotowej: `npm run build` i testy na Node z `.nvmrc`.
 - Poprawka błędu ma test regresji, który przed poprawką nie przechodzi.
 - Nie wyłączaj, nie pomijaj i nie osłabiaj testów, żeby przeszły.
-- Losowość i czas w testach muszą być kontrolowane.
+- Losowość tylko przez `RandomService`; w testach `createGame()` i `FakeRandom` z `src/app/testing/`.
 - Raportuj faktyczne wyniki, także niepowodzenia.
 
 ## Organizacja kodu

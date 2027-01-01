@@ -29,6 +29,10 @@ Bootstrap jest ładowany dwukrotnie: 4.6.1 z SCSS (`styles.scss`) i 5.1.3 (CSS i
 - **`GameService`** — cały stan i logika. Strumienie `player$`, `currentEvent$`, `totalIncomes$`, `totalExpenses$`, `totalAssets$`; zdarzenia `showInfoCardE$`, `showNextTurnModalE$`. Konstruktor tworzy losowego gracza i losuje pierwsze zdarzenie.
 - **`GameSettingsService`** — parametry: tura 7 dni, wypłata co 4 tury, oprocentowanie kredytu 10%, czas 12 miesięcy (stała 60 dla dużych okazji jest nieużywana), koszty domowe 50% pensji, rozrzut prezentu urodzinowego 20%.
 - **`HelperService`** — sumowanie i usuwanie pozycji.
+- **`RandomService`** — jedyne źródło losowości (opakowuje `_.random`); w testach podmieniane.
+
+### Testy
+`services/game.service.spec.ts` opisuje obecne zachowanie silnika (nie przesądza, że reguły są ostateczne). `testing/game-test-setup.ts` daje `createGame()` z `FakeRandom` (najpierw zakolejkowane wartości, potem zawsze najniższy rzut) i przywraca współdzielone obiekty, które silnik mutuje — to obejście znika w E1.3.2.
 
 ### Modele danych
 | Model | Pola |
@@ -44,14 +48,14 @@ Katalogi: `JOBS_LIST`, `GAME_GOALS_LIST`, `ALL_EVENTS_LIST`, `EVENT_TYPES_LIST`,
 ### Przepływ tury
 1. `startNewTurn()` przesuwa datę o tydzień.
 2. Jeśli to pierwszy tydzień miesiąca: wypłata (`przychody + koszty`), potem zmniejszenie liczników rat.
-3. Wybór zdarzenia: urodzinowe w pierwszym tygodniu roku, inaczej losowa kategoria i karta.
+3. Wybór zdarzenia: urodzinowe w pierwszym tygodniu roku, inaczej losowa karta. **Błąd:** kategoria jest losowana osobno dla każdej karty katalogu, więc powstaje losowy podzbiór, z którego wybierana jest karta. Faktyczny rozkład to ok. 22% małych okazji, 9% dużych, 45% zdarzeń i 23% zakupów zamiast wag 46/8/23/23 (pomiar 100 000 losowań).
 4. Modal pokazuje animację kategorii i kartę.
 5. `finishTurn(wynik)`: przy akceptacji stosuje skutki (gotówka albo nowy kredyt, przychód/koszt cykliczny, majątek), przelicza sumy i publikuje gracza.
 
 Punkty 1–2 są wykonywane przed decyzją gracza; zamknięcie modalu pomija punkt 5.
 
 ### Znane ograniczenia
-Lista błędów z plikami: [AUDIT-E1.1.md](AUDIT-E1.1.md), punkt 5. Najważniejsze: brak wygaszania kredytów, błędna wcześniejsza spłata, pomijalne zdarzenia, mutowane katalogi, mylące wartości majątku. W kodzie pozostały wywołania `console.*`.
+Lista błędów z plikami: [AUDIT-E1.1.md](AUDIT-E1.1.md), punkt 5. Najważniejsze: brak wygaszania kredytów, błędna wcześniejsza spłata, pomijalne zdarzenia, mutowane katalogi, mylące wartości majątku.
 
 Uwaga do audytu: brak możliwości odmowy zakupów jest **zamierzoną** mechaniką, nie błędem.
 
@@ -63,7 +67,7 @@ Uwaga do audytu: brak możliwości odmowy zakupów jest **zamierzoną** mechanik
 ## B. Planowane (niezaimplementowane)
 
 ### Silnik (E1.3)
-- Reguły finansowe w czystym TypeScripcie, testowalne bez UI; wstrzykiwane źródło losowości.
+- Reguły finansowe w czystym TypeScripcie, testowalne bez UI.
 - Niemutowalne katalogi; stan gry jako jeden serializowalny obiekt.
 - Kredyt jako osobny byt z własnym identyfikatorem (kapitał, odsetki, rata, pozostałe raty).
 - Aktywo oddziela cenę zakupu, szacowaną wartość i miesięczny przepływ.

@@ -1,5 +1,7 @@
 # E1.1 — Audyt JakZyc-MyCashFlow (2027-01-01)
 
+> **Errata (E1.3.1).** Podany w punktach 5 i 6 rozkład kategorii (48/8/24/20%) jest **błędny**: zmierzono samą funkcję losującą kategorię, a gra wywołuje ją osobno dla każdej karty katalogu. Faktycznie jest ok. **22% małych okazji, 9% dużych, 45% zdarzeń, 23% zakupów**. Zaburza to też szacunki kosztów z punktu 6: zdarzenia obciążają gracza mocniej (ok. −300 zł miesięcznie), zakupy również (ok. 2400 zł).
+
 Oznaczenia: **[U]** potwierdzone uruchomieniem, **[K]** wynika z lektury kodu, **[P]** przypuszczenie lub ocena.
 Poza tym raportem nie zmieniono żadnego pliku w repozytorium i nie utworzono commitów. Buildy i testy wykonano na kopii w katalogu tymczasowym.
 

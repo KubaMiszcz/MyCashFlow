@@ -7,11 +7,16 @@
 - Usunięto przestarzały test szablonowy; testy opisują rzeczywisty układ aplikacji.
 
 ### Zmienione
+- E1.3.1: losowość przeniesiona do `RandomService`; zachowanie gry bez zmian.
 - Tymczasowo wymagany Node 14 (zgodność z Angular 12), zapisany w `.nvmrc` i `engines`.
 - Porządki w `event-type.model.ts`.
 - Dokumentacja: nowe README, AGENTS, ARCHITECTURE, CHANGELOG, CONCEPTS; dodany raport audytu E1.1; usunięte `JakZyc/README.md` (notatki przeniesione do CONCEPTS).
 
+### Usunięte
+- E1.3.1: logi diagnostyczne i martwy kod (nieużywane metody, pola, importy, wartości enumów, `deal.model.ts`, zakomentowane fragmenty szablonów). `console.error` przy błędzie startu aplikacji zostaje.
+
 ### Dodane
+- E1.3.1: testy obecnego zachowania silnika ze sterowaną losowością.
 - Test pilnujący, że uruchomienie gry nie zmienia nazw w katalogu zdarzeń.
 
 ## [0.2.5] — stan przed wznowieniem prac
@@ -29,7 +34,7 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu.
 | E1.1 | Audyt techniczny i funkcjonalny | zakończony |
 | E1.1a | Zabezpieczenie Git i stabilna baza | zakończony |
 | E1.2 | Dokumentacja | zakończony |
-| E1.3 | Naprawa silnika ekonomicznego i testy regresji | następny |
+| E1.3 | Naprawa silnika ekonomicznego i testy regresji | w toku (1 z 8) |
 | E1.3a | Modernizacja Angulara, Bootstrapa i zależności | |
 | E1.4 | Audyt koncepcyjny zawodów, zdarzeń, marzeń i balansu | |
 | E1.5 | Rozgrywka solo do końca, zapis i historia operacji | |
@@ -45,13 +50,13 @@ Każdy kończy się zielonym buildem i testami. Żaden nie rozstrzyga reguł otw
 
 | Przyrost | Zakres | Kryteria odbioru |
 |---|---|---|
-| E1.3.1 | Fundament testów: sterowana losowość, tworzenie stanu testowego; usunięcie `console.*` i martwego kodu | testy są powtarzalne; zachowanie gry bez zmian |
+| E1.3.1 ✅ | Fundament testów: sterowana losowość, tworzenie stanu testowego; usunięcie `console.*` i martwego kodu | testy są powtarzalne; zachowanie gry bez zmian |
 | E1.3.2 | Współdzielone mutacje katalogów i `INITIAL_PLAYER` | po rozegraniu tur i zmianie celu katalogi są identyczne jak na starcie |
 | E1.3.3 | Tworzenie gracza i finanse początkowe | zmiana zawodu przed startem przelicza pensję, koszty i gotówkę; pole „Zarobki” pokazuje pensję |
 | E1.3.4 | Tożsamość umowy kredytowej i wygaszanie | każda umowa ma identyfikator; po ostatniej racie znika i nie jest pobierana |
 | E1.3.5 | Wcześniejsza spłata, saldo i bilans | spłaca dokładnie wskazaną umowę; koszty utrzymania zostają; sumy odświeżają się od razu |
 | E1.3.6 | Integralność tury | zdarzenia nieodmawialnego nie da się pominąć; każde rozstrzyga się dokładnie raz; klawisz nie kupuje przypadkowo |
 | E1.3.7 | Wartość aktywów osobno od przepływów | majątek pokazuje wartość, przychody i koszty pokazują przepływy |
-| E1.3.8 | Losowanie, daty i reszta | rozkład zgodny z wagami; poprawne odliczanie do wypłaty i rok; nazwy rat bez narastających spacji; Top 100 nie kopiuje bieżącego gracza |
+| E1.3.8 | Losowanie, daty i reszta | jedno losowanie kategorii na turę, rozkład zgodny z wagami (to wyraźnie zmieni odczucie gry: zdarzenia z ok. 45% na 23%, małe okazje z 22% na 46%); poprawne odliczanie do wypłaty i rok; nazwy rat bez narastających spacji; Top 100 nie kopiuje bieżącego gracza |
 
 Zabezpieczenie przed pominięciem zdarzenia przez przeładowanie strony wchodzi w E1.5, razem z zapisem.

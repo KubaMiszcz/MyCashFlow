@@ -75,7 +75,7 @@ Tak działa wersja 0.2.x; to nie są zatwierdzone reguły.
 | Gotówka na start | jedna pensja |
 | Koszty domowe | 50% pensji miesięcznie |
 | Urodziny | prezent 500 lub 2000 zł ±20%, w pierwszym tygodniu roku gry |
-| Kategorie tur | małe okazje, duże okazje, zdarzenia, zakupy (wagi 12 / 2 / 6 / 6) |
+| Kategorie tur | małe okazje, duże okazje, zdarzenia, zakupy (wagi 12 / 2 / 6 / 6; z powodu błędu faktycznie ok. 22 / 9 / 45 / 23%) |
 | Zakup za gotówkę | tylko gdy cena jest mniejsza niż połowa salda; inaczej całość na kredyt |
 | Kredyt | cena + 10%, 12 rat |
 | Marzenia | 1 000 000, 1 000 000 i 10 000 000 zł |

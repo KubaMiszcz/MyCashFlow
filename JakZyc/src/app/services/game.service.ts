@@ -10,7 +10,7 @@ import { IPlayer, Player, INITIAL_PLAYER } from '../models/player.model';
 import { IEvent, Event, ALL_EVENTS_LIST } from './../models/event.model';
 import { EventTypeEnum } from '../models/constants/event-type.enum';
 import { JOBS_LIST } from '../models/job.model';
-import _ from 'lodash';
+import { RandomService } from './random.service';
 import { PLAYER_NAMES_LIST } from '../models/constants/playerNamesList';
 import { IncomeTypeEnum } from '../models/constants/income-type.enum';
 
@@ -33,6 +33,7 @@ export class GameService {
   constructor(
     private helperService: HelperService,
     private gameSettingsService: GameSettingsService,
+    private randomService: RandomService,
   ) {
     this.createNewPlayer();
     this.eventList = ALL_EVENTS_LIST.filter(e => e.id > 0);
@@ -41,7 +42,6 @@ export class GameService {
     this.gameSettingsService.dateYearToPlayerAgeInterval = new Date().getFullYear() - this.player$.value.age.year;
 
     this.currentEvent$.next(this.drawEvent());
-    console.log('asasd');
   }
 
   startNewTurn() {
@@ -58,8 +58,6 @@ export class GameService {
 
     this.currentEvent$.next(event);
     this.showNextTurnModalE$.emit(true);
-    console.log(player);
-
   }
 
   finishTurn(result: DialogResultEnum) {
@@ -93,9 +91,6 @@ export class GameService {
   }
 
   showInfoCard(value: IIncome) {
-    //   let  = ALL_EVENTS_LIST.find(e => e.id === value.relatedEventId)!;// ?? new Event();
-    //   this.showInfoCardModal = true;
-    // })
     this.showInfoCardE$.emit(value);
   }
 
@@ -144,8 +139,8 @@ export class GameService {
 
   private getBirthDayEvent() {
     const rate = this.gameSettingsService.birthDayGiftRate;
-    const deviation = 1 + _.random(-rate, rate);
-    const event = { ...ALL_EVENTS_LIST.filter(e => e.id === -3 || e.id === -4)[_.random(1)], };
+    const deviation = 1 + this.randomService.random(-rate, rate);
+    const event = { ...ALL_EVENTS_LIST.filter(e => e.id === -3 || e.id === -4)[this.randomService.random(1)], };
     const gift = Math.round((event.value * deviation) / 10) * 10;
     event.value = gift;
 
@@ -242,12 +237,12 @@ export class GameService {
   private drawEvent(): IEvent {
     const list = this.eventList.filter(e => e.type === this.drawEventType().type);
 
-    return list?.[_.random(list.length - 1)];
+    return list?.[this.randomService.random(list.length - 1)];
   }
 
   private drawEventType(): IEventType {
     const probabilitySum = this.helperService.sumProperties(EVENT_TYPES_LIST, 'probabilityRate');
-    const typeHit = _.random(0.001, probabilitySum - 1);
+    const typeHit = this.randomService.random(0.001, probabilitySum - 1);
 
     let drawedType = new EventType();
     let low = 0;
@@ -270,15 +265,15 @@ export class GameService {
 
   private createNewPlayer() {
     const player = INITIAL_PLAYER;
-    player.name = PLAYER_NAMES_LIST[_.random(PLAYER_NAMES_LIST.length - 1)];
+    player.name = PLAYER_NAMES_LIST[this.randomService.random(PLAYER_NAMES_LIST.length - 1)];
 
-    player.job = JOBS_LIST[_.random(JOBS_LIST.length - 1)];
-    player.job.salary = Math.floor(player.job.salary * _.random(0.8, 1.2) / 100) * 100;
+    player.job = JOBS_LIST[this.randomService.random(JOBS_LIST.length - 1)];
+    player.job.salary = Math.floor(player.job.salary * this.randomService.random(0.8, 1.2) / 100) * 100;
     player.totalCash = player.job.salary;
 
-    player.age = { year: _.random(20, 50), month: 0, day: 1, };
+    player.age = { year: this.randomService.random(20, 50), month: 0, day: 1, };
 
-    player.goal = GAME_GOALS_LIST[_.random(GAME_GOALS_LIST.length - 1)];
+    player.goal = GAME_GOALS_LIST[this.randomService.random(GAME_GOALS_LIST.length - 1)];
 
     this.addInitialIncomes(player);
     this.addInitialExpenses(player);

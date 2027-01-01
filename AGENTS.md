@@ -1,0 +1,52 @@
+# Zasady pracy agentów
+
+Przed pracą przeczytaj [CONCEPTS.md](CONCEPTS.md) (reguły gry), [ARCHITECTURE.md](ARCHITECTURE.md) (kod) i backlog w [CHANGELOG.md](CHANGELOG.md). Uruchamianie i wersje: [README.md](README.md).
+
+Dokumentacja i komunikacja z właścicielem po polsku; identyfikatory w kodzie i nazwy testów po angielsku.
+
+## Zakres samodzielnych decyzji
+
+**Bez pytania:** czytanie kodu, uruchamianie builda i testów, zmiany mieszczące się w zleconym zadaniu, testy do tych zmian, aktualizacja dokumentacji, której zmiana dotyczy.
+
+**Wymaga zgody właściciela:**
+- commit, push, merge, utworzenie lub usunięcie gałęzi i plików spoza zadania;
+- dodanie lub aktualizacja zależności (w tym `npm audit fix`);
+- zmiana numeru wersji;
+- reguły gry, kwoty, balans i treść zdarzeń;
+- nowe funkcje i refaktoryzacja poza zadaniem.
+
+Nierozstrzygniętych reguł (oznaczonych w CONCEPTS.md jako **otwarte**) nie wolno rozstrzygać przy okazji poprawki technicznej. Zachowaj obecne zachowanie i zgłoś pytanie.
+
+## Git
+
+- `master` — domyślna gałąź na GitHubie, mocno nieaktualna; nie zmieniać bez decyzji.
+- `develop` — gałąź integracyjna.
+- `release/X.Y.Z` — praca nad wydaniem; po akceptacji scalana do `develop`.
+- `archive/...` — migawki pamiątkowe; tylko do odczytu.
+- `add_next_turn` — historyczna, w całości w `develop`; nie scalać ponownie, nie usuwać.
+
+Zakazane: force push, przepisywanie opublikowanej historii, usuwanie i przemianowywanie istniejących gałęzi. Nie nadpisuj niezacommitowanych zmian użytkownika; przed ich porządkowaniem zrób kopię poza repozytorium.
+
+Commity małe, jeden temat, z prefiksem `fix:`, `feat:`, `test:`, `docs:`, `chore:` lub `style:`.
+
+## Wersjonowanie
+
+Wersja aplikacji jest w `JakZyc/package.json`. Zmienia się przy wydaniu, za zgodą właściciela. Każdą istotną zmianę dopisz do sekcji niewydanej w CHANGELOG.md.
+
+## Testowanie
+
+Node 14 służy wyłącznie tymczasowej zgodności z Angular 12; nie dostosowuj do niego nowych rozwiązań (zniknie w E1.3a).
+
+- Przed zgłoszeniem zmiany jako gotowej: `npm run build` i testy na Node z `.nvmrc`.
+- Poprawka błędu ma test regresji, który przed poprawką nie przechodzi.
+- Nie wyłączaj, nie pomijaj i nie osłabiaj testów, żeby przeszły.
+- Losowość i czas w testach muszą być kontrolowane.
+- Raportuj faktyczne wyniki, także niepowodzenia.
+
+## Organizacja kodu
+
+- Aplikacja w `JakZyc/`; komponenty w osobnych katalogach, modele i dane w `src/app/models/`, logika w `src/app/services/`.
+- Reguły finansowe należą do serwisów (docelowo do czystego TypeScriptu), nie do komponentów ani szablonów.
+- Katalogi danych (zawody, zdarzenia, marzenia) traktuj jako niemutowalne.
+- Styl: `.prettierrc`, `.editorconfig`, `tslint.json`.
+- Bez kodu diagnostycznego (`console.*`, tymczasowe modyfikacje danych) w commitach.

@@ -4,6 +4,10 @@
     <app-nav-bar></app-nav-bar>
   </div>
 
+  <div class="alert alert-warning m-2" role="alert" *ngIf="saveProblem$ | async as problem">
+    {{saveMessages[problem]}}
+  </div>
+
   <div class="col p-4">
     <router-outlet></router-outlet>
   </div>

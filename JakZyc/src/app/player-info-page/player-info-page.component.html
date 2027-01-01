@@ -13,9 +13,9 @@
       <div class="col-9">
         <div class="row">
 
-          <div class="col-7">
+          <div class="col-12">
             <div class="input-group mb-3">
-              <div class="input-group-prepend input-group-label-name row">
+              <div class="input-group-prepend input-group-label-name">
                 <span class="input-group-text " id="basic-addon1">Imię:</span>
               </div>
               <input [(ngModel)]="player.name" [ngModelOptions]="{standalone: true}"
@@ -25,9 +25,9 @@
           </div>
 
 
-          <div class="col-5">
+          <div class="col-12">
             <div class="input-group mb-3">
-              <div class="input-group-prepend input-group-label-name row">
+              <div class="input-group-prepend input-group-label-name">
                 <span class="input-group-text " id="basic-addon1">Wiek:</span>
               </div>
               <input [(ngModel)]="player.age.year" [ngModelOptions]="{standalone: true}"
@@ -45,9 +45,9 @@
         
         <div class="row">
 
-          <div class="col-7">
+          <div class="col-12">
             <div class="input-group mb-3">
-              <div class="input-group-prepend input-group-label-name row">
+              <div class="input-group-prepend input-group-label-name">
                 <label class="input-group-text" for="inputGroupSelect01">Zawód:</label>
               </div>
               <select class="custom-select text-align-center input-group-label-value" id="inputGroupSelect01"
@@ -58,7 +58,7 @@
             </div>
           </div>
 
-          <div class="col-5 pl-0">
+          <div class="col-12">
             <div class="input-group  ">
               <span class="input-group-text col input-group-label-name" id="basic-addon3">Zarobki:</span>
               <span class="input-group-text col justify-content-end input-group-label-value" id="basic-addon3">{{player.job.salary | plnPipe}}</span>
@@ -77,9 +77,9 @@
 
       <div class="row ml-0">
 
-        <div class="col">
+        <div class="col-12">
           <div class="input-group mb-3">
-            <div class="input-group-prepend row goal-label ">
+            <div class="input-group-prepend">
               <label class="input-group-text" for="inputGroupSelect01">Cel:</label>
             </div>
             <select class="custom-select text-align-center " id="inputGroupSelect01" (change)="selectGoal($event)">
@@ -88,7 +88,7 @@
           </div>
         </div>
 
-        <div class="col-5 pl-0">
+        <div class="col-12 mb-3">
           <div class="input-group  ">
             <span class="input-group-text col " id="basic-addon3">Wartość:</span>
             <span class="input-group-text col justify-content-end" id="basic-addon3">{{player.goal?.price | plnPipe}}</span>
@@ -101,7 +101,7 @@
 
         <div class="col">
           <div class="input-group">
-            <div class="input-group-prepend" style="width: 8%;">
+            <div class="input-group-prepend">
               <span class="input-group-text col flex-column">Opis:</span>
             </div>
             <textarea [value]="player.goal?.description"
@@ -119,11 +119,11 @@
     <div class="mb-4">
 
       <div class="row ml-0">
-        <label for="exampleFormControlTextarea1">Własny cel:</label>
+        <label class="col-12" for="exampleFormControlTextarea1">Własny cel:</label>
 
-        <div class="col">
+        <div class="col-6">
           <div class="input-group mb-3">
-            <div class="input-group-prepend row goal-label ">
+            <div class="input-group-prepend">
               <label class="input-group-text" for="inputGroupSelect01">Cel:</label>
             </div>
             <input [(ngModel)]="player.goal!.name" [ngModelOptions]="{standalone: true}" type="text" class="form-control text-align-center "
@@ -131,7 +131,7 @@
           </div>
         </div>
 
-        <div class="col-5 pl-0">
+        <div class="col-6 pl-0">
           <div class="input-group  ">
             <span class="input-group-text col " id="basic-addon3">Wartość:</span>
             <input [(ngModel)]="player.goal!.price" [ngModelOptions]="{standalone: true}" type="number"
@@ -145,7 +145,7 @@
 
         <div class="col">
           <div class="input-group">
-            <div class="input-group-prepend" style="width: 8%;">
+            <div class="input-group-prepend">
               <span class="input-group-text col flex-column">Opis:</span>
             </div>
             <textarea [(ngModel)]="player.goal!.description" [ngModelOptions]="{standalone: true}" class="form-control col"
@@ -157,7 +157,10 @@
 
     </div>
 
-    <div class="mb-3 d-flex justify-content-end">
+    <div class="mb-3 d-flex justify-content-between">
+      <button type="button" class="col-4 btn btn-outline-danger btn-md new-game" (click)="onNewGame()">
+        Nowa gra
+      </button>
       <button type="button" name="" id="" class="col-6 btn btn-success btn-md btn-block" (click)="onSavePlayerInfo()">
         <span *ngIf="isEditionDisabled()">Aktualizuj</span>
         <span *ngIf="!isEditionDisabled()">Zapisz i zacznij grę</span>

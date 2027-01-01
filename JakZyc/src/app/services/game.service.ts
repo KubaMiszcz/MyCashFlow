@@ -13,6 +13,12 @@ import { IJob, JOBS_LIST } from '../models/job.model';
 import { RandomService } from './random.service';
 import { PLAYER_NAMES_LIST } from '../models/constants/playerNamesList';
 import { IncomeTypeEnum } from '../models/constants/income-type.enum';
+import { IHistoryEntry } from '../models/history.model';
+import { ISaveGame } from '../models/save-game.model';
+import { SaveService } from './save.service';
+
+/** Why the game is not being saved right now; null when it is. */
+export type SaveProblem = 'damaged' | 'newer' | 'unavailable' | 'failed' | 'conflict' | null;
 
 
 @Injectable({
@@ -29,6 +35,7 @@ export class GameService {
   showNextTurnModalE$ = new EventEmitter<boolean>();
   /** True from the start of a turn until its card has been resolved. */
   turnPending$ = new BehaviorSubject<boolean>(false);
+  saveProblem$ = new BehaviorSubject<SaveProblem>(null);
 
   eventList: ReadonlyArray<Readonly<IEvent>> = [];
   /** This game's copy of the job catalog; the drawn job carries the player's drawn salary. */
@@ -38,12 +45,29 @@ export class GameService {
     private helperService: HelperService,
     private gameSettingsService: GameSettingsService,
     private randomService: RandomService,
+    private saveService: SaveService,
   ) {
-    this.createNewPlayer();
     this.eventList = ALL_EVENTS_LIST.filter(e => e.id > 0);
-    this.updateAndPublishTotalAmounts(this.player$.value);
 
-    this.currentEvent$.next(this.drawEvent());
+    const result = this.saveService.load();
+    if (result.status === 'loaded') {
+      this.restore(result.save);
+      return;
+    }
+
+    this.setUpNewGame();
+    if (result.status === 'empty') {
+      this.save();
+    } else {
+      this.saveProblem$.next(result.status); // whatever is stored stays untouched
+    }
+  }
+
+  /** Throws the current game away. The screens ask the player to confirm first. */
+  startNewGame() {
+    this.turnPending$.next(false);
+    this.setUpNewGame();
+    this.save(true);
   }
 
   /** Moves time by a week and shows its card. Refused while the previous card is unresolved. */
@@ -55,6 +79,7 @@ export class GameService {
 
     const player = this.player$.value;
 
+    this.keepFormValuesUsable(player);
     player.turnsPlayed++;
     this.increasePlayerAge(player);
 
@@ -69,6 +94,7 @@ export class GameService {
     const event = (player.age.month === 0 && player.age.day === 1) ? this.getBirthDayEvent() : this.drawEvent();
 
     this.currentEvent$.next(event);
+    this.save(); // time, payday and the card are stored together, so a reload repeats none of them
     this.showNextTurnModalE$.emit(true);
 
     return true;
@@ -86,13 +112,23 @@ export class GameService {
     const player = this.player$.value;
     this.cleanIsNewStatuses(player);
 
-    if (result === DialogResultEnum.Accept) {
+    const cashBefore = player.totalCash;
+    const loansBefore = player.loansTaken;
+    const accepted = result === DialogResultEnum.Accept;
+    if (accepted) {
       this.handleWithCurrentEvent(player, currentEvent);
     }
 
-    this.updateAndPublishTotalAmounts(player);
+    const entry: Omit<IHistoryEntry, 'turn' | 'cashAfter'> =
+      { kind: 'card', label: currentEvent.name, accepted, cashChange: player.totalCash - cashBefore };
+    if (player.loansTaken > loansBefore) {
+      entry.instalment = this.findLoan(player.loansTaken)!.value;
+    }
+    this.record(player, entry);
 
+    this.updateAndPublishTotalAmounts(player);
     this.player$.next(player);
+    this.save();
 
     return true;
   }
@@ -109,11 +145,13 @@ export class GameService {
     this.setStartingFinances(player);
     this.updateAndPublishTotalAmounts(player);
     this.player$.next(player);
+    this.save();
   }
 
   updatePlayerInfo(player: IPlayer) {
     this.keepFormValuesUsable(player);
     this.player$.next(player);
+    this.save();
   }
 
   isPlayerNewlyCreated(): boolean {
@@ -161,11 +199,14 @@ export class GameService {
 
     const player = this.player$.value;
     const loan = this.findLoan(loanId)!;
-    player.totalCash -= this.getLoanPayoffAmount(loan);
+    const amount = this.getLoanPayoffAmount(loan);
+    player.totalCash -= amount;
     player.expenses = player.expenses.filter(e => e !== loan);
+    this.record(player, { kind: 'payoff', label: loan.name, cashChange: -amount });
 
     this.updateAndPublishTotalAmounts(player);
     this.player$.next(player);
+    this.save();
 
     return true;
   }
@@ -198,6 +239,41 @@ export class GameService {
     } else {
       player.age.year = thisYear - player.birthYear;
     }
+  }
+
+  private record(player: IPlayer, entry: Omit<IHistoryEntry, 'turn' | 'cashAfter'>) {
+    player.history.push({ ...entry, turn: player.turnsPlayed, cashAfter: player.totalCash });
+  }
+
+  private setUpNewGame() {
+    this.createNewPlayer();
+    this.updateAndPublishTotalAmounts(this.player$.value);
+    this.currentEvent$.next(this.drawEvent());
+  }
+
+  private restore(save: ISaveGame) {
+    const seat = save.seats[save.currentSeat];
+    this.jobOffers = seat.jobOffers;
+    this.currentEvent$.next(save.currentEvent);
+    this.turnPending$.next(save.turnPending);
+    this.updateAndPublishTotalAmounts(seat.player);
+    this.player$.next(seat.player);
+  }
+
+  private save(replace = false) {
+    const problem = this.saveProblem$.value;
+    if (!replace && problem !== null && problem !== 'failed') {
+      return;
+    }
+
+    const result = this.saveService.write({
+      seats: [{ player: this.player$.value, jobOffers: this.jobOffers }],
+      currentSeat: 0,
+      currentEvent: this.currentEvent$.value,
+      turnPending: this.turnPending$.value,
+    }, replace);
+
+    this.saveProblem$.next(result === 'saved' ? null : result);
   }
 
   private findLoan(loanId: number): IIncome | undefined {
@@ -276,6 +352,10 @@ export class GameService {
     const totalExpenses = this.helperService.sumValues(player.expenses);
 
     player.totalCash += totalIncomes + totalExpenses;
+    this.record(player, {
+      kind: 'payday', label: 'Wypłata i opłaty',
+      incomes: totalIncomes, expenses: totalExpenses, cashChange: totalIncomes + totalExpenses,
+    });
   }
 
   private handleWithDeal(player: IPlayer, currentEvent: IEvent) {
@@ -404,6 +484,9 @@ export class GameService {
     player.expenses.filter(e => e.type === IncomeTypeEnum.Loan).forEach(loan => {
       loan.duration = (loan.duration ?? 0) - 1;
       loan.name = this.updateLoanSuffix(loan);
+      if (loan.duration <= 0) {
+        this.record(player, { kind: 'loanEnd', label: loan.name, cashChange: 0 });
+      }
     });
 
     player.expenses = player.expenses.filter(e => e.type !== IncomeTypeEnum.Loan || (e.duration ?? 0) > 0);

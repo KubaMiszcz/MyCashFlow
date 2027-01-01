@@ -1,7 +1,7 @@
 import { DialogResultEnum } from './../models/constants/dialog-result.enum';
 import { IEvent } from './../models/event.model';
 import { GameService } from './../services/game.service';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { EVENT_TYPES_LIST, IEventType } from './../models/event-type.model';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
@@ -11,7 +11,7 @@ import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
   templateUrl: './next-turn-modal.component.html',
   styleUrls: ['./next-turn-modal.component.scss']
 })
-export class NextTurnModalComponent implements OnInit, OnDestroy {
+export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy {
   currentEvent: IEvent;
   eventTypes: ReadonlyArray<IEventType> = [];
 
@@ -23,6 +23,7 @@ export class NextTurnModalComponent implements OnInit, OnDestroy {
   @ViewChild('infoCardModal') infoCardModal: any;
   private modalRef?: NgbModalRef;
   private animation?: ReturnType<typeof setInterval>;
+  private reopening?: ReturnType<typeof setTimeout>;
   private subscriptions = new Subscription();
 
   private minHitCount = 1;
@@ -47,7 +48,16 @@ export class NextTurnModalComponent implements OnInit, OnDestroy {
     }));
   }
 
+  /** A resumed game may have a card still waiting for a decision. */
+  ngAfterViewInit(): void {
+    if (this.gameService.turnPending$.value) {
+      // opened after the current change detection pass, which must not see the state change
+      this.reopening = setTimeout(() => this.showModal());
+    }
+  }
+
   ngOnDestroy(): void {
+    clearTimeout(this.reopening!);
     this.stopAnimation();
     this.subscriptions.unsubscribe();
   }

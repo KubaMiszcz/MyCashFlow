@@ -1,0 +1,93 @@
+import { Inject, Injectable, InjectionToken } from '@angular/core';
+
+import { isSaveGame, ISaveGame, SAVE_VERSION } from '../models/save-game.model';
+
+export const SAVE_KEY = 'jakzyc.save';
+
+/** The browser may refuse access to local storage altogether; then there is none. */
+export const GAME_STORAGE = new InjectionToken<Storage | null>('GAME_STORAGE', {
+  providedIn: 'root',
+  factory: () => {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  },
+});
+
+export type LoadResult =
+  | { status: 'loaded', save: ISaveGame }
+  | { status: 'empty' | 'damaged' | 'newer' | 'unavailable' };
+
+export type WriteResult = 'saved' | 'conflict' | 'failed';
+
+/** Keeps one game in the browser. It never deletes or silently replaces a save it cannot read. */
+@Injectable({
+  providedIn: 'root'
+})
+export class SaveService {
+
+  /** Revision this window last read or wrote. */
+  private revision = 0;
+
+  constructor(@Inject(GAME_STORAGE) private storage: Storage | null) { }
+
+  load(): LoadResult {
+    let text: string | null;
+    try {
+      if (!this.storage) {
+        return { status: 'unavailable' };
+      }
+      text = this.storage.getItem(SAVE_KEY);
+    } catch {
+      return { status: 'unavailable' };
+    }
+
+    if (text === null) {
+      return { status: 'empty' };
+    }
+
+    const save = this.parse(text);
+    if (save?.version > SAVE_VERSION) {
+      return { status: 'newer' };
+    }
+    if (save?.version !== SAVE_VERSION || !isSaveGame(save)) {
+      return { status: 'damaged' };
+    }
+
+    this.revision = save.revision;
+
+    return { status: 'loaded', save };
+  }
+
+  /** `replace` is for a new game the player has asked for: it overwrites whatever is there. */
+  write(game: Omit<ISaveGame, 'version' | 'revision'>, replace = false): WriteResult {
+    try {
+      if (!this.storage) {
+        return 'failed';
+      }
+
+      const stored = this.storage.getItem(SAVE_KEY);
+      if (!replace && stored !== null && this.parse(stored)?.revision !== this.revision) {
+        return 'conflict';
+      }
+
+      const revision = (this.parse(stored ?? '')?.revision ?? 0) + 1;
+      this.storage.setItem(SAVE_KEY, JSON.stringify({ ...game, version: SAVE_VERSION, revision }));
+      this.revision = revision;
+
+      return 'saved';
+    } catch {
+      return 'failed';
+    }
+  }
+
+  private parse(text: string): any {
+    try {
+      return JSON.parse(text);
+    } catch {
+      return null;
+    }
+  }
+}

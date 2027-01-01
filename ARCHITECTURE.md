@@ -5,7 +5,7 @@ Reguły gry opisuje [CONCEPTS.md](CONCEPTS.md). Tu jest implementacja.
 ## A. Stan obecny (0.2.6 w przygotowaniu)
 
 ### Technologia
-Angular 12.2, TypeScript 4.3, RxJS 6.6, `ng-bootstrap` 10, lodash. Testy: Karma + Jasmine. Aplikacja czysto przeglądarkowa: bez backendu, kont i zapisu stanu.
+Angular 12.2, TypeScript 4.3, RxJS 6.6, `ng-bootstrap` 10, lodash. Testy: Karma + Jasmine. Aplikacja czysto przeglądarkowa: bez backendu i kont; zapis lokalny w przeglądarce.
 
 Bootstrap jest ładowany dwukrotnie: 4.6.1 z SCSS (`styles.scss`) i 5.1.3 (CSS i JS) z CDN w `index.html`. Font Awesome 5 z CDN.
 
@@ -26,9 +26,10 @@ Bootstrap jest ładowany dwukrotnie: 4.6.1 z SCSS (`styles.scss`) i 5.1.3 (CSS i
 | `pipes/pln.pipe.ts` | zaokrąglenie i dopisek „PLN” |
 
 ### Usługi
-- **`GameService`** — cały stan i logika. Strumienie `player$`, `currentEvent$`, `totalIncomes$`, `totalExpenses$`, `totalAssets$`; zdarzenia `showInfoCardE$`, `showNextTurnModalE$`. Konstruktor tworzy losowego gracza i losuje pierwsze zdarzenie.
+- **`GameService`** — cały stan i logika. Strumienie `player$`, `currentEvent$`, `totalIncomes$`, `totalExpenses$`, `totalAssets$`; zdarzenia `showInfoCardE$`, `showNextTurnModalE$`. Konstruktor wczytuje zapis, a gdy go nie ma, tworzy losowego gracza.
 - **`GameSettingsService`** — parametry: tura 7 dni, wypłata co 4 tury, oprocentowanie kredytu 10%, czas 12 miesięcy (stała 60 dla dużych okazji jest nieużywana), koszty domowe 50% pensji, rozrzut prezentu urodzinowego 20%.
-- **`HelperService`** — sumowanie i usuwanie pozycji.
+- **`HelperService`** — sumowanie pozycji.
+- **`SaveService`** — odczyt, walidacja i zapis partii.
 - **`RandomService`** — jedyne źródło losowości (opakowuje `_.random`); w testach podmieniane.
 
 ### Testy
@@ -54,18 +55,24 @@ Katalogi: `JOBS_LIST`, `GAME_GOALS_LIST`, `ALL_EVENTS_LIST`, `EVENT_TYPES_LIST`,
 - Karta informacyjna korzysta z `GameService.describeItem()`: kopia wpisu z katalogu, a dla pensji i kosztów domowych z kwotami gracza.
 
 ### Przepływ tury
-1. `startNewTurn()` przesuwa datę o tydzień.
-2. Jeśli to pierwszy tydzień miesiąca: wypłata (`przychody + koszty`), potem zmniejszenie liczników rat.
-3. Wybór zdarzenia: urodzinowe w pierwszym tygodniu roku, inaczej losowa karta. **Błąd:** kategoria jest losowana osobno dla każdej karty katalogu, więc powstaje losowy podzbiór, z którego wybierana jest karta. Faktyczny rozkład to ok. 22% małych okazji, 9% dużych, 45% zdarzeń i 23% zakupów zamiast wag 46/8/23/23 (pomiar 100 000 losowań).
-4. Modal pokazuje animację kategorii i kartę.
-5. `finishTurn(wynik)`: przy akceptacji stosuje skutki (gotówka albo nowy kredyt, przychód/koszt cykliczny, majątek), przelicza sumy i publikuje gracza.
+1. `startNewTurn()` odmawia, jeśli poprzednia karta czeka na decyzję (`turnPending$`).
+2. Przesuwa datę o tydzień; w pierwszym tygodniu miesiąca: wypłata i koszty, zmniejszenie liczników rat, usunięcie spłaconych umów.
+3. Wybiera kartę: urodzinową w pierwszym tygodniu roku, inaczej losową. Kategoria jest losowana osobno dla każdej karty katalogu, więc faktyczny rozkład to ok. 22% małych okazji, 9% dużych, 45% zdarzeń i 23% zakupów zamiast wag 46/8/23/23 (do decyzji: [AUDIT-E1.4.md](AUDIT-E1.4.md)). Pusty podzbiór powoduje ponowny rzut.
+4. Zapisuje całość jednym zapisem i otwiera modal, którego nie da się zamknąć bez decyzji.
+5. `finishTurn(wynik)` działa raz; odrzucić można tylko kartę `isRejectable`. Stosuje skutki, dopisuje historię, przelicza sumy, zapisuje.
 
-Punkty 1–2 są wykonywane przed decyzją gracza; zamknięcie modalu pomija punkt 5.
+### Zapis
+- `SaveService` trzyma jedną partię w `localStorage` pod kluczem `jakzyc.save`; dostęp przez token `GAME_STORAGE` (w testach `MemoryStorage`).
+- Schemat (`models/save-game.model.ts`): `version`, `revision`, `seats[] {player, jobOffers}`, `currentSeat`, `currentEvent`, `turnPending`. Historia operacji jest częścią gracza (`player.history`).
+- Zapis następuje po utworzeniu gry, zmianie zawodu, zapisaniu danych gracza, rozpoczęciu i rozstrzygnięciu tury oraz spłacie kredytu.
+- Zapisu uszkodzonego, z nowszej wersji lub zmienionego w innym oknie gra nie nadpisuje; robi to dopiero „Nowa gra”.
+- Zmiana kształtu zapisu wymaga podniesienia `SAVE_VERSION` i decyzji, co ze starymi zapisami (dziś są traktowane jako niezgodne).
 
 ### Znane ograniczenia
-Lista błędów z plikami: [AUDIT-E1.1.md](AUDIT-E1.1.md), punkt 5. Najważniejsze: brak wygaszania kredytów, błędna wcześniejsza spłata, pomijalne zdarzenia, mylące wartości majątku.
+- Brak bankructwa, sprawdzania realizacji celu, limitu długu i końca gry (reguły otwarte).
+- Edycja imienia, wieku lub celu trafia do zapisu dopiero po „Zapisz”/„Aktualizuj” albo przy następnej turze.
 
-Uwaga do audytu: brak możliwości odmowy zakupów jest **zamierzoną** mechaniką, nie błędem.
+Uwaga do audytu E1.1: brak możliwości odmowy zakupów jest **zamierzoną** mechaniką, nie błędem.
 
 ### Decyzje techniczne
 - Angular i TypeScript zostają; bez przejścia na Blazor lub Vanilla JS.
@@ -83,9 +90,6 @@ Uwaga do audytu: brak możliwości odmowy zakupów jest **zamierzoną** mechanik
 
 ### Modernizacja (E1.3a)
 Po testach regresji: sprawdzić aktualne wspierane wersje, porównać `ng update` krok po kroku ze świeżym szkieletem, jedno źródło Bootstrap 5, ograniczyć CDN, usunąć przestarzałe zależności i podatności przed publiczną dystrybucją. Bez automatycznego `npm audit fix --force`. Pomysł z notatek: `IDeal` jako osobny typ okazji, domyślnie odrzucalny.
-
-### Zapis i historia (E1.5)
-Zapis lokalny (np. `localStorage`) z wersją schematu, obejmujący oczekujące zdarzenie. Historia operacji finansowych zapisywana od początku partii (tydzień, typ, kwota, decyzja, saldo po) — nie da się jej odtworzyć wstecz. Bez serwera i bazy danych.
 
 ### Hot-seat (E1.6)
 Stan gry z dynamiczną kolekcją graczy i kolejnością tur; silnik nie zakłada limitu, limit 1–8 należy do interfejsu. Bez multiplayera sieciowego.

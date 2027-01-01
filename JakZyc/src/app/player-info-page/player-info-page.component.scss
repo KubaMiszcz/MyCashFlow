@@ -1,19 +1,22 @@
 .input-group {
+  flex-wrap: nowrap; // a label and its field stay on one line
 
-  .input-group-label-name {
+  .input-group-prepend,
+  > .input-group-text:first-child {
     flex: 0 0 auto;
-    min-width: 35%;
+    width: auto; // Bootstrap 4 gives .col a full width
     white-space: nowrap;
   }
 
-  .input-group-label-value {
+  .input-group-prepend > .input-group-text {
+    height: 100%;
+  }
+
+  > :not(.input-group-prepend):not(:first-child) {
     flex: 1 1 0;
+    width: 1%;
     min-width: 0;
   }
-}
-
-.goal-label {
-  width: 15%;
 }
 
 .text-align-center {

@@ -11,6 +11,7 @@ import { JOBS_LIST } from './models/job.model';
 import { GameSettingsService } from './services/game-settings.service';
 import { GameService } from './services/game.service';
 import { HelperService } from './services/helper.service';
+import { SaveService } from './services/save.service';
 
 const GAMES = 100;
 const MONTHS = [12, 60];
@@ -79,7 +80,7 @@ describe('balance simulation', () => {
 
           for (let seed = 1; seed <= GAMES; seed++) {
             const random = new SeededRandom(seed * 7919 + job.id);
-            const game = new GameService(new HelperService(), new GameSettingsService(), random);
+            const game = new GameService(new HelperService(), new GameSettingsService(), random, new SaveService(null));
             game.jobOffers = JOBS_LIST.map(j => ({ ...j }));
             game.chooseStartingJob(job.id);
             if (variant.weights) {

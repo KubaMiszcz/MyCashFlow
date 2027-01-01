@@ -3,6 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AppComponent } from './app.component';
+import { GAME_STORAGE, SAVE_KEY } from './services/save.service';
+import { GameService } from './services/game.service';
+import { createGame, MemoryStorage, playTurns } from './testing/game-test-setup';
 
 @Component({ selector: 'app-nav-bar', template: '' })
 class NavBarStubComponent { }
@@ -27,6 +30,7 @@ describe('AppComponent', () => {
         FooterStubComponent,
         InfoCardModalStubComponent,
       ],
+      providers: [{ provide: GAME_STORAGE, useValue: new MemoryStorage() }],
     }).compileComponents();
 
     navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
@@ -50,5 +54,22 @@ describe('AppComponent', () => {
     for (const selector of ['app-nav-bar', 'router-outlet', 'app-footer', 'app-info-card-modal']) {
       expect(compiled.querySelector(selector)).withContext(selector).not.toBeNull();
     }
+  });
+
+  it('should go straight to the board when a started game is resumed', () => {
+    playTurns(TestBed.inject(GameService), 1);
+
+    TestBed.createComponent(AppComponent);
+
+    expect(navigate).toHaveBeenCalledWith(['/game']);
+  });
+
+  it('should warn that a damaged save is kept and nothing is being saved', () => {
+    TestBed.inject(GAME_STORAGE)!.setItem(SAVE_KEY, '{ not json');
+
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.alert')!.textContent).toContain('uszkodzony');
   });
 });

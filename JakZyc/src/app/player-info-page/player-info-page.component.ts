@@ -13,7 +13,9 @@ import { Router } from '@angular/router';
 export class PlayerInfoPageComponent implements OnInit {
   player: IPlayer;
 
-  jobList: IJob[];
+  get jobList(): IJob[] {
+    return this.gameService.jobOffers;
+  }
 
   goalList = GAME_GOALS_LIST;
 
@@ -23,7 +25,6 @@ export class PlayerInfoPageComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.jobList = this.gameService.jobOffers;
     this.gameService.player$.subscribe(p => {
       this.player = p
       this.player.goal = this.player.goal ?? new GameGoal();
@@ -38,6 +39,12 @@ export class PlayerInfoPageComponent implements OnInit {
   selectGoal(event: any) {
     const goal = this.goalList.find(g => g.id === Number(event.target.value));
     this.player.goal = goal ? { ...goal } : new GameGoal();
+  }
+
+  onNewGame() {
+    if (window.confirm('Rozpocząć nową grę? Obecna partia i jej zapis zostaną utracone.')) {
+      this.gameService.startNewGame();
+    }
   }
 
   onSavePlayerInfo() {

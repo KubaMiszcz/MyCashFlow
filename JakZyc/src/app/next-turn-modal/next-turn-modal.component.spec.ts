@@ -114,6 +114,23 @@ describe('next turn modal', () => {
     flush();
   }));
 
+  it('should show the same card again after a reload', fakeAsync(() => {
+    startTurn(CINEMA);
+    render(ANIMATION_MS);
+    TestBed.inject(NgbModal).dismissAll();
+    render(1000);
+    fixture.destroy();
+    game.updatePlayerInfo(game.player$.value); // stores the card set up above
+
+    fixture = TestBed.createComponent(NextTurnModalComponent);
+    fixture.detectChanges();
+    render();
+    render(ANIMATION_MS);
+
+    expect(dialog()!.textContent).toContain('Kino');
+    finish();
+  }));
+
   it('should leave no animation timer behind when destroyed', fakeAsync(() => {
     startTurn();
 

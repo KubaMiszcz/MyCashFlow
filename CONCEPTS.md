@@ -79,6 +79,7 @@ Tak działa wersja 0.2.x; to nie są zatwierdzone reguły.
 | Wiek na starcie | 20–50 lat |
 | Decyzja o karcie | tylko przyciskiem; karty obowiązkowej nie można pominąć |
 | Wartość majątku | cena nabycia; bez amortyzacji, zmian rynkowych i sprzedaży; miesięczny przychód lub koszt liczony osobno |
+| Zapis | automatyczny, lokalny, jedna partia; przeładowanie nie pomija karty ani nie powtarza wypłaty; nowa gra tylko po potwierdzeniu |
 | Koniec kredytu | po ostatniej racie umowa znika; inne umowy na taki sam zakup zostają |
 | Pensja wylosowanego zawodu | ±20%, zaokrąglona w dół do setek |
 | Gotówka na start | jedna pensja |

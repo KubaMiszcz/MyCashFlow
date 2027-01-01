@@ -1,5 +1,6 @@
 import { IAge } from './age.model';
 import { IGameGoal } from './goal.model';
+import { IHistoryEntry } from './history.model';
 import { IIncome } from './income.model';
 import { IJob } from './job.model';
 export interface IPlayer {
@@ -17,6 +18,7 @@ export interface IPlayer {
   /** Fixes the calendar: the displayed year is `birthYear + age.year`. */
   birthYear: number;
   turnsPlayed: number;
+  history: IHistoryEntry[];
 }
 
 
@@ -33,5 +35,6 @@ export function createEmptyPlayer(): IPlayer {
     loansTaken: 0,
     birthYear: 0,
     turnsPlayed: 0,
+    history: [],
   };
 }

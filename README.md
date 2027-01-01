@@ -4,7 +4,7 @@ Autorska edukacyjna gra ekonomiczna o zarządzaniu budżetem domowym w polskich 
 
 Gracz ma zawód i marzenie, co miesiąc dostaje pensję i ponosi koszty, a co tydzień coś się dzieje: okazja, zakup albo niespodziewane zdarzenie. Celem nie jest maksymalizacja bogactwa, lecz świadome gospodarowanie pieniędzmi.
 
-**Stan:** wczesna wersja desktopowa (0.2.5), w przygotowaniu 0.2.6. Silnik ma znane błędy finansowe — zob. [audyt](AUDIT-E1.1.md).
+**Stan:** wczesna wersja desktopowa (0.2.5), w przygotowaniu 0.2.6. Działa: tura z kartą, kredyty i ich wcześniejsza spłata, zapis i wznowienie, raport finansowy, gra na zmianę do 8 osób. Nie ma jeszcze bankructwa, sprawdzania realizacji marzenia ani końca gry. Balans jest roboczy — zob. [audyt koncepcyjny](AUDIT-E1.4.md).
 
 ## Wymagania
 
@@ -69,4 +69,6 @@ npx tslint -c tslint.json "src/**/*.ts"
 | [CHANGELOG.md](CHANGELOG.md) | historia zmian i backlog |
 | [AGENTS.md](AGENTS.md) | zasady pracy w repozytorium |
 
-Źródła historyczne: [AUDIT-E1.1.md](AUDIT-E1.1.md), [description.xlsx](description.xlsx).
+Oceny i raporty: [AUDIT-E1.4.md](AUDIT-E1.4.md) (balans, karty, zawody, marzenia), [MODERNIZATION.md](MODERNIZATION.md) (Angular, Bootstrap, Android).
+
+Źródła historyczne: [AUDIT-E1.1.md](AUDIT-E1.1.md) (stan przed naprawami), [description.xlsx](description.xlsx).

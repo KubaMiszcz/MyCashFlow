@@ -39,8 +39,9 @@ Bootstrap jest ładowany dwukrotnie: 4.6.1 z SCSS (`styles.scss`) i 5.1.3 (CSS i
 ### Modele danych
 | Model | Pola |
 |---|---|
-| `IPlayer` | `name`, `job`, `totalCash`, `age {year, month, day}`, `goal`, `incomes[]`, `expenses[]`, `assets[]` |
-| `IIncome` | `name`, `value` (koszt ujemny), `type` (kredyt), `duration` (raty), `isNew`, `relatedEventId` |
+| `IPlayer` | `name`, `job`, `totalCash`, `age {year, month, day}`, `goal`, `incomes[]`, `expenses[]`, `assets[]`, `loansTaken`, `birthYear`, `turnsPlayed`, `history[]` |
+| `IIncome` | `name`, `value` (koszt ujemny), `type` (kredyt), `duration` (raty), `loanId`, `isNew`, `relatedEventId` |
+| `IHistoryEntry`, `ISaveGame` | wpis historii operacji, schemat zapisu |
 | `IEvent` | `id`, `name`, `description`, `value`, `monthlyProfit`, `type`, `isRejectable` |
 | `IEventType` | kategoria i jej waga losowania |
 | `IJob`, `IGameGoal`, `ITopScore` | zawód, marzenie, wpis rankingu |
@@ -83,18 +84,14 @@ Uwaga do audytu E1.1: brak możliwości odmowy zakupów jest **zamierzoną** mec
 
 ## B. Planowane (niezaimplementowane)
 
-### Silnik (E1.3)
-- Reguły finansowe w czystym TypeScripcie, testowalne bez UI.
-- Stan gry jako jeden serializowalny obiekt.
-- Kredyt jako osobny byt z własnym identyfikatorem (kapitał, odsetki, rata, pozostałe raty).
-- Aktywo oddziela cenę zakupu, szacowaną wartość i miesięczny przepływ.
-- Tura ma jawny stan (np. oczekuje na decyzję → rozstrzygnięta), co wyklucza pominięcie i podwójne wykonanie.
+### Silnik
+Pozostaje: wydzielenie reguł finansowych z `GameService` do czystego TypeScriptu; kredyt z rozbiciem na kapitał i odsetki; szacowana wartość aktywa i sprzedaż; utrata pracy; bankructwo, realizacja marzenia i koniec gry (po decyzjach z E1.4).
 
 ### Modernizacja (E1.3a)
-Po testach regresji: sprawdzić aktualne wspierane wersje, porównać `ng update` krok po kroku ze świeżym szkieletem, jedno źródło Bootstrap 5, ograniczyć CDN, usunąć przestarzałe zależności i podatności przed publiczną dystrybucją. Bez automatycznego `npm audit fix --force`. Pomysł z notatek: `IDeal` jako osobny typ okazji, domyślnie odrzucalny.
+Ocena i proponowana kolejność: [MODERNIZATION.md](MODERNIZATION.md). Pomysł z notatek: `IDeal` jako osobny typ okazji, domyślnie odrzucalny.
 
 ### Handel w hot-seat (E1.6)
 Przekazywanie kart i okazji między graczami — po ustaleniu zasad. Bez multiplayera sieciowego.
 
 ### Dystrybucja (E1.7–E1.9)
-Najpierw desktop, potem redesign i mobile. Do zbadania: Angular + Capacitor dla Androida i Google Play.
+Najpierw desktop, potem redesign i mobile. Android przez Capacitor: [MODERNIZATION.md](MODERNIZATION.md), punkt 3.

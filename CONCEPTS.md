@@ -4,6 +4,8 @@ Dokument opisuje **docelowe** reguły, niezależnie od kodu. Co dziś działa in
 
 **Otwarte** = jeszcze nierozstrzygnięte.
 
+**Jeszcze niewdrożone z tego dokumentu** (stan 0.2.6): realizacja marzenia, bankructwo i koniec gry (punkt 3), utrata i zmiana pracy (punkt 6), handel między graczami (punkt 8), karty opisane jako przykłady w punkcie 5.
+
 ## 1. Cel i odbiorcy
 Gra o zarządzaniu budżetem domowym w polskich realiach. Dla młodzieży około 10–15 lat i starszych graczy.
 
@@ -71,8 +73,8 @@ Opcjonalny ekran dostępny w dowolnej chwili, dla zainteresowanych graczy, stars
 - Każdy ma własne finanse, zawód, cel i zdarzenia.
 - **Otwarte:** przekazywanie i sprzedaż okazji między graczami.
 
-## 9. Wartości obecnie przyjęte (do weryfikacji w E1.4)
-Tak działa wersja 0.2.x; to nie są zatwierdzone reguły.
+## 9. Wdrożone zachowanie i wartości (do weryfikacji po E1.4)
+Tak działa wersja 0.2.6. Kwoty, wagi i zasady kredytu nie są zatwierdzonymi regułami; propozycje zmian są w [AUDIT-E1.4.md](AUDIT-E1.4.md).
 
 | Element | Wartość |
 |---|---|

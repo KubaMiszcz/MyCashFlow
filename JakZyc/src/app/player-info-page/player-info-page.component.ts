@@ -1,7 +1,7 @@
 import { GameService } from './../services/game.service';
 import { GameGoal, GAME_GOALS_LIST, IGameGoal } from './../models/goal.model';
 import { IPlayer } from './../models/player.model';
-import { IJob, Job } from './../models/job.model';
+import { IJob } from './../models/job.model';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -32,8 +32,7 @@ export class PlayerInfoPageComponent implements OnInit {
   }
 
   selectJob(event: any) {
-    const job = this.jobList.find(j => j.id === Number(event.target.value));
-    this.player.job = job ? { ...job } : new Job();
+    this.gameService.chooseStartingJob(Number(event.target.value));
   }
 
   selectGoal(event: any) {

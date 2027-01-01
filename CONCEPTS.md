@@ -24,6 +24,12 @@ Zasady przewodnie:
 ## 3. Gracz
 Na początku gracz wybiera postać, zawód i marzenie. Może określić własne marzenie i jego koszt. Zawód wyznacza wynagrodzenie.
 
+Wynagrodzenie na starcie:
+- gra losuje zawód, a jego pensja różni się od stawki katalogowej o najwyżej 20%;
+- gracz może przed rozpoczęciem wybrać inny zawód — dostaje wtedy stawkę katalogową;
+- powrót do wylosowanego zawodu przywraca wylosowaną pensję; przełączanie niczego nie losuje od nowa;
+- od wybranej pensji liczą się gotówka na start i koszty domowe.
+
 **Otwarte:** warunki realizacji marzenia, niewypłacalność i koniec gry (E1.4).
 
 ## 4. Pieniądze
@@ -71,7 +77,7 @@ Tak działa wersja 0.2.x; to nie są zatwierdzone reguły.
 | Element | Wartość |
 |---|---|
 | Wiek na starcie | 20–50 lat |
-| Pensja | stawka zawodu ±20%, w pełnych setkach |
+| Pensja wylosowanego zawodu | ±20%, zaokrąglona w dół do setek |
 | Gotówka na start | jedna pensja |
 | Koszty domowe | 50% pensji miesięcznie |
 | Urodziny | prezent 500 lub 2000 zł ±20%, w pierwszym tygodniu roku gry |

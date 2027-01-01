@@ -48,6 +48,7 @@ Katalogi: `JOBS_LIST`, `GAME_GOALS_LIST`, `ALL_EVENTS_LIST`, `EVENT_TYPES_LIST`,
 ### Katalogi a stan gracza
 - Katalogi zawodów, marzeń, zdarzeń i kategorii są zamrażane (`deepFreeze`) — próba zapisu rzuca wyjątek.
 - `createEmptyPlayer()` daje za każdym razem nowego gracza z własnymi obiektami zagnieżdżonymi.
+- Zmiana zawodu przed startem idzie przez `GameService.chooseStartingJob()`, które od nowa ustawia gotówkę, pensję i koszty domowe; po rozpoczęciu gry nic nie robi.
 - Gracz dostaje **kopie** zawodu i marzenia. `GameService.jobOffers` to kopia katalogu zawodów dla partii, z wylosowaną pensją przy wylosowanym zawodzie.
 - Karta informacyjna korzysta z `GameService.describeItem()`: kopia wpisu z katalogu, a dla pensji i kosztów domowych z kwotami gracza.
 

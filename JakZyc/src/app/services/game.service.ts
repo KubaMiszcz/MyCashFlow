@@ -77,6 +77,20 @@ export class GameService {
     this.player$.next(player);
   }
 
+  /** Switches the job before the game starts and recalculates the starting finances from its salary. */
+  chooseStartingJob(jobId: number) {
+    const offer = this.jobOffers.find(job => job.id === jobId);
+    if (!offer || !this.isPlayerNewlyCreated()) {
+      return;
+    }
+
+    const player = this.player$.value;
+    player.job = { ...offer };
+    this.setStartingFinances(player);
+    this.updateAndPublishTotalAmounts(player);
+    this.player$.next(player);
+  }
+
   updatePlayerInfo(player: IPlayer) {
     this.player$.next(player);
   }
@@ -285,26 +299,23 @@ export class GameService {
     const drawnJob = this.jobOffers[this.randomService.random(this.jobOffers.length - 1)];
     drawnJob.salary = Math.floor(drawnJob.salary * this.randomService.random(0.8, 1.2) / 100) * 100;
     player.job = { ...drawnJob };
-    player.totalCash = player.job.salary;
 
     player.age = { year: this.randomService.random(20, 50), month: 0, day: 1, };
 
     player.goal = { ...GAME_GOALS_LIST[this.randomService.random(GAME_GOALS_LIST.length - 1)] };
 
-    this.addInitialIncomes(player);
-    this.addInitialExpenses(player);
+    this.setStartingFinances(player);
 
     this.player$.next(player);
   }
 
-  private addInitialIncomes(player: IPlayer) {
-    const amount = player.job.salary;
-    player.incomes.push(this.createInitialItem(SALARY_EVENT_ID, amount));
-  }
+  private setStartingFinances(player: IPlayer) {
+    const salary = player.job.salary;
+    const livingCosts = -1 * salary * this.gameSettingsService.initialPersonalExpensesRate;
 
-  private addInitialExpenses(player: IPlayer) {
-    const amount = -1 * player.job.salary * this.gameSettingsService.initialPersonalExpensesRate;
-    player.expenses.push(this.createInitialItem(LIVING_COSTS_EVENT_ID, amount));
+    player.totalCash = salary;
+    player.incomes = [this.createInitialItem(SALARY_EVENT_ID, salary)];
+    player.expenses = [this.createInitialItem(LIVING_COSTS_EVENT_ID, livingCosts)];
   }
 
   private createInitialItem(eventId: number, amount: number): IIncome {

@@ -5,13 +5,6 @@ export interface IJob {
   salary: number;
 }
 
-export class Job implements IJob{
-  id: number;
-  name: string;
-  salary: number;
-}
-
-
 export const JOBS_LIST: ReadonlyArray<Readonly<IJob>> = deepFreeze<IJob[]>([
   { id: 1, name: 'Dozorca', salary: 2000 },
   { id: 2, name: 'Architekt', salary: 6000 },

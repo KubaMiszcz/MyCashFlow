@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, TestModuleMetadata } from '@angular/core/testing';
 
 import { GameService } from '../services/game.service';
 import { RandomService } from '../services/random.service';
@@ -21,9 +21,9 @@ export class FakeRandom {
   }
 }
 
-export function createGame(random = new FakeRandom()): { game: GameService, random: FakeRandom } {
+export function createGame(random = new FakeRandom(), module: TestModuleMetadata = {}): { game: GameService, random: FakeRandom } {
   TestBed.resetTestingModule();
-  TestBed.configureTestingModule({ providers: [{ provide: RandomService, useValue: random }] });
+  TestBed.configureTestingModule({ ...module, providers: [...module.providers ?? [], { provide: RandomService, useValue: random }] });
 
   return { game: TestBed.inject(GameService), random };
 }

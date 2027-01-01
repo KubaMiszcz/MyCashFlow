@@ -100,6 +100,16 @@ describe('hot-seat', () => {
     expect(game.isPlayerNewlyCreated()).toBeFalse();
   });
 
+  it('should begin with the first player even when another one was being prepared', () => {
+    const game = gameFor(3);
+    game.selectSeat(2);
+
+    game.startNewTurn();
+
+    expect(game.currentSeat).toBe(0);
+    expect(turns(game)).toEqual([1, 0, 0]);
+  });
+
   it('should not limit the number of players in the engine', () => {
     const game = gameFor(12);
 

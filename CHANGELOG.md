@@ -25,6 +25,7 @@
 - E1.3.1: logi diagnostyczne i martwy kod (nieużywane metody, pola, importy, wartości enumów, `deal.model.ts`, zakomentowane fragmenty szablonów). `console.error` przy błędzie startu aplikacji zostaje.
 
 ### Dodane
+- Testy długiej rozgrywki: po 600 losowych tur (1, 3 i 8 graczy) z przeładowaniami sprawdzają zgodność gotówki z historią, sum i umów kredytowych.
 - E1.6 (część): gra na zmianę 1–8 osób przy jednym urządzeniu — osobne postacie i finanse, przekazanie tury po karcie, zapis całej partii. Bez handlu kartami między graczami.
 - E1.5a: opcjonalny raport finansowy (zakładka „Raport”): gotówka, miesięczne przepływy, kredyty, udział rat, zmiany z ostatnich 3 miesięcy i saldo miesiąc po miesiącu; bez oceny punktowej.
 - E1.5 (część): lokalny zapis gry w przeglądarce z automatycznym zapisem i wznowieniem (także otwartej karty), przycisk „Nowa gra” z potwierdzeniem, komunikaty przy uszkodzonym, nowszym lub niedostępnym zapisie, historia operacji finansowych. Bez reguł bankructwa, realizacji celu i końca gry — te czekają na decyzje z E1.4.

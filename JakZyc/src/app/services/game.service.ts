@@ -93,6 +93,11 @@ export class GameService {
     if (this.turnPending$.value) {
       return false;
     }
+    // characters may have been prepared in any order, but the first player begins
+    if (this.isPlayerNewlyCreated() && this.currentSeat !== 0) {
+      this.keepFormValuesUsable(this.player$.value);
+      this.activate(0);
+    }
     this.turnPending$.next(true);
 
     const player = this.player$.value;
@@ -290,6 +295,9 @@ export class GameService {
     if (!replace && problem !== null && problem !== 'failed') {
       return;
     }
+
+    // the player page edits the object directly, so it may hold an emptied field at any save point
+    this.keepFormValuesUsable(this.player$.value);
 
     const result = this.saveService.write({
       seats: this.seats,

@@ -128,6 +128,18 @@ describe('saving and resuming', () => {
     expect(storage.getItem(SAVE_KEY)).toBe(saved);
   });
 
+  it('should stay readable when the job changes while the age field is empty', () => {
+    const storage = new MemoryStorage();
+    const game = open(storage);
+    game.player$.value.age.year = null as unknown as number;
+
+    game.chooseStartingJob(5);
+    const resumed = open(storage);
+
+    expect(resumed.saveProblem$.value).toBeNull();
+    expect(resumed.player$.value.age.year).toBe(20);
+  });
+
   it('should start a clean game on request', () => {
     const storage = new MemoryStorage();
     const game = open(storage);

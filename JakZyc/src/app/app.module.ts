@@ -17,7 +17,6 @@ import { PlnPipePipe } from './pipes/pln.pipe';
 import { PlayerCardComponent } from './player-card/player-card.component';
 import { PlayerInfoPageComponent } from './player-info-page/player-info-page.component';
 import { ReportPageComponent } from './report-page/report-page.component';
-import { Top100ScoreBoardComponent } from './top100-score-board/top100-score-board.component';
 
 @NgModule({
   declarations: [
@@ -34,7 +33,6 @@ import { Top100ScoreBoardComponent } from './top100-score-board/top100-score-boa
     PlayerInfoPageComponent,
     PlnPipePipe,
     ReportPageComponent,
-    Top100ScoreBoardComponent,
   ],
   imports: [
     AppRoutingModule,

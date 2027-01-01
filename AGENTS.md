@@ -9,7 +9,8 @@ Dokumentacja i komunikacja z właścicielem po polsku; identyfikatory w kodzie i
 **Bez pytania:** czytanie kodu, uruchamianie builda i testów, zmiany mieszczące się w zleconym zadaniu, testy do tych zmian, aktualizacja dokumentacji, której zmiana dotyczy.
 
 **Wymaga zgody właściciela:**
-- commit, push, merge, utworzenie lub usunięcie gałęzi i plików spoza zadania;
+- commit, merge, utworzenie lub usunięcie gałęzi i plików spoza zadania;
+- push inny niż opisany w sekcji „Publikowanie”;
 - dodanie lub aktualizacja zależności (w tym `npm audit fix`);
 - zmiana numeru wersji;
 - reguły gry, kwoty, balans i treść zdarzeń;
@@ -28,6 +29,14 @@ Nierozstrzygniętych reguł (oznaczonych w CONCEPTS.md jako **otwarte**) nie wol
 Zakazane: force push, przepisywanie opublikowanej historii, usuwanie i przemianowywanie istniejących gałęzi. Nie nadpisuj niezacommitowanych zmian użytkownika; przed ich porządkowaniem zrób kopię poza repozytorium.
 
 Commity małe, jeden temat, z prefiksem `fix:`, `feat:`, `test:`, `docs:`, `chore:` lub `style:`.
+
+## Publikowanie
+
+Po każdym zakończonym i zweryfikowanym przyroście (zielony build i testy) wypchnij gałąź roboczą (`git push -u origin release/X.Y.Z`). To stała zgoda tylko na gałąź roboczą.
+
+Repozytorium jest **publiczne**. Przed każdym pushem sprawdź publikowane commity i pliki, czy nie zawierają sekretów (hasła, tokeny, klucze) ani prywatnych danych (adresy e-mail, ścieżki z nazwą użytkownika, dane osobowe). W razie wątpliwości nie pushuj i zapytaj.
+
+Bez force push. Bez scalania do `develop` i `master` bez wyraźnego polecenia.
 
 ## Wersjonowanie
 

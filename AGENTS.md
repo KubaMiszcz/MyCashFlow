@@ -28,7 +28,9 @@ Nierozstrzygniętych reguł (oznaczonych w CONCEPTS.md jako **otwarte**) nie wol
 
 Zakazane: force push, przepisywanie opublikowanej historii, usuwanie i przemianowywanie istniejących gałęzi. Nie nadpisuj niezacommitowanych zmian użytkownika; przed ich porządkowaniem zrób kopię poza repozytorium.
 
-Commity małe, jeden temat, z prefiksem `fix:`, `feat:`, `test:`, `docs:`, `chore:` lub `style:`.
+Commity małe, jeden temat, z prefiksem `fix:`, `feat:`, `test:`, `docs:`, `chore:` lub `style:`. Opis rzeczowo mówi o zmianie; identyfikator zadania (np. `(E1.4)`) na końcu tytułu jest opcjonalny.
+
+Bez stopki `Co-Authored-By` wskazującej Claude i bez innych informacji o użytym modelu AI w commitach, także gdy narzędzie dodaje je domyślnie. Istniejących commitów z taką stopką nie przepisuj.
 
 ## Publikowanie
 

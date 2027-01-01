@@ -5,37 +5,37 @@ export interface IEventType {
   type: EventTypeEnum;
   image?: string;
   backgroundColor?: string;
-  probabilityRate: number
+  probabilityRate: number;
 }
 
 export class EventType implements IEventType {
-  name: string;
+  name = '';
   type: EventTypeEnum;
   image?: string;
   backgroundColor?: string;
-  probabilityRate: number
+  probabilityRate = 0;
 }
 
 
 export const EVENT_TYPES_LIST: IEventType[] = [
   {
-    name: "Maly Hajs",
+    name: 'Maly Hajs',
     type: EventTypeEnum.SmallDeal,
     probabilityRate: 12,
   },
   {
-    name: "Duzy Hajs",
+    name: 'Duzy Hajs',
     type: EventTypeEnum.BigDeal,
     probabilityRate: 2,
   },
   {
-    name: "Zdarzenie",
+    name: 'Zdarzenie',
     type: EventTypeEnum.Event,
     probabilityRate: 6,
   },
   {
-    name: "Zakupki",
+    name: 'Zakupki',
     type: EventTypeEnum.Purchase,
     probabilityRate: 6,
   },
-]
+];

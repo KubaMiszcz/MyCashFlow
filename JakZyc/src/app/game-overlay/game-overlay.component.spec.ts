@@ -86,6 +86,24 @@ describe('handover and end of game screens', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/player-info']);
   });
 
+  it('should show the result of the next party even when the last one was put aside', () => {
+    start(1);
+    const win = () => {
+      game.player$.value.goal = { ...game.player$.value.goal!, price: 2500 };
+      playCard(game, WINDFALL);
+      fixture.detectChanges();
+    };
+    win();
+    click('.see-board');
+    game.startNewGame(); // from the player page
+    setSalary(game, 2000);
+    fixture.detectChanges();
+
+    win();
+
+    expect(screen('.end-screen')).not.toBeNull();
+  });
+
   it('should show a bankruptcy with what led to it', () => {
     start(1);
     playTurns(game, 3);

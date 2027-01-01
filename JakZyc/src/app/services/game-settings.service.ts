@@ -45,7 +45,7 @@ export class GameSettingsService {
   initialPersonalExpensesRate = 0.5;
   turnDurationInDays = 7;
   paydayIntervalInWeeks = 4;
-  incomeNamePrefix = 'wynajem ';
-  expenseNamePrefix = 'utrzymanie ';
+  incomeNamePrefix = 'dochód: ';
+  expenseNamePrefix = 'utrzymanie: ';
   birthDayGiftRate = 0.2;
 }

@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DoCheck, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { IOutcome, summariseOutcome } from '../finance/summary';
@@ -12,12 +12,19 @@ import { GameService } from '../services/game.service';
   templateUrl: './game-overlay.component.html',
   styleUrls: ['./game-overlay.component.scss'],
 })
-export class GameOverlayComponent {
+export class GameOverlayComponent implements DoCheck {
   private gameService = inject(GameService);
   private router = inject(Router);
   handover$ = this.gameService.handover$;
   /** The result can be put aside to look at the board and the report. */
   resultHidden = false;
+
+  /** A new party, however it was started, shows its result again. */
+  ngDoCheck(): void {
+    if (!this.isOver) {
+      this.resultHidden = false;
+    }
+  }
 
   get isOver() {
     return this.gameService.isOver;
@@ -54,7 +61,6 @@ export class GameOverlayComponent {
   }
 
   newGame() {
-    this.resultHidden = false;
     this.gameService.startNewGame(this.gameService.players.length);
     this.router.navigate(['/player-info']);
   }

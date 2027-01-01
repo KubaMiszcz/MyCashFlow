@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DoCheck, inject } from '@angular/core';
 
 import { assetsValue, loansOf, netWorth, outstandingPrincipal, regularIncome } from '../finance/balance';
 import { ILoanQuote } from '../finance/loan';
@@ -12,7 +12,7 @@ import { GameService } from '../services/game.service';
   selector: 'app-bank-page',
   templateUrl: './bank-page.component.html',
 })
-export class BankPageComponent {
+export class BankPageComponent implements DoCheck {
   private gameService = inject(GameService);
   player$ = this.gameService.player$;
 
@@ -21,6 +21,20 @@ export class BankPageComponent {
   confirmingLoan: number | null = null;
   confirmingSale: number | null = null;
   prepayAmounts: { [loanId: number]: number | null } = {};
+  /** Whose turn, and which, the form was filled in. */
+  private filledIn = '';
+
+  /** What one player has started must not wait for a single click of the next one, or of another week. */
+  ngDoCheck(): void {
+    const moment = this.gameService.currentSeat + ':' + this.gameService.player$.value.turnsPlayed;
+    if (moment !== this.filledIn) {
+      this.filledIn = moment;
+      this.amount = 1000;
+      this.confirmingLoan = null;
+      this.confirmingSale = null;
+      this.prepayAmounts = {};
+    }
+  }
 
   get canAct() {
     return this.gameService.canAct;

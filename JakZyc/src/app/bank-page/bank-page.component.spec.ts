@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PlnPipePipe } from '../pipes/pln.pipe';
 import { GameService } from '../services/game.service';
-import { createGame, loans, openCard, playCard, setSalary } from '../testing/game-test-setup';
+import { createGame, loans, openCard, playCard, playTurns, setSalary } from '../testing/game-test-setup';
 import { FEE, GIFT } from '../testing/test-cards';
 import { BankPageComponent } from './bank-page.component';
 
@@ -43,6 +43,18 @@ describe('bank page', () => {
     expect(loans(game).length).toBe(1);
     expect(game.player$.value.totalCash).toBe(12000);
     expect(text('.available')).toBe('10000 PLN');
+  });
+
+  it('should forget a loan waiting for confirmation when the week or the player changes', () => {
+    fixture.componentInstance.amount = 5000;
+    fixture.detectChanges();
+    click('.borrow'); // asks for the confirmation
+    playTurns(game, 1);
+    fixture.detectChanges();
+
+    expect(text('.borrow')).toBe('Weź pożyczkę');
+    click('.borrow');
+    expect(loans(game)).toEqual([]);
   });
 
   it('should offer no loan beyond the limit', () => {

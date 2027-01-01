@@ -21,7 +21,7 @@ describe('GameService', () => {
 
     it('should create the same player for the same rolls', () => {
       const { game } = createGame();
-      const salary = Math.floor(JOBS_LIST[0].salary * 0.8 / 100) * 100;
+      const salary = 3700; // 80 % of the catalog salary is below the minimum wage
 
       expect(player(game).job.name).toBe(JOBS_LIST[0].name);
       expect(player(game).job.salary).toBe(salary);
@@ -30,6 +30,23 @@ describe('GameService', () => {
       expect(player(game).incomes.map(i => i.value)).toEqual([salary]);
       expect(player(game).expenses.map(i => i.value)).toEqual([-salary / 2]);
       expect(player(game).status).toBe('playing');
+    });
+  });
+
+  describe('drawn salary', () => {
+    it('should stay within a fifth of the catalog and never below the minimum wage', () => {
+      JOBS_LIST.forEach((job, index) => {
+        [0.8, 1, 1.2].forEach(roll => {
+          const { game, random } = createGame();
+          random.enqueue(0, index, roll);
+          game.startNewGame();
+
+          const salary = player(game).job.salary;
+          expect(salary, job.name).toBeGreaterThanOrEqual(3700);
+          expect(salary, job.name).toBeLessThanOrEqual(Math.max(3700, job.salary * 1.2));
+          expect(salary % 100, job.name).toBe(0);
+        });
+      });
     });
   });
 

@@ -63,7 +63,7 @@ describe('player state', () => {
     const second = createGame().game.player$.value;
 
     expect(second).not.toBe(first);
-    expect(second.job.salary).toBe(Math.floor(JOBS_LIST[0].salary * 0.8 / 100) * 100);
+    expect(second.job.salary).toBe(3700);
     expect(second.goal!.name).toBe(GAME_GOALS_LIST[0].name);
     expect(second.age.year).toBe(20);
     expect(second.incomes.map(i => i.value)).toEqual([second.job.salary]);

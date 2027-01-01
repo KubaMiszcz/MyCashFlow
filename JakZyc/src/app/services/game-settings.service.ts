@@ -40,6 +40,8 @@ export class GameSettingsService {
 
   /** An owned item sells for this share of its base value. */
   saleShare = 0.8;
+  /** Take-home pay at the 2027 minimum wage; a drawn salary is never lower (see ECONOMY.md). */
+  minimumSalary = 3700;
   initialPersonalExpensesRate = 0.5;
   turnDurationInDays = 7;
   paydayIntervalInWeeks = 4;

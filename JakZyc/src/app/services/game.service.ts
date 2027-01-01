@@ -665,7 +665,8 @@ export class GameService {
 
     const jobOffers = JOBS_LIST.map(job => ({ ...job }));
     const drawnJob = jobOffers[this.randomService.random(jobOffers.length - 1)];
-    drawnJob.salary = Math.floor(drawnJob.salary * this.randomService.random(0.8, 1.2) / 100) * 100;
+    const drawnSalary = Math.floor(drawnJob.salary * this.randomService.random(0.8, 1.2) / 100) * 100;
+    drawnJob.salary = Math.max(this.settings.minimumSalary, drawnSalary);
     player.job = { ...drawnJob };
 
     player.age = { year: this.randomService.random(20, 50), month: 0, day: 1, };

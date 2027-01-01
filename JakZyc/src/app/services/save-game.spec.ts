@@ -162,7 +162,7 @@ describe('saving and resuming', () => {
     expect(player.history).toEqual([]);
     expect(player.assets).toEqual([]);
     expect(game.turnPending$.value).toBe(false);
-    expect(game.totalExpenses$.value).toBe(-800);
+    expect(game.totalExpenses$.value).toBe(-player.job.salary / 2); // a freshly drawn character
   });
 
   it('should record the operations that actually happened', () => {

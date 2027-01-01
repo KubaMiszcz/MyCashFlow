@@ -3,6 +3,7 @@
 ## [Niewydane] — 0.2.6 (gałąź `release/0.2.6`)
 
 ### Naprawione
+- E1.3.8: odliczanie do wypłaty nie zaniża o dzień; pasek miesiąca zaczyna się od zera; edycja wieku przed startem nie przesuwa roku; puste pole wieku lub wartości celu nie psuje stanu; polskie znaki i spójne etykiety; nieucięte etykiety formularza; lokalny obrazek zastępczy zamiast niedziałającego serwisu; stopka pokazuje wersję z `package.json`; podświetlenie bieżącej zakładki; pusta kategoria losowania powtarza rzut (wcześniej mogła dać kartę bez treści).
 - E1.3.7: „Majątek” pokazuje cenę nabycia (wcześniej przy okazjach pokazywał miesięczny przychód lub koszt, np. kawalerka 1500, auto −500).
 - E1.3.6: nie można zacząć tury przed rozstrzygnięciem poprzedniej; karta działa raz; obowiązkowej karty nie da się odrzucić, zamknąć krzyżykiem, klawiszem Escape ani kliknięciem w tło; przypadkowy klawisz nie podejmuje decyzji (wcześniej dowolny klawisz ją podejmował); przyciski są nieaktywne do końca animacji.
 - E1.3.5: wcześniejsza spłata dotyczy tylko wskazanej umowy (wcześniej usuwała wszystkie o tej samej nazwie), od razu odświeża gotówkę, wydatki i bilans, a ponowne żądanie nic nie pobiera. Przycisk i silnik korzystają z jednej reguły.
@@ -41,7 +42,7 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu.
 | E1.1 | Audyt techniczny i funkcjonalny | zakończony |
 | E1.1a | Zabezpieczenie Git i stabilna baza | zakończony |
 | E1.2 | Dokumentacja | zakończony |
-| E1.3 | Naprawa silnika ekonomicznego i testy regresji | w toku (7 z 8) |
+| E1.3 | Naprawa silnika ekonomicznego i testy regresji | zakończony (8 z 8); rozkład losowania przeniesiony do E1.4 |
 | E1.3a | Modernizacja Angulara, Bootstrapa i zależności | |
 | E1.4 | Audyt koncepcyjny zawodów, zdarzeń, marzeń i balansu | |
 | E1.5 | Rozgrywka solo do końca, zapis i historia operacji | |
@@ -64,6 +65,6 @@ Każdy kończy się zielonym buildem i testami. Żaden nie rozstrzyga reguł otw
 | E1.3.5 ✅ | Wcześniejsza spłata, saldo i bilans | spłaca dokładnie wskazaną umowę; koszty utrzymania zostają; sumy odświeżają się od razu |
 | E1.3.6 ✅ | Integralność tury | zdarzenia nieodmawialnego nie da się pominąć; każde rozstrzyga się dokładnie raz; klawisz nie kupuje przypadkowo |
 | E1.3.7 ✅ | Wartość aktywów osobno od przepływów | majątek pokazuje wartość, przychody i koszty pokazują przepływy |
-| E1.3.8 | Losowanie, daty i reszta | jedno losowanie kategorii na turę, rozkład zgodny z wagami (to wyraźnie zmieni odczucie gry: zdarzenia z ok. 45% na 23%, małe okazje z 22% na 46%); poprawne odliczanie do wypłaty i rok; nazwy rat bez narastających spacji |
+| E1.3.8 ✅ | Daty i pozostałe błędy techniczne | poprawne odliczanie do wypłaty i rok; spójne, nieucięte etykiety; losowanie kategorii i wagi bez zmian (decyzja w E1.4) |
 
 Zabezpieczenie przed pominięciem zdarzenia przez przeładowanie strony wchodzi w E1.5, razem z zapisem.

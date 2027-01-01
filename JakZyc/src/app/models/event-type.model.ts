@@ -20,12 +20,12 @@ export class EventType implements IEventType {
 
 export const EVENT_TYPES_LIST: ReadonlyArray<Readonly<IEventType>> = deepFreeze<IEventType[]>([
   {
-    name: 'Maly Hajs',
+    name: 'Mały Hajs',
     type: EventTypeEnum.SmallDeal,
     probabilityRate: 12,
   },
   {
-    name: 'Duzy Hajs',
+    name: 'Duży Hajs',
     type: EventTypeEnum.BigDeal,
     probabilityRate: 2,
   },

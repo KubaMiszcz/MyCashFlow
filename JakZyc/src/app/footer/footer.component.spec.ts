@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import packageJson from '../../../package.json';
 import { FooterComponent } from './footer.component';
 
 describe('FooterComponent', () => {
@@ -21,5 +22,9 @@ describe('FooterComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should show the version from package.json', () => {
+    expect(fixture.nativeElement.textContent).toContain('v.' + packageJson.version);
   });
 });

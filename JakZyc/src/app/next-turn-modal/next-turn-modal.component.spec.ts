@@ -75,7 +75,7 @@ describe('next turn modal', () => {
     startTurn();
     render(ANIMATION_MS);
 
-    expect(buttons().map(b => b.textContent!.trim())).toEqual(['Odrzuc', 'OK']);
+    expect(buttons().map(b => b.textContent!.trim())).toEqual(['Odrzuć', 'OK']);
     finish();
   }));
 

@@ -16,10 +16,15 @@ export class PlayerCardComponent implements OnInit {
   totalExpenses = 0;
 
   get salaryMessage() {
-    let message = this.player.age.day === 1 ?
-      'WYPLATA!'
-      : 'wyplata za ' + (this.paydayInterval - this.player.age.day) + ' dni';
-    return message;
+    // days of the month are 1, 8, 15 and 22; the next payday is day 1 of the next month
+    return this.player.age.day === 1 ?
+      'WYPŁATA!'
+      : 'wypłata za ' + (this.paydayInterval - this.player.age.day + 1) + ' dni';
+  }
+
+  /** How much of the month has passed since the last payday, in percent. */
+  get monthProgress() {
+    return (this.player.age.day - 1) / this.paydayInterval * 100;
   }
 
   get isBalanceNegative() {

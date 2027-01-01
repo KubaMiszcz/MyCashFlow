@@ -3,7 +3,7 @@
   <div class="modal-content">
 
     <div class="card-headesr modal-header">
-      <h4 class="modal-title" id="modal-basic-title">{{eventInfo?.type}}</h4>
+      <h4 class="modal-title" id="modal-basic-title">{{eventInfo?.type || 'Stała pozycja'}}</h4>
       <button type="button" class="close" aria-label="Close" (click)="closeModal('Cross click')">
         <span aria-hidden="true">&times;</span>
       </button>
@@ -13,7 +13,7 @@
 
       <div class="row m-0">
         <div class="col-3 m-0 p-0 pt-2">
-          <img src="http://placekitten.com/200/300" class="card-img-top" style="height: 9em;" alt="http://placekitten.com/200/300">
+          <img src="assets/placeholder.svg" class="card-img-top" style="height: 9em;" alt="">
         </div>
 
         <div class="col m-0 p-0">
@@ -24,11 +24,11 @@
             <p class="mx-4">{{eventInfo.description}}</p>
           </div>
           <div *ngIf="eventInfo?.monthlyProfit" class="col d-flex justify-content-end">
-            <p class="event-description">Miesieczny {{( eventInfo?.monthlyProfit ?? 0) >=0 ? ' dochod' : 'wydatek'}} :
+            <p class="event-description">Miesięczny {{( eventInfo?.monthlyProfit ?? 0) >=0 ? ' dochód' : 'wydatek'}}:
               {{eventInfo?.monthlyProfit | plnPipe}}</p>
           </div>
           <div class="col d-flex justify-content-end">
-            <p class="event-value">Wartosc: {{eventInfo?.value | plnPipe}}</p>
+            <p class="event-value">Wartość: {{eventInfo?.value | plnPipe}}</p>
           </div>
         </div>
       </div>

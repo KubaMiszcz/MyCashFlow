@@ -43,8 +43,6 @@ export class GameService {
     this.eventList = ALL_EVENTS_LIST.filter(e => e.id > 0);
     this.updateAndPublishTotalAmounts(this.player$.value);
 
-    this.gameSettingsService.dateYearToPlayerAgeInterval = new Date().getFullYear() - this.player$.value.age.year;
-
     this.currentEvent$.next(this.drawEvent());
   }
 
@@ -57,6 +55,7 @@ export class GameService {
 
     const player = this.player$.value;
 
+    player.turnsPlayed++;
     this.increasePlayerAge(player);
 
     if (player.age.day === 1) {
@@ -113,18 +112,12 @@ export class GameService {
   }
 
   updatePlayerInfo(player: IPlayer) {
+    this.keepFormValuesUsable(player);
     this.player$.next(player);
   }
 
   isPlayerNewlyCreated(): boolean {
-    const player = this.player$.value;
-
-    return (player.age.month === 0)
-      && (player.age.day === 1)
-      && (player.assets?.length === 0)
-      && (player.incomes?.length === 1)
-      && (player.expenses?.length === 1)
-      && (player.totalCash === player.job.salary);
+    return this.player$.value.turnsPlayed === 0;
   }
 
   /** Data for the information card of a player's item. Always a copy of the catalog entry. */
@@ -134,6 +127,10 @@ export class GameService {
     if (event.id === SALARY_EVENT_ID || event.id === LIVING_COSTS_EVENT_ID) {
       event.value = item.value;
       event.monthlyProfit = item.value;
+    }
+
+    if (event.id === SALARY_EVENT_ID || event.id === LIVING_COSTS_EVENT_ID) {
+      delete event.type; // a fixed item, not a card of any category
     }
 
     return event;
@@ -183,6 +180,25 @@ export class GameService {
   /////////////////////       PRIVATE      /////////////////////////
   /////////////////////                    /////////////////////////
   //////////////////////////////////////////////////////////////////
+
+  /** An emptied number field gives `null`; before the start the calendar follows the edited age. */
+  private keepFormValuesUsable(player: IPlayer) {
+    const thisYear = new Date().getFullYear();
+
+    if (player.goal && !Number.isFinite(player.goal.price)) {
+      player.goal.price = 0;
+    }
+
+    if (player.turnsPlayed > 0) {
+      return;
+    }
+
+    if (Number.isInteger(player.age.year) && player.age.year > 0) {
+      player.birthYear = thisYear - player.age.year;
+    } else {
+      player.age.year = thisYear - player.birthYear;
+    }
+  }
 
   private findLoan(loanId: number): IIncome | undefined {
     return this.player$.value.expenses.find(e => e.type === IncomeTypeEnum.Loan && e.loanId === loanId);
@@ -299,7 +315,11 @@ export class GameService {
   }
 
   private drawEvent(): IEvent {
-    const list = this.eventList.filter(e => e.type === this.drawEventType().type);
+    let list: ReadonlyArray<Readonly<IEvent>>;
+    do {
+      // A category is drawn per entry (see E1.4), so in rare cases nothing matches; draw again.
+      list = this.eventList.filter(e => e.type === this.drawEventType().type);
+    } while (!list.length);
 
     return { ...list[this.randomService.random(list.length - 1)] };
   }
@@ -337,6 +357,7 @@ export class GameService {
     player.job = { ...drawnJob };
 
     player.age = { year: this.randomService.random(20, 50), month: 0, day: 1, };
+    player.birthYear = new Date().getFullYear() - player.age.year;
 
     player.goal = { ...GAME_GOALS_LIST[this.randomService.random(GAME_GOALS_LIST.length - 1)] };
 

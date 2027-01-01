@@ -1,15 +1,14 @@
 .input-group {
 
   .input-group-label-name {
-    // width: 6em;
-    max-width: 35%;
+    flex: 0 0 auto;
     min-width: 35%;
+    white-space: nowrap;
   }
 
   .input-group-label-value {
-    // width: 60%;
-    max-width: 65%;
-    max-width: 65%;
+    flex: 1 1 0;
+    min-width: 0;
   }
 }
 

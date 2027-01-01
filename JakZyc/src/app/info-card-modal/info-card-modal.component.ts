@@ -61,8 +61,8 @@ export class InfoCardModalComponent implements OnInit {
 
   private getPayLoanButtonLabel(income: IIncome): string {
     return this.isLoanPayable ?
-      'Spłac pozostale ' + Math.round(this.gameService.getLoanPayoffAmount(income)) + 'PLN kredytu'
-      : 'Za malo kasy zeby splacic kredyt';
+      'Spłać pozostałe ' + Math.round(this.gameService.getLoanPayoffAmount(income)) + ' PLN kredytu'
+      : 'Za mało kasy, żeby spłacić kredyt';
   }
 
 }

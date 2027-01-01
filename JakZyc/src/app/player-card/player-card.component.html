@@ -13,7 +13,7 @@
 
           <div class="col-5 m-0 p-0 mr-3">
             <div class="card">
-              <img src="http://placekitten.com/200/300" class="card-img-top" style="height: 9em;" alt="http://placekitten.com/200/300">
+              <img src="assets/placeholder.svg" class="card-img-top" style="height: 9em;" alt="">
             </div>
           </div>
 
@@ -63,8 +63,8 @@
               <div class="progress" style="height: 2.4em;">
                 <div class="label">{{salaryMessage}}</div>
                 <div class="progress-bar progress-bar-striped progress-bar-animated"
-                     role="progressbar" aria-valuenow="player.age.day" aria-valuemin="0" aria-valuemax="28"
-                     style="width: {{(player.age.day/28)*100}}%">
+                     role="progressbar" [attr.aria-valuenow]="monthProgress" aria-valuemin="0" aria-valuemax="100"
+                     [style.width.%]="monthProgress">
                 </div>
               </div>
 

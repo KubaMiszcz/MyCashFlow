@@ -14,6 +14,9 @@ export interface IPlayer {
   goal?: IGameGoal;
   /** Number of loan contracts signed so far; the last one has this id. */
   loansTaken: number;
+  /** Fixes the calendar: the displayed year is `birthYear + age.year`. */
+  birthYear: number;
+  turnsPlayed: number;
 }
 
 
@@ -28,5 +31,7 @@ export function createEmptyPlayer(): IPlayer {
     expenses: [],
     assets: [],
     loansTaken: 0,
+    birthYear: 0,
+    turnsPlayed: 0,
   };
 }

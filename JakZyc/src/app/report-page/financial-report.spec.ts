@@ -16,7 +16,7 @@ describe('financial report', () => {
 
     expect(report(game)).toEqual({
       cash: 1600, monthlyIncomes: 1600, monthlyExpenses: -800, monthlyBalance: 800,
-      loans: [], debt: 0, leftToPay: 0, monthlyInstalments: 0, instalmentShare: 0, interestPaid: 0, interestAhead: 0,
+      loans: [], debt: 0, leftToPay: 0, monthlyInstalments: 0, instalmentShare: 0, interestPaid: 0, interestAhead: 0, emergencyLoans: { count: 0, total: 0 },
       assets: 0, netWorth: 1600, liquidationValue: 1600, creditLimit: 16000, availableCredit: 16000, months: [], recent: null,
     });
   });
@@ -52,6 +52,15 @@ describe('financial report', () => {
     game.sellAsset(1);
 
     expect(report(game).recent).toEqual(expect.objectContaining({ borrowed: 2000, payoffs: -500, sales: 800 }));
+  });
+
+  it('should count the loans the bank granted by itself', () => {
+    const game = createGameWith(1600);
+    playTurns(game, 3);
+    game.player$.value.totalCash = -1000;
+    playTurns(game, 1); // the payday leaves 200 missing; a tenth of the limit is lent
+
+    expect(report(game).emergencyLoans).toEqual({ count: 1, total: 1600 });
   });
 
   it('should cover only the last three months in the recent changes', () => {

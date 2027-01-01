@@ -25,6 +25,8 @@ export interface IFinancialReport {
   instalmentShare: number | null;
   interestPaid: number;
   interestAhead: number;
+  /** Loans the bank granted by itself, over the whole game. */
+  emergencyLoans: { count: number, total: number };
   assets: number;
   netWorth: number;
   liquidationValue: number;
@@ -84,6 +86,7 @@ export function buildReport(player: IPlayer, rules: ICreditRules, saleShare: num
   const debt = outstandingPrincipal(player);
   const leftToPay = sum(loans.map(l => l.leftToPay));
   const instalments = monthlyInstalments(player);
+  const emergencies = player.history.filter(e => e.kind === 'loan' && e.loanKind === 'emergency');
 
   return {
     cash: player.totalCash,
@@ -97,6 +100,7 @@ export function buildReport(player: IPlayer, rules: ICreditRules, saleShare: num
     instalmentShare: player.job.salary > 0 ? Math.round(100 * instalments / player.job.salary) : null,
     interestPaid: interestPaid(player),
     interestAhead: leftToPay - debt,
+    emergencyLoans: { count: emergencies.length, total: sum(emergencies.map(e => e.cashChange)) },
     assets: assetsValue(player),
     netWorth: netWorth(player),
     liquidationValue: liquidationValue(player, saleShare),

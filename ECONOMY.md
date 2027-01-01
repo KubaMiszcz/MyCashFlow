@@ -61,6 +61,57 @@ Punkt odniesienia: średnie oprocentowanie nowych kredytów konsumpcyjnych w lis
 
 Odsetki za miesiąc = kapitał × oprocentowanie / 12, zaokrąglone do złotego. Rata jest równa i zaokrąglona w górę; żadna płatność, także ostatnia, jej nie przekracza.
 
+## Symulacja balansu (0.2.6)
+
+Skrypt [JakZyc/tools/balance-simulation.spec.ts](JakZyc/tools/balance-simulation.spec.ts) (instrukcja w nagłówku): prawdziwy silnik, 200 partii na wariant, do 10 lat gry (480 tygodni), pensja katalogowa. Te same ziarna dają te same wyniki.
+
+Strategie: **ostrożna** — odrzuca wszystko, co może; **rozsądna** — bierze dochodowe okazje, gdy po zakupie zostaje rezerwa na 3 miesiące, i sprzedaje rzeczy kupione na handel; **nadpłacająca** — to samo plus nadpłaty; **lewarowana** — rozsądne okazje także na kredyt; **impulsywna** — przyjmuje wszystko.
+
+### Bankructwo i gotówka
+
+| Strategia | Zawód (pensja) | Bankructwo 5 / 10 lat | Gotówka po 5 latach (10% / mediana / 90%) | Majątek netto po 5 latach | Partie z kredytem awaryjnym |
+|---|---|---|---|---|---|
+| ostrożna | Dozorca (4000) | 0% / 0% | 48 / **62** / 76 tys. | 83 tys. | 12% |
+| ostrożna | Nauczyciel (7700) | 0% / 0% | 137 / **167** / 187 tys. | 186 tys. | 4% |
+| ostrożna | Dyrektor (13100) | 0% / 0% | 268 / **314** / 354 tys. | 336 tys. | 3% |
+| rozsądna | Dozorca | 0% / 0% | 19 / **34** / 51 tys. | 100 tys. | 10% |
+| rozsądna | Nauczyciel | 0% / 0% | 38 / **76** / 125 tys. | 221 tys. | 4% |
+| rozsądna | Dyrektor | 0% / 0% | 133 / **198** / 262 tys. | 380 tys. | 3% |
+| lewarowana | Dozorca | 0% / 0% | 3 / **9** / 21 tys. | 97 tys. | 93% |
+| lewarowana | Nauczyciel | 0% / 0% | 11 / **39** / 95 tys. | 230 tys. | 56% |
+| lewarowana | Dyrektor | 0% / 0% | 105 / **178** / 245 tys. | 387 tys. | 19% |
+| impulsywna | Dozorca | 41% / 90% | −11 / **−1** / 8 tys. | −34 tys. | 100% |
+| impulsywna | Nauczyciel | 34% / 92% | −18 / **−6** / 13 tys. | −67 tys. | 100% |
+| impulsywna | Dyrektor | 1% / 74% | −10 / **25** / 57 tys. | 103 tys. | 100% |
+
+Nadpłacanie dało wyniki prawie identyczne z „rozsądną” (przy tych kwotach odsetki są małe), więc nie ma osobnych wierszy.
+
+### Czas do zebrania gotówki (strategia ostrożna, mediana w miesiącach gry)
+
+| Zawód | 50 tys. | 100 tys. | 200 tys. | 500 tys. | 1 mln |
+|---|---|---|---|---|---|
+| Dozorca | 48 | 98 (osiągnęło 92% partii) | — | — | — |
+| Nauczyciel | 16 | 36 | 73 | — | — |
+| Dyrektor | 7 | 17 | 37 | 96 | — |
+
+### Losowanie i koszty
+- Faktyczne kategorie: spokojny tydzień 24,5%, małe okazje 14,8%, duże 9,8%, zdarzenia 36,4% (w tym urodziny), zakupy 14,6%.
+- Obowiązkowe jednorazowe wydatki: ok. 920–960 zł miesięcznie, niezależnie od pensji — dlatego najniższą pensję boli to najbardziej.
+- Utrata pracy: średnio ok. 3,8 razy na 10 lat; przy ostrożnej grze nie doprowadziła do żadnego bankructwa.
+
+### Porównanie z [audytem E1.4](AUDIT-E1.4.md) (stary silnik)
+- Dozorca przy ostrożnej grze: wtedy 100% partii na minusie po 5 latach, teraz 0% bankructw i ok. 62 tys. zł.
+- „Przyjmuje wszystko”: wtedy ruina zawsze i od razu (po roku ok. −160 do −330 tys. zł), teraz po roku nikt nie bankrutuje, a w 10 lat bankrutuje 74–92%.
+
+### Wnioski i rekomendacje (nic z tego nie zostało wdrożone)
+1. **Marzenia z katalogu są nieosiągalne:** 1 mln zł nie zebrał nikt w 10 lat. Propozycja: 50 000, 100 000 i 200 000 zł (kilka lat gry przy średniej pensji).
+2. **Marzenie do ok. 11 pensji da się „wygrać” w pierwszym tygodniu samą pożyczką** (dozorca 44 tys., nauczyciel 85 tys., dyrektor 144 tys. zł). Przy osiągalnych marzeniach to psuje grę. Rekomendacja: warunek `gotówka − niespłacony kapitał ≥ cena marzenia`.
+3. **Inwestowanie oddala wygraną:** rozsądna gra ma większy majątek netto, ale mniej gotówki niż ostrożna, bo zwroty są powolne. Do rozważenia: liczyć do celu także część majątku albo podnieść dochody z inwestycji.
+4. **Krótkie terminy małych kredytów** przy impulsywnej grze dają raty rzędu 3–4 pensji. To zgodne z regułami (brak limitu rat), ale warto sprawdzić z graczami, czy jest czytelne.
+5. **Długość gry:** 50 tys. zł przy najniższej pensji to ok. 4 lata gry, czyli ok. 190 tygodni klikania. Warto to zmierzyć z prawdziwymi graczami.
+
+Symulacja nie zastępuje testów z ludźmi: strategie są proste i nie uczą się na błędach.
+
 ## Gdzie to zmienić
 
 - Pensje: `JakZyc/src/app/models/job.model.ts`.

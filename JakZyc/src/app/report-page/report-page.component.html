@@ -29,6 +29,9 @@
             <tr><th>Majątek netto (gotówka + rzeczy − kredyty)</th><td class="text-align-right" [class.text-red]="report.netWorth < 0">{{report.netWorth | plnPipe}}</td></tr>
             <tr><th>Gdyby dziś wszystko sprzedać i spłacić</th><td class="text-align-right" [class.text-red]="report.liquidationValue < 0">{{report.liquidationValue | plnPipe}}</td></tr>
             <tr><th>Limit kredytowy / jeszcze dostępne</th><td class="text-align-right">{{report.creditLimit | plnPipe}} / {{report.availableCredit | plnPipe}}</td></tr>
+            @if (report.emergencyLoans.count) {
+              <tr class="emergencies"><th>Kredyty awaryjne w tej grze</th><td class="text-align-right text-red">{{report.emergencyLoans.count}} na {{report.emergencyLoans.total | plnPipe}}</td></tr>
+            }
             <tr><th>Zapłacone odsetki</th><td class="text-align-right">{{report.interestPaid | plnPipe}}</td></tr>
             <tr><th>Odsetki jeszcze przed Tobą</th><td class="text-align-right">{{report.interestAhead | plnPipe}}</td></tr>
           </tbody>

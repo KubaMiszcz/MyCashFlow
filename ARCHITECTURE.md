@@ -12,7 +12,7 @@ Bootstrap jest ładowany dwukrotnie: 4.6.1 z SCSS (`styles.scss`) i 5.1.3 (CSS i
 ### Struktura `JakZyc/src/app`
 | Element | Rola |
 |---|---|
-| `app.module.ts`, `app-routing.module.ts` | jeden moduł; trasy `game`, `player-info`, `top-100`, `help` |
+| `app.module.ts`, `app-routing.module.ts` | jeden moduł; trasy `game`, `player-info`, `report`, `top-100`, `help` |
 | `app.component` | układ: pasek, widok, stopka, modal informacyjny; na starcie przechodzi do `player-info` |
 | `nav-bar` | nawigacja, data gry, „Następny tydzień”; osadza modal tury |
 | `next-turn-modal` | animacja losowania kategorii i rozstrzygnięcie zdarzenia |
@@ -22,6 +22,7 @@ Bootstrap jest ładowany dwukrotnie: 4.6.1 z SCSS (`styles.scss`) i 5.1.3 (CSS i
 | `cash-table` | tabela pozycji (wydatki, przychody, majątek) |
 | `info-card-modal` | szczegóły pozycji i wcześniejsza spłata kredytu |
 | `player-info-page` | dane gracza, zawód, marzenie |
+| `report-page` | opcjonalny raport; liczy go czysta funkcja `buildReport()` z `financial-report.ts` |
 | `top100-score-board`, `help-page`, `footer` | Top 100 (dane sztuczne), szkic pomocy, stopka |
 | `pipes/pln.pipe.ts` | zaokrąglenie i dopisek „PLN” |
 

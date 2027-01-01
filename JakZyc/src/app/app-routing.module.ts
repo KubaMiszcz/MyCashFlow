@@ -1,4 +1,5 @@
 import { HelpPageComponent } from './help-page/help-page.component';
+import { ReportPageComponent } from './report-page/report-page.component';
 import { PlayerInfoPageComponent } from './player-info-page/player-info-page.component';
 import { Top100ScoreBoardComponent } from './top100-score-board/top100-score-board.component';
 import { GameBoardComponent } from './game-board/game-board.component';
@@ -10,6 +11,7 @@ const routes: Routes = [
   { path: 'player-info', component: PlayerInfoPageComponent },
   { path: 'top-100', component: Top100ScoreBoardComponent },
   { path: 'help', component: HelpPageComponent },
+  { path: 'report', component: ReportPageComponent },
   { path: '', redirectTo: '/game', pathMatch: 'full' }, // redirect to `first-component`
   { path: '**', component: GameBoardComponent },  // Wildcard route for a 404 page
 ];

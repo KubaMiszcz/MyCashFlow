@@ -17,6 +17,7 @@ import { FormsModule } from '@angular/forms';
 import { FooterComponent } from './footer/footer.component';
 import { InfoCardModalComponent } from './info-card-modal/info-card-modal.component';
 import { HelpPageComponent } from './help-page/help-page.component';
+import { ReportPageComponent } from './report-page/report-page.component';
 
 @NgModule({
   declarations: [
@@ -33,6 +34,7 @@ import { HelpPageComponent } from './help-page/help-page.component';
     PlayerInfoPageComponent,
     FooterComponent,
     HelpPageComponent,
+    ReportPageComponent,
   ],
   imports: [
     FormsModule,

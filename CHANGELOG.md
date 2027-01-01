@@ -24,6 +24,7 @@
 - E1.3.1: logi diagnostyczne i martwy kod (nieużywane metody, pola, importy, wartości enumów, `deal.model.ts`, zakomentowane fragmenty szablonów). `console.error` przy błędzie startu aplikacji zostaje.
 
 ### Dodane
+- E1.5a: opcjonalny raport finansowy (zakładka „Raport”): gotówka, miesięczne przepływy, kredyty, udział rat, zmiany z ostatnich 3 miesięcy i saldo miesiąc po miesiącu; bez oceny punktowej.
 - E1.5 (część): lokalny zapis gry w przeglądarce z automatycznym zapisem i wznowieniem (także otwartej karty), przycisk „Nowa gra” z potwierdzeniem, komunikaty przy uszkodzonym, nowszym lub niedostępnym zapisie, historia operacji finansowych. Bez reguł bankructwa, realizacji celu i końca gry — te czekają na decyzje z E1.4.
 - E1.4: audyt koncepcyjny z symulacją balansu (bez zmian w grze).
 - E1.3.1: testy obecnego zachowania silnika ze sterowaną losowością.
@@ -48,7 +49,7 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu.
 | E1.3a | Modernizacja Angulara, Bootstrapa i zależności | |
 | E1.4 | Audyt koncepcyjny zawodów, zdarzeń, marzeń i balansu | rekomendacje gotowe ([AUDIT-E1.4.md](AUDIT-E1.4.md)), czekają na zatwierdzenie; zawiera decyzję o losowaniu kategorii |
 | E1.5 | Rozgrywka solo do końca, zapis i historia operacji | zapis i historia gotowe; **pozostają:** bankructwo, realizacja celu, koniec gry |
-| E1.5a | Raport strategii finansowej | |
+| E1.5a | Raport strategii finansowej | wersja podstawowa gotowa |
 | E1.6 | Hot-seat i handel | |
 | E1.7 | Redesign | |
 | E1.8 | Responsywność mobilna | |

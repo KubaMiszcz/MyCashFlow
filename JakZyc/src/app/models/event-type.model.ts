@@ -1,3 +1,4 @@
+import { deepFreeze } from './deep-freeze';
 import { EventTypeEnum } from './constants/event-type.enum';
 
 export interface IEventType {
@@ -17,7 +18,7 @@ export class EventType implements IEventType {
 }
 
 
-export const EVENT_TYPES_LIST: IEventType[] = [
+export const EVENT_TYPES_LIST: ReadonlyArray<Readonly<IEventType>> = deepFreeze<IEventType[]>([
   {
     name: 'Maly Hajs',
     type: EventTypeEnum.SmallDeal,
@@ -38,4 +39,4 @@ export const EVENT_TYPES_LIST: IEventType[] = [
     type: EventTypeEnum.Purchase,
     probabilityRate: 6,
   },
-];
+]);

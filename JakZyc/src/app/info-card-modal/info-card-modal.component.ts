@@ -1,6 +1,6 @@
 import { IIncome } from './../models/income.model';
 import { IPlayer } from './../models/player.model';
-import { IEvent, Event, ALL_EVENTS_LIST } from '../models/event.model';
+import { IEvent, Event } from '../models/event.model';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { GameService } from '../services/game.service';
@@ -35,7 +35,7 @@ export class InfoCardModalComponent implements OnInit {
 
   ngOnInit(): void {
     this.gameService.showInfoCardE$.subscribe(income => {
-      this.eventInfo = ALL_EVENTS_LIST.find(e => e.id === income.relatedEventId)!;
+      this.eventInfo = this.gameService.describeItem(income);
       this.hasEventLoan = income?.type === IncomeTypeEnum.Loan;
       if (this.hasEventLoan) {
         this.isLoanPayable = this.getIsLoanPayable(income);

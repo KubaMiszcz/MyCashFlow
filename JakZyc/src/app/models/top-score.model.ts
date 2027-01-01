@@ -1,5 +1,5 @@
 import { IGameGoal } from './goal.model';
-import { IPlayer, INITIAL_PLAYER } from './player.model';
+import { IPlayer, createEmptyPlayer } from './player.model';
 export interface ITopScore {
   placeNumber?: number;
   player: IPlayer;
@@ -8,27 +8,11 @@ export interface ITopScore {
   date: string;
 }
 
-export const TOP100: ITopScore[] = [
-  {
-    player: INITIAL_PLAYER,
-    totalCash: 1000,
-    date: new Date().toLocaleString(),
-  },
-  {
-    player: INITIAL_PLAYER,
-    totalCash: 11000,
-    date: new Date().toLocaleString(),
-  }, {
-    player: INITIAL_PLAYER,
-    totalCash: 1200,
-    date: new Date().toLocaleString(),
-  }, {
-    player: INITIAL_PLAYER,
-    totalCash: 1400,
-    date: new Date().toLocaleString(),
-  }, {
-    player: INITIAL_PLAYER,
-    totalCash: 2100,
-    date: new Date().toLocaleString(),
-  },
-]
+// Made up entries, until there is a real ranking.
+const sampleScore = (place: number, totalCash: number): ITopScore => ({
+  player: { ...createEmptyPlayer(), name: 'Przykładowy gracz ' + place },
+  totalCash,
+  date: new Date().toLocaleString(),
+});
+
+export const TOP100: ITopScore[] = [1000, 11000, 1200, 1400, 2100].map((cash, i) => sampleScore(i + 1, cash));

@@ -1,3 +1,4 @@
+import { deepFreeze } from './deep-freeze';
 import { EventTypeEnum } from './constants/event-type.enum';
 
 export interface IEvent {
@@ -25,7 +26,11 @@ export class Event implements IEvent {
   value: number;
 }
 
-export const ALL_EVENTS_LIST: IEvent[] = [
+/** Catalog ids of the two items whose amounts come from the player, not from the catalog. */
+export const SALARY_EVENT_ID = -1;
+export const LIVING_COSTS_EVENT_ID = -2;
+
+export const ALL_EVENTS_LIST: ReadonlyArray<Readonly<IEvent>> = deepFreeze<IEvent[]>([
   // { name: 'Wydatki domowe', value: (-1 * player.job.salary * this.personalExpensesRate) });
   { id: -1, name: "Wypłata", description: "Z roboty, co miesiac, jak to wyplata", type: EventTypeEnum.SmallDeal, value: 0, monthlyProfit: 0, },
   { id: -2, name: "Wydatki domowe", description: "Zwykle drobne wydatki domowe, jedzonko, bulki, serek, zimjoki...", type: EventTypeEnum.SmallDeal, value: 0, monthlyProfit: 0, },
@@ -138,5 +143,5 @@ export const ALL_EVENTS_LIST: IEvent[] = [
   // { name: 'zmiana pracy na gorsza1', description: 'zmiana pracy na gorsza1', type: EventTypeEnum.SpecialEvent, value: -10, percentable: true, },//%
   // { name: 'zmiana pracy na gorsza2', description: 'zmiana pracy na gorsza2', type: EventTypeEnum.SpecialEvent, value: -20, percentable: true, },//%
   // { name: 'zmiana pracy na gorsza3', description: 'zmiana pracy na gorsza3', type: EventTypeEnum.SpecialEvent, value: -30, percentable: true, },//%
-];
+]);
 

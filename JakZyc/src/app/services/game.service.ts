@@ -6,10 +6,10 @@ import { HelperService } from './helper.service';
 import { IIncome } from './../models/income.model';
 import { EventEmitter, Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { IPlayer, Player, INITIAL_PLAYER } from '../models/player.model';
-import { IEvent, Event, ALL_EVENTS_LIST } from './../models/event.model';
+import { IPlayer, createEmptyPlayer } from '../models/player.model';
+import { IEvent, Event, ALL_EVENTS_LIST, SALARY_EVENT_ID, LIVING_COSTS_EVENT_ID } from './../models/event.model';
 import { EventTypeEnum } from '../models/constants/event-type.enum';
-import { JOBS_LIST } from '../models/job.model';
+import { IJob, JOBS_LIST } from '../models/job.model';
 import { RandomService } from './random.service';
 import { PLAYER_NAMES_LIST } from '../models/constants/playerNamesList';
 import { IncomeTypeEnum } from '../models/constants/income-type.enum';
@@ -20,7 +20,7 @@ import { IncomeTypeEnum } from '../models/constants/income-type.enum';
 })
 export class GameService {
 
-  player$ = new BehaviorSubject<IPlayer>(new Player);
+  player$ = new BehaviorSubject<IPlayer>(createEmptyPlayer());
   currentEvent$ = new BehaviorSubject<IEvent>(new Event);
   totalIncomes$ = new BehaviorSubject<number>(0);
   totalExpenses$ = new BehaviorSubject<number>(0);
@@ -28,7 +28,9 @@ export class GameService {
   showInfoCardE$ = new EventEmitter<IIncome>();
   showNextTurnModalE$ = new EventEmitter<boolean>();
 
-  eventList = ALL_EVENTS_LIST;
+  eventList: ReadonlyArray<Readonly<IEvent>> = [];
+  /** This game's copy of the job catalog; the drawn job carries the player's drawn salary. */
+  jobOffers: IJob[] = [];
 
   constructor(
     private helperService: HelperService,
@@ -88,6 +90,18 @@ export class GameService {
       && (player.incomes?.length === 1)
       && (player.expenses?.length === 1)
       && (player.totalCash === player.job.salary);
+  }
+
+  /** Data for the information card of a player's item. Always a copy of the catalog entry. */
+  describeItem(item: IIncome): IEvent {
+    const event: IEvent = { ...ALL_EVENTS_LIST.find(e => e.id === item.relatedEventId)! };
+
+    if (event.id === SALARY_EVENT_ID || event.id === LIVING_COSTS_EVENT_ID) {
+      event.value = item.value;
+      event.monthlyProfit = item.value;
+    }
+
+    return event;
   }
 
   showInfoCard(value: IIncome) {
@@ -237,7 +251,7 @@ export class GameService {
   private drawEvent(): IEvent {
     const list = this.eventList.filter(e => e.type === this.drawEventType().type);
 
-    return list?.[this.randomService.random(list.length - 1)];
+    return { ...list[this.randomService.random(list.length - 1)] };
   }
 
   private drawEventType(): IEventType {
@@ -264,16 +278,18 @@ export class GameService {
   }
 
   private createNewPlayer() {
-    const player = INITIAL_PLAYER;
+    const player = createEmptyPlayer();
     player.name = PLAYER_NAMES_LIST[this.randomService.random(PLAYER_NAMES_LIST.length - 1)];
 
-    player.job = JOBS_LIST[this.randomService.random(JOBS_LIST.length - 1)];
-    player.job.salary = Math.floor(player.job.salary * this.randomService.random(0.8, 1.2) / 100) * 100;
+    this.jobOffers = JOBS_LIST.map(job => ({ ...job }));
+    const drawnJob = this.jobOffers[this.randomService.random(this.jobOffers.length - 1)];
+    drawnJob.salary = Math.floor(drawnJob.salary * this.randomService.random(0.8, 1.2) / 100) * 100;
+    player.job = { ...drawnJob };
     player.totalCash = player.job.salary;
 
     player.age = { year: this.randomService.random(20, 50), month: 0, day: 1, };
 
-    player.goal = GAME_GOALS_LIST[this.randomService.random(GAME_GOALS_LIST.length - 1)];
+    player.goal = { ...GAME_GOALS_LIST[this.randomService.random(GAME_GOALS_LIST.length - 1)] };
 
     this.addInitialIncomes(player);
     this.addInitialExpenses(player);
@@ -282,27 +298,20 @@ export class GameService {
   }
 
   private addInitialIncomes(player: IPlayer) {
-    const salaryId = -1;
-    const event = ALL_EVENTS_LIST.find(e => e.id === salaryId) ?? new Event();
-    event.value = player.job.salary;
-    event.monthlyProfit = event.value;
-
-    const income = this.convertEventToNewlyAddedIncome(event, false);
-    player.incomes.push(income);
+    const amount = player.job.salary;
+    player.incomes.push(this.createInitialItem(SALARY_EVENT_ID, amount));
   }
 
   private addInitialExpenses(player: IPlayer) {
-    const smallOrdinaryMonthlyExpensesId = -2;
-    const event = ALL_EVENTS_LIST.find(e => e.id === smallOrdinaryMonthlyExpensesId) ?? new Event();
-    event.value = -1 * player.job.salary * this.gameSettingsService.initialPersonalExpensesRate;
-    event.monthlyProfit = event.value;
-
-    const expense = this.convertEventToNewlyAddedIncome(event, false);
-    player.expenses.push(expense);
+    const amount = -1 * player.job.salary * this.gameSettingsService.initialPersonalExpensesRate;
+    player.expenses.push(this.createInitialItem(LIVING_COSTS_EVENT_ID, amount));
   }
 
+  private createInitialItem(eventId: number, amount: number): IIncome {
+    const event = ALL_EVENTS_LIST.find(e => e.id === eventId)!;
 
-
+    return this.convertEventToNewlyAddedIncome({ ...event, value: amount, monthlyProfit: amount }, false);
+  }
 
   private createNewLoan(currentEvent: IEvent) {
     const loanValue = Math.round(currentEvent.value * (1 + this.gameSettingsService.loanDefaultInterestRate));

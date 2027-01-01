@@ -32,7 +32,7 @@ Bootstrap jest ładowany dwukrotnie: 4.6.1 z SCSS (`styles.scss`) i 5.1.3 (CSS i
 - **`RandomService`** — jedyne źródło losowości (opakowuje `_.random`); w testach podmieniane.
 
 ### Testy
-`services/game.service.spec.ts` opisuje obecne zachowanie silnika (nie przesądza, że reguły są ostateczne). `testing/game-test-setup.ts` daje `createGame()` z `FakeRandom` (najpierw zakolejkowane wartości, potem zawsze najniższy rzut) i przywraca współdzielone obiekty, które silnik mutuje — to obejście znika w E1.3.2.
+`services/game.service.spec.ts` opisuje obecne zachowanie silnika (nie przesądza, że reguły są ostateczne). `testing/game-test-setup.ts` daje `createGame()` z `FakeRandom` (najpierw zakolejkowane wartości, potem zawsze najniższy rzut) i tworzy nowy `TestBed` dla każdej gry.
 
 ### Modele danych
 | Model | Pola |
@@ -45,6 +45,12 @@ Bootstrap jest ładowany dwukrotnie: 4.6.1 z SCSS (`styles.scss`) i 5.1.3 (CSS i
 
 Katalogi: `JOBS_LIST`, `GAME_GOALS_LIST`, `ALL_EVENTS_LIST`, `EVENT_TYPES_LIST`, `PLAYER_NAMES_LIST`. Ujemne `id` zdarzeń to pozycje specjalne (pensja, koszty domowe, urodziny).
 
+### Katalogi a stan gracza
+- Katalogi zawodów, marzeń, zdarzeń i kategorii są zamrażane (`deepFreeze`) — próba zapisu rzuca wyjątek.
+- `createEmptyPlayer()` daje za każdym razem nowego gracza z własnymi obiektami zagnieżdżonymi.
+- Gracz dostaje **kopie** zawodu i marzenia. `GameService.jobOffers` to kopia katalogu zawodów dla partii, z wylosowaną pensją przy wylosowanym zawodzie.
+- Karta informacyjna korzysta z `GameService.describeItem()`: kopia wpisu z katalogu, a dla pensji i kosztów domowych z kwotami gracza.
+
 ### Przepływ tury
 1. `startNewTurn()` przesuwa datę o tydzień.
 2. Jeśli to pierwszy tydzień miesiąca: wypłata (`przychody + koszty`), potem zmniejszenie liczników rat.
@@ -55,7 +61,7 @@ Katalogi: `JOBS_LIST`, `GAME_GOALS_LIST`, `ALL_EVENTS_LIST`, `EVENT_TYPES_LIST`,
 Punkty 1–2 są wykonywane przed decyzją gracza; zamknięcie modalu pomija punkt 5.
 
 ### Znane ograniczenia
-Lista błędów z plikami: [AUDIT-E1.1.md](AUDIT-E1.1.md), punkt 5. Najważniejsze: brak wygaszania kredytów, błędna wcześniejsza spłata, pomijalne zdarzenia, mutowane katalogi, mylące wartości majątku.
+Lista błędów z plikami: [AUDIT-E1.1.md](AUDIT-E1.1.md), punkt 5. Najważniejsze: brak wygaszania kredytów, błędna wcześniejsza spłata, pomijalne zdarzenia, mylące wartości majątku.
 
 Uwaga do audytu: brak możliwości odmowy zakupów jest **zamierzoną** mechaniką, nie błędem.
 
@@ -68,7 +74,7 @@ Uwaga do audytu: brak możliwości odmowy zakupów jest **zamierzoną** mechanik
 
 ### Silnik (E1.3)
 - Reguły finansowe w czystym TypeScripcie, testowalne bez UI.
-- Niemutowalne katalogi; stan gry jako jeden serializowalny obiekt.
+- Stan gry jako jeden serializowalny obiekt.
 - Kredyt jako osobny byt z własnym identyfikatorem (kapitał, odsetki, rata, pozostałe raty).
 - Aktywo oddziela cenę zakupu, szacowaną wartość i miesięczny przepływ.
 - Tura ma jawny stan (np. oczekuje na decyzję → rozstrzygnięta), co wyklucza pominięcie i podwójne wykonanie.

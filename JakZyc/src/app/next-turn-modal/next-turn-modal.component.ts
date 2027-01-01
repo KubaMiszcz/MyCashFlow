@@ -12,7 +12,7 @@ import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 })
 export class NextTurnModalComponent implements OnInit {
   currentEvent: IEvent;
-  eventTypes: IEventType[] = [];
+  eventTypes: ReadonlyArray<IEventType> = [];
 
   activeTypeName = '';
 

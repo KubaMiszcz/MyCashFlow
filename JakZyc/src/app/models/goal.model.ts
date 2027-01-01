@@ -1,3 +1,4 @@
+import { deepFreeze } from './deep-freeze';
 export interface IGameGoal {
   id: number;
   name: string;
@@ -12,7 +13,7 @@ export class GameGoal implements IGameGoal {
   price = 0;
 }
 
-export const GAME_GOALS_LIST: IGameGoal[] = [
+export const GAME_GOALS_LIST: ReadonlyArray<Readonly<IGameGoal>> = deepFreeze<IGameGoal[]>([
   {
     id: 1,
     name: 'kanapka z hajsem',
@@ -31,4 +32,4 @@ export const GAME_GOALS_LIST: IGameGoal[] = [
     description: 'fajosko',
     price: 10000000,
   },
-]
+]);

@@ -244,7 +244,7 @@ export class GameService {
           player.expenses.push(this.createNewLoan(player, currentEvent));
         }
 
-        player.assets.push(this.convertEventToNewlyAddedIncome(currentEvent, false));
+        player.assets.push(this.createAsset(currentEvent));
         break;
 
       case EventTypeEnum.SpecialEvent:
@@ -271,35 +271,31 @@ export class GameService {
 
     if (currentEvent.monthlyProfit) {
       if (currentEvent.monthlyProfit > 0) {
-        player.incomes.push(this.convertEventToNewlyAddedIncome(currentEvent, true));
+        player.incomes.push(this.createCashFlow(currentEvent));
       }
       if (currentEvent.monthlyProfit < 0) {
-        player.expenses.push(this.convertEventToNewlyAddedIncome(currentEvent, true));
+        player.expenses.push(this.createCashFlow(currentEvent));
       }
     }
 
-    player.assets.push(this.convertEventToNewlyAddedIncome(currentEvent, false));
+    player.assets.push(this.createAsset(currentEvent));
   }
 
-  private convertEventToNewlyAddedIncome(currentEvent: IEvent, withPrefix: boolean): IIncome {
-    return {
-      name: (withPrefix ? this.getPrefix(currentEvent) : '') + currentEvent.name,
-      value: currentEvent.monthlyProfit ?? currentEvent.value,
-      isNew: true,
-      relatedEventId: currentEvent.id,
-    };
+  /** What the player owns, valued at what was paid for it. */
+  private createAsset(event: IEvent): IIncome {
+    return this.createItem(event, event.name, event.value);
   }
 
-  private getPrefix(currentEvent: IEvent): string {
-    if (currentEvent.monthlyProfit) {
-      if (currentEvent.monthlyProfit > 0) {
-        return this.gameSettingsService.incomeNamePrefix;
-      }
+  /** What an asset brings in or takes out every month. */
+  private createCashFlow(event: IEvent): IIncome {
+    const amount = event.monthlyProfit!;
+    const prefix = amount > 0 ? this.gameSettingsService.incomeNamePrefix : this.gameSettingsService.expenseNamePrefix;
 
-      return this.gameSettingsService.expenseNamePrefix;
-    }
+    return this.createItem(event, prefix + event.name, amount);
+  }
 
-    return '';
+  private createItem(event: IEvent, name: string, value: number): IIncome {
+    return { name, value, isNew: true, relatedEventId: event.id };
   }
 
   private drawEvent(): IEvent {
@@ -361,7 +357,7 @@ export class GameService {
   private createInitialItem(eventId: number, amount: number): IIncome {
     const event = ALL_EVENTS_LIST.find(e => e.id === eventId)!;
 
-    return this.convertEventToNewlyAddedIncome({ ...event, value: amount, monthlyProfit: amount }, false);
+    return this.createItem(event, event.name, amount);
   }
 
   private createNewLoan(player: IPlayer, currentEvent: IEvent) {

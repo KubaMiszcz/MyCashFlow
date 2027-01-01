@@ -5,6 +5,8 @@ export interface IIncome {
   value: number;
   type?: IncomeTypeEnum;
   duration?: number;
+  /** Identity of a loan contract, unique for the player and independent of the event that caused it. */
+  loanId?: number;
   isNew?: boolean
   relatedEventId?: number
 }

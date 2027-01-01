@@ -53,8 +53,11 @@ export class GameService {
 
     if (player.age.day === 1) {
       this.applyPayday(player);
-      this.updateLoans(player.expenses);
+      this.settleLoanInstalments(player);
+      this.updateAndPublishTotalAmounts(player);
     }
+
+    this.player$.next(player);
 
     const event = (player.age.month === 0 && player.age.day === 1) ? this.getBirthDayEvent() : this.drawEvent();
 
@@ -199,8 +202,7 @@ export class GameService {
         if (this.hasPlayerEnoughCash(player, currentEvent)) {
           player.totalCash -= currentEvent.value;
         } else {
-          const loan = this.createNewLoan(currentEvent);
-          player.expenses.push(loan);
+          player.expenses.push(this.createNewLoan(player, currentEvent));
         }
 
         player.assets.push(this.convertEventToNewlyAddedIncome(currentEvent, false));
@@ -225,8 +227,7 @@ export class GameService {
     if (this.hasPlayerEnoughCash(player, currentEvent)) {
       player.totalCash -= currentEvent.value;
     } else {
-      const loan = this.createNewLoan(currentEvent);
-      player.expenses.push(loan);
+      player.expenses.push(this.createNewLoan(player, currentEvent));
     }
 
     if (currentEvent.monthlyProfit) {
@@ -324,7 +325,7 @@ export class GameService {
     return this.convertEventToNewlyAddedIncome({ ...event, value: amount, monthlyProfit: amount }, false);
   }
 
-  private createNewLoan(currentEvent: IEvent) {
+  private createNewLoan(player: IPlayer, currentEvent: IEvent) {
     const loanValue = Math.round(currentEvent.value * (1 + this.gameSettingsService.loanDefaultInterestRate));
     const installment = Math.round(loanValue / this.gameSettingsService.loanDefaultDurationForSmallDeal);
     const duration = this.gameSettingsService.loanDefaultDurationForSmallDeal;
@@ -332,6 +333,7 @@ export class GameService {
     const loan: IIncome = {
       name: 'Kredyt na ' + loanValue + ' za ' + currentEvent.name + ' (' + duration + 'mcy)',
       type: IncomeTypeEnum.Loan,
+      loanId: ++player.loansTaken,
       value: -1 * installment,
       isNew: true,
       duration: duration,
@@ -341,23 +343,21 @@ export class GameService {
     return loan;
   }
 
-  private updateLoans(list: IIncome[]) {
-    list.forEach(i => {
-      if (i.type === IncomeTypeEnum.Loan) {
-        if (i.duration && (i.duration > 0)) {
-          i.duration--;
-          i.name = this.updateLoanSuffix(i);
-        }
-      }
+  /** Counts the instalment just paid and drops the contracts that have been repaid in full. */
+  private settleLoanInstalments(player: IPlayer) {
+    player.expenses.filter(e => e.type === IncomeTypeEnum.Loan).forEach(loan => {
+      loan.duration = (loan.duration ?? 0) - 1;
+      loan.name = this.updateLoanSuffix(loan);
     });
+
+    player.expenses = player.expenses.filter(e => e.type !== IncomeTypeEnum.Loan || (e.duration ?? 0) > 0);
   }
 
   private updateLoanSuffix(loan: IIncome) {
-    const items = loan.name.split('(');
+    const name = loan.name.replace(/\s*\(\d+(mcy|mce|mc)\)$/, '');
     const ending = (loan.duration ?? 0) > 4 ? 'mcy'
       : (loan.duration ?? 0) > 1 ? 'mce' : 'mc';
 
-    return items[0] + ' (' + loan.duration + ending + ')';
+    return name + ' (' + loan.duration + ending + ')';
   }
 }
-

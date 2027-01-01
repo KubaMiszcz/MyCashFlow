@@ -3,6 +3,7 @@
 ## [Niewydane] — 0.2.6 (gałąź `release/0.2.6`)
 
 ### Naprawione
+- E1.3.4: każda umowa kredytowa ma własny identyfikator; po ostatniej racie znika z wydatków i przestaje być pobierana (wcześniej obciążała budżet bez końca); nazwa kredytu nie zbiera spacji.
 - E1.3.3: zmiana zawodu przed startem przelicza gotówkę, pensję i koszty domowe; pole „Zarobki” pokazuje pensję zamiast ceny marzenia.
 - E1.3.2: losowa pensja, koszty domowe i własne marzenie nie nadpisują już katalogów; gracz nie jest współdzielonym obiektem.
 - E1.3.2: Top 100 nie pokazuje bieżącego gracza we wszystkich wpisach (wpisy są jawnie przykładowe).
@@ -37,7 +38,7 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu.
 | E1.1 | Audyt techniczny i funkcjonalny | zakończony |
 | E1.1a | Zabezpieczenie Git i stabilna baza | zakończony |
 | E1.2 | Dokumentacja | zakończony |
-| E1.3 | Naprawa silnika ekonomicznego i testy regresji | w toku (3 z 8) |
+| E1.3 | Naprawa silnika ekonomicznego i testy regresji | w toku (4 z 8) |
 | E1.3a | Modernizacja Angulara, Bootstrapa i zależności | |
 | E1.4 | Audyt koncepcyjny zawodów, zdarzeń, marzeń i balansu | |
 | E1.5 | Rozgrywka solo do końca, zapis i historia operacji | |
@@ -56,7 +57,7 @@ Każdy kończy się zielonym buildem i testami. Żaden nie rozstrzyga reguł otw
 | E1.3.1 ✅ | Fundament testów: sterowana losowość, tworzenie stanu testowego; usunięcie `console.*` i martwego kodu | testy są powtarzalne; zachowanie gry bez zmian |
 | E1.3.2 ✅ | Współdzielone mutacje katalogów i `INITIAL_PLAYER` | po rozegraniu tur i zmianie celu katalogi są identyczne jak na starcie |
 | E1.3.3 ✅ | Tworzenie gracza i finanse początkowe | zmiana zawodu przed startem przelicza pensję, koszty i gotówkę; pole „Zarobki” pokazuje pensję |
-| E1.3.4 | Tożsamość umowy kredytowej i wygaszanie | każda umowa ma identyfikator; po ostatniej racie znika i nie jest pobierana |
+| E1.3.4 ✅ | Tożsamość umowy kredytowej i wygaszanie | każda umowa ma identyfikator; po ostatniej racie znika i nie jest pobierana |
 | E1.3.5 | Wcześniejsza spłata, saldo i bilans | spłaca dokładnie wskazaną umowę; koszty utrzymania zostają; sumy odświeżają się od razu |
 | E1.3.6 | Integralność tury | zdarzenia nieodmawialnego nie da się pominąć; każde rozstrzyga się dokładnie raz; klawisz nie kupuje przypadkowo |
 | E1.3.7 | Wartość aktywów osobno od przepływów | majątek pokazuje wartość, przychody i koszty pokazują przepływy |

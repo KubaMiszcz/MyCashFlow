@@ -77,6 +77,7 @@ Tak działa wersja 0.2.x; to nie są zatwierdzone reguły.
 | Element | Wartość |
 |---|---|
 | Wiek na starcie | 20–50 lat |
+| Koniec kredytu | po ostatniej racie umowa znika; inne umowy na taki sam zakup zostają |
 | Pensja wylosowanego zawodu | ±20%, zaokrąglona w dół do setek |
 | Gotówka na start | jedna pensja |
 | Koszty domowe | 50% pensji miesięcznie |

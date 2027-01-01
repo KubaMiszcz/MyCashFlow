@@ -12,6 +12,8 @@ export interface IPlayer {
   expenses: IIncome[];
   assets: IIncome[];
   goal?: IGameGoal;
+  /** Number of loan contracts signed so far; the last one has this id. */
+  loansTaken: number;
 }
 
 
@@ -25,5 +27,6 @@ export function createEmptyPlayer(): IPlayer {
     incomes: [],
     expenses: [],
     assets: [],
+    loansTaken: 0,
   };
 }

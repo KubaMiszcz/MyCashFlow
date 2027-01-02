@@ -32,6 +32,19 @@ describe('new game button', () => {
     expect(page.player).toBe(shown);
   });
 
+  it('should start a party for several with the chosen turn length, a year by default', () => {
+    const { game, page } = playedPage();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    page.selectPlayerCount({ target: { value: '3' } });
+    expect(page.newTurnLength).toBe(48);
+
+    page.selectTurnLength({ target: { value: '12' } });
+    page.onNewGame();
+
+    expect(game.players.length).toBe(3);
+    expect(game.turnLength).toBe(12);
+  });
+
   it('should start over and refresh the form after confirmation', () => {
     const { game, page } = playedPage();
     vi.spyOn(window, 'confirm').mockReturnValue(true);

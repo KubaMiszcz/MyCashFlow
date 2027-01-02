@@ -11,7 +11,7 @@ describe('hot-seat', () => {
 
   const gameFor = (count: number, storage = new MemoryStorage()) => {
     const { game } = createGame(new FakeRandom(), {}, storage);
-    game.startNewGame(count);
+    game.startNewGame(count, 1); // hands over every week; longer turns are tested in turn-length.spec
     for (let seat = 0; seat < count; seat++) {
       game.selectSeat(seat);
       setSalary(game, 1600);

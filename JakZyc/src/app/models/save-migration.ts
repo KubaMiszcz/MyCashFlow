@@ -34,11 +34,11 @@ export function migrateFromVersion2(save: any): ISaveGame {
 }
 
 /**
- * Reads a version 3 save (0.2.7). Nothing changes for the players: the plan of offers to buy is made at
- * the next turn, for what is left of the year.
+ * Reads a version 3 save (0.2.7). Nothing changes for the players: a party for several goes on changing
+ * hands every week, and the plan of offers to buy is made at the next turn, for what is left of the year.
  */
 export function migrateFromVersion3(save: any): ISaveGame {
-  return { ...save, version: 4 };
+  return { ...save, version: 4, turnLength: 1, turnWeeks: save.turnPending ? 1 : 0 };
 }
 
 function migratePlayer(player: IPlayer): void {

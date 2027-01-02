@@ -20,7 +20,7 @@ describe('handover and end of game screens', () => {
   });
 
   const start = (players: number) => {
-    game.startNewGame(players);
+    game.startNewGame(players, 1);
     for (let seat = 0; seat < players; seat++) {
       game.selectSeat(seat);
       setSalary(game, 2000);

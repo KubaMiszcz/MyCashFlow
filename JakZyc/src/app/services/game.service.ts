@@ -77,6 +77,10 @@ export class GameService {
   /** Everybody at the table, in turn order; `player$` publishes the one whose turn it is. */
   private seats: ISeat[] = [];
   currentSeat = 0;
+  /** Weeks a player keeps the device. Counted also in solo play, where nothing changes hands. */
+  turnLength = 1;
+  /** Weeks already begun in the running turn. */
+  private turnWeeks = 0;
 
   constructor(
     private helperService: HelperService,
@@ -117,12 +121,17 @@ export class GameService {
     return !this.isOver && !this.handover$.value && !this.turnPending$.value && this.player$.value.status === 'playing';
   }
 
+  /** Weeks the current player still has to play before the device goes to the next one. */
+  get weeksLeftInTurn(): number {
+    return Math.max(0, this.turnLength - this.turnWeeks + (this.turnPending$.value ? 1 : 0));
+  }
+
   /** Throws the current game away. The screens ask the players to confirm first. */
-  startNewGame(playerCount = 1) {
+  startNewGame(playerCount = 1, turnLength = this.settings.defaultTurnLength) {
     this.turnPending$.next(false);
     this.handover$.next(null);
     this.loadedOldSave = false;
-    this.setUpNewGame(playerCount);
+    this.setUpNewGame(playerCount, turnLength);
     this.save(true);
   }
 
@@ -148,6 +157,7 @@ export class GameService {
       this.activate(0);
     }
     this.turnPending$.next(true);
+    this.turnWeeks++;
 
     const player = this.player$.value;
 
@@ -227,7 +237,7 @@ export class GameService {
     this.settleStatus(player);
 
     // the card's effects and the hand-over to the next player are stored together
-    this.passTurn();
+    this.endWeek(player);
     this.save();
 
     return true;
@@ -626,16 +636,32 @@ export class GameService {
 
   private afterMoneyOperation(player: IPlayer) {
     this.settleStatus(player);
-    if (player.status === 'bankrupt') {
-      this.passTurn();
+    // a turn that ran out while something still had to be sold ends with that sale
+    if (player.status === 'bankrupt' || this.turnWeeks >= this.turnLength) {
+      this.endWeek(player);
     } else {
       this.publish(player);
     }
     this.save();
   }
 
+  /**
+   * After a week has been resolved. The device moves on when the turn has run out or the player is out of
+   * the game. In longer turns a player who has to sell something does that first; with weekly turns the
+   * sale waits for their next one, as before.
+   */
+  private endWeek(player: IPlayer) {
+    const ranOut = this.turnWeeks >= this.turnLength && !(this.turnLength > 1 && player.insolvent);
+    if (player.status === 'playing' && !ranOut) {
+      this.publish(player);
+    } else {
+      this.passTurn();
+    }
+  }
+
   /** Gives the turn to the next player still in the game; with more than one, the device changes hands. */
   private passTurn() {
+    this.turnWeeks = 0;
     const next = this.seats
       .map((_, offset) => (this.currentSeat + 1 + offset) % this.seats.length)
       .find(index => this.seats[index].player.status === 'playing');
@@ -684,7 +710,9 @@ export class GameService {
     });
   }
 
-  private setUpNewGame(playerCount = 1) {
+  private setUpNewGame(playerCount = 1, turnLength = this.settings.defaultTurnLength) {
+    this.turnLength = Math.max(1, Math.floor(turnLength) || 1);
+    this.turnWeeks = 0;
     this.seats = Array.from({ length: Math.max(1, Math.floor(playerCount) || 1) }, () => this.createSeat());
     this.activate(0);
     this.currentEvent$.next(new Event);
@@ -699,6 +727,8 @@ export class GameService {
 
   private restore(save: ISaveGame) {
     this.seats = save.seats;
+    this.turnLength = save.turnLength;
+    this.turnWeeks = save.turnWeeks;
     this.currentEvent$.next(save.currentEvent);
     this.turnPending$.next(save.turnPending);
     this.handover$.next(save.handover);
@@ -720,6 +750,8 @@ export class GameService {
       currentEvent: this.currentEvent$.value,
       turnPending: this.turnPending$.value,
       handover: this.handover$.value,
+      turnLength: this.turnLength,
+      turnWeeks: this.turnWeeks,
     }, replace);
 
     this.saveProblem$.next(result === 'saved' ? null : result);

@@ -113,7 +113,7 @@ describe('an offer to buy back a thing', () => {
 
   it('should belong to the player whose turn it is', () => {
     const game = createGameWith(1600);
-    game.startNewGame(2);
+    game.startNewGame(2, 1);
     game.players.forEach(p => p.goal = { ...p.goal!, price: 10000000 });
     playCard(game, GIFT); // the first player's
     game.confirmHandover();

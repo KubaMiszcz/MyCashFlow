@@ -12,7 +12,7 @@ describe('reaching the dream and ending the game', () => {
 
   const party = (count: number, storage = new MemoryStorage()) => {
     const { game } = createGame(undefined, {}, storage);
-    game.startNewGame(count);
+    game.startNewGame(count, 1);
     for (let seat = 0; seat < count; seat++) {
       game.selectSeat(seat);
       setSalary(game, 2000);

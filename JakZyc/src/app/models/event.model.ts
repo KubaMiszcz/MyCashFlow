@@ -181,7 +181,7 @@ export const ALL_EVENTS_LIST: ReadonlyArray<Readonly<IEvent>> = deepFreeze<IEven
   { id: 554, name: 'Namiot w prezencie', description: 'W sam raz na wakacje.', type: Happening, value: 0, asset: true, kind: 'equipment', assetValue: 500, effect: 'gift', cooldown: 96 },
 
   // ---------------------------------------------------------------- events: work
-  { id: 180, name: 'Utrata pracy', description: 'Redukcja etatów. Rachunki przychodzą dalej.', type: Happening, value: 0, effect: 'jobLoss', weight: 2, cooldown: 36, requiresJob: true },
+  { id: 180, name: 'Utrata pracy', description: 'Redukcja etatów. Rachunki przychodzą dalej.', type: Happening, value: 0, effect: 'jobLoss', weight: 3, cooldown: 36, requiresJob: true },
 
   // ---------------------------------------------------------------- purchases made on impulse
   { id: 201, name: 'Nowy toster', description: 'Stary jeszcze działał, ale ten ma osiem funkcji.', type: Purchase, value: 150, asset: true, kind: 'equipment', cooldown: 48 },

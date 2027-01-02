@@ -26,6 +26,16 @@ describe('the card catalog', () => {
     });
   });
 
+  it('should keep losing the job about as likely among events as before new cards were added', () => {
+    const happenings = cards.filter(c => c.type === Happening);
+    const weight = (list: IEvent[]) => list.reduce((sum, c) => sum + (c.weight ?? 1), 0);
+    const share = weight(happenings.filter(c => c.effect === 'jobLoss')) / weight(happenings);
+
+    // 2 of 72 in 0.2.6
+    expect(share).toBeGreaterThan(0.025);
+    expect(share).toBeLessThan(0.035);
+  });
+
   it('should price purchases above zero or start a subscription', () => {
     cards.filter(c => c.type === Purchase).forEach(card =>
       expect(card.value > 0 || card.effect === 'subscription', card.name).toBe(true));

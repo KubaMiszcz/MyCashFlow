@@ -5,84 +5,37 @@
   </h5>
 
   <div class="card-body p-3 mx-0">
-    <div class="row m-0 p-0">
+    <div class="d-flex gap-3 overview">
+      <img src="assets/placeholder.svg" class="photo flex-shrink-0" alt="">
 
-      <div class="col m-0 p-0">
-
-        <div class="row m-0 p-0">
-
-          <div class="col-5 m-0 p-0 me-3">
-            <div class="card">
-              <img src="assets/placeholder.svg" class="card-img-top" style="height: 9em;" alt="">
-            </div>
-          </div>
-
-          <div class="col m-0 p-0">
-
-            <div class="col m-0 p-0">
-              <div class="input-group input-group-sm mb-2">
-                <span class="input-group-text col-5 text-bold justify-content-start" id="basic-addon3">Zawód:</span>
-                <span class="input-group-text col text-bold justify-content-end px-1" id="basic-addon3">{{player.job.name}}</span>
-              </div>
-            </div>
-
-            <div class="col m-0 p-0">
-              <div class="input-group input-group-sm mb-2">
-                <span class="input-group-text col-5 text-bold justify-content-start" id="basic-addon3">Zarobki:</span>
-                <span class="input-group-text col text-bold justify-content-end px-1" id="basic-addon3">{{player.job.salary | plnPipe}}</span>
-              </div>
-            </div>
-
-            <div class="col m-0 p-0">
-              <div class="input-group input-group-sm mb-2 d-flexs csol">
-                <span class="input-group-text col text-bold justify-content-start"
-                      [ngClass]="{
-                  'indicator-danger' : player.totalCash < 0,
-                  'text-green' : player.totalCash > 0
-              }"
-                      id="basic-addon3">Konto:</span>
-                <div
-                     class="input-group-text col-7 text-bold justify-content-between px-1" id="basic-addon3"
-                     [ngClass]="{
-                    'indicator-danger' : player.totalCash < 0,
-                    'text-green' : player.totalCash > 0
-                }">
-                  @if (isBalanceNegative) {
-<span>
-                    <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
-                  </span>
-}
-                  @if (!isBalanceNegative) {
-<span>
-                    <i class="fa fa-check-circle" aria-hidden="true"></i>
-                  </span>
-}
-                  <span class="mx-0 px-0">{{player.totalCash | plnPipe}}</span>
-                </div>
-
-              </div>
-            </div>
-
-            <div class="col m-0 p-0">
-              <div class="progress" style="height: 2.4em;">
-                <div class="label">{{salaryMessage}}</div>
-                <div class="progress-bar progress-bar-striped progress-bar-animated"
-                     role="progressbar" [attr.aria-valuenow]="monthProgress" aria-valuemin="0" aria-valuemax="100"
-                     [style.width.%]="monthProgress">
-                </div>
-              </div>
-
-            </div>
-
-
-
+      <div class="flex-grow-1 facts">
+        <div class="fact">
+          <span class="fact-name">Zawód:</span>
+          <span class="fact-value job">{{player.job.name}}</span>
+        </div>
+        <div class="fact">
+          <span class="fact-name">Zarobki:</span>
+          <span class="fact-value">{{player.job.salary | plnPipe}}</span>
+        </div>
+        <div class="fact account" [class.indicator-danger]="player.totalCash < 0" [class.text-green]="player.totalCash > 0">
+          <span class="fact-name">Konto:</span>
+          <span class="fact-value">
+            <i class="fa me-1" [class.fa-exclamation-circle]="isBalanceNegative"
+               [class.fa-check-circle]="!isBalanceNegative" aria-hidden="true"></i>
+            {{player.totalCash | plnPipe}}
+          </span>
+        </div>
+        <div class="progress payday">
+          <div class="label">{{salaryMessage}}</div>
+          <div class="progress-bar progress-bar-striped progress-bar-animated"
+               role="progressbar" [attr.aria-valuenow]="monthProgress" aria-valuemin="0" aria-valuemax="100"
+               [style.width.%]="monthProgress">
           </div>
         </div>
-
       </div>
     </div>
 
-    <div class="col m-0 p-0 mt-4">
+    <div class="col m-0 p-0 mt-3">
       <div class="text-bold input-group input-group-md mb-1 d-flex">
         <div class="text-bold input-group-text text-align-left px-1"
              [ngClass]="{'text-red': (totalIncomes - totalExpenses) < 0}"

@@ -120,6 +120,8 @@ Szczegóły i tabele: [ECONOMY.md](ECONOMY.md), „Symulacja balansu”.
 | Lint | czysty | czysty |
 | Build (paczka startowa) | 804,67 kB | 809,17 kB |
 
+Kontrola na czystym klonie z GitHuba (`14399aa`; `npm ci`, build, testy, lint): wszystko przechodzi, `npm ci` nie zgłasza podatności.
+
 ## 12. Dalsza kolejność prac
 
 Numeracja etapów bez zmian (backlog w [CHANGELOG.md](CHANGELOG.md)).

@@ -33,6 +33,11 @@ body {
       display: flex;
       align-items: center;
       justify-content: flex-end;
+
+      // a single button, usually OK, takes the whole width of the footer
+      > .btn:only-child {
+        flex: 1;
+      }
     }
   }
 }

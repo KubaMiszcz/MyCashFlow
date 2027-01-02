@@ -553,6 +553,10 @@ export class GameService {
   private keepFormValuesUsable(player: IPlayer) {
     const thisYear = new Date().getFullYear();
 
+    if (!player.name.trim()) {
+      player.name = `Gracz ${this.seats.findIndex(seat => seat.player === player) + 1}`;
+    }
+
     if (player.goal && !(Number.isFinite(player.goal.price) && player.goal.price > 0)) {
       // a dream that costs nothing would be reached at once
       const catalogGoal = GAME_GOALS_LIST.find(g => g.id === player.goal!.id) ?? GAME_GOALS_LIST[0];

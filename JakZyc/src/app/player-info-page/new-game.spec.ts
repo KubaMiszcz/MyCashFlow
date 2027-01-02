@@ -22,6 +22,16 @@ describe('new game button', () => {
     expect(game.player$.value.turnsPlayed).toBe(4);
   });
 
+  it('should stop following the game once the page is left', () => {
+    const { game, page } = playedPage();
+    const shown = page.player;
+
+    page.ngOnDestroy();
+    game.startNewGame();
+
+    expect(page.player).toBe(shown);
+  });
+
   it('should start over and refresh the form after confirmation', () => {
     const { game, page } = playedPage();
     vi.spyOn(window, 'confirm').mockReturnValue(true);

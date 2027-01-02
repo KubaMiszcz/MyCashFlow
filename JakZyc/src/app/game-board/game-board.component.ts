@@ -1,7 +1,8 @@
 import { IIncome } from './../models/income.model';
 import { IPlayer } from './../models/player.model';
 import { GameService } from './../services/game.service';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Subscription } from 'rxjs';
 
 @Component({
   standalone: false,
@@ -10,7 +11,8 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
   templateUrl: './game-board.component.html',
   styleUrls: ['./game-board.component.scss']
 })
-export class GameBoardComponent implements OnInit {
+export class GameBoardComponent implements OnInit, OnDestroy {
+  private subscriptions = new Subscription();
   player: IPlayer;
   totalIncomes = 0;
   totalExpenses = 0;
@@ -21,10 +23,14 @@ export class GameBoardComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.gameService.player$.subscribe(e => this.player = e);
-    this.gameService.totalIncomes$.subscribe(e => this.totalIncomes = e);
-    this.gameService.totalExpenses$.subscribe(e => this.totalExpenses = e);
-    this.gameService.totalAssets$.subscribe(e => this.totalAssets = e);
+    this.subscriptions.add(this.gameService.player$.subscribe(e => this.player = e));
+    this.subscriptions.add(this.gameService.totalIncomes$.subscribe(e => this.totalIncomes = e));
+    this.subscriptions.add(this.gameService.totalExpenses$.subscribe(e => this.totalExpenses = e));
+    this.subscriptions.add(this.gameService.totalAssets$.subscribe(e => this.totalAssets = e));
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 
   onIncomeClick(value: IIncome) {

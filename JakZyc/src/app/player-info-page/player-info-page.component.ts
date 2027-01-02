@@ -2,7 +2,8 @@ import { GameService } from './../services/game.service';
 import { GameGoal, GAME_GOALS_LIST } from './../models/goal.model';
 import { IPlayer } from './../models/player.model';
 import { IJob } from './../models/job.model';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 
 @Component({
@@ -12,8 +13,9 @@ import { Router } from '@angular/router';
   templateUrl: './player-info-page.component.html',
   styleUrls: ['./player-info-page.component.scss']
 })
-export class PlayerInfoPageComponent implements OnInit {
+export class PlayerInfoPageComponent implements OnInit, OnDestroy {
   player: IPlayer;
+  private subscription?: Subscription;
 
   get jobList(): IJob[] {
     return this.gameService.jobOffers;
@@ -47,11 +49,14 @@ export class PlayerInfoPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.newPlayerCount = Math.min(this.players.length, this.playerCounts.length);
-    this.gameService.player$.subscribe(p => {
+    this.subscription = this.gameService.player$.subscribe(p => {
       this.player = p
       this.player.goal = this.player.goal ?? new GameGoal();
     });
+  }
 
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
   }
 
   selectJob(event: any) {
@@ -61,6 +66,7 @@ export class PlayerInfoPageComponent implements OnInit {
   selectGoal(event: any) {
     const goal = this.goalList.find(g => g.id === Number(event.target.value));
     this.player.goal = goal ? { ...goal } : new GameGoal();
+    this.gameService.updatePlayerInfo(this.player);
   }
 
   selectPlayerCount(event: any) {

@@ -1,6 +1,7 @@
 import { GameService } from './../services/game.service';
 import { IPlayer } from '../models/player.model';
-import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { dreamFunds, monthlyInstalments, outstandingPrincipal } from '../finance/balance';
 import { GameSettingsService } from '../services/game-settings.service';
 
@@ -16,8 +17,9 @@ export interface IWarning {
   templateUrl: './player-card.component.html',
   styleUrls: ['./player-card.component.scss']
 })
-export class PlayerCardComponent implements OnInit {
+export class PlayerCardComponent implements OnInit, OnDestroy {
   @Input() player: IPlayer;
+  private subscriptions = new Subscription();
   paydayInterval = 0;
 
   totalIncomes = 0;
@@ -93,8 +95,12 @@ export class PlayerCardComponent implements OnInit {
 
   ngOnInit(): void {
     this.paydayInterval = this.gameSettingsService.paydayIntervalInWeeks * this.gameSettingsService.turnDurationInDays;
-    this.gameService.totalIncomes$.subscribe(i => this.totalIncomes = i);
-    this.gameService.totalExpenses$.subscribe(i => this.totalExpenses = Math.abs(i));
+    this.subscriptions.add(this.gameService.totalIncomes$.subscribe(i => this.totalIncomes = i));
+    this.subscriptions.add(this.gameService.totalExpenses$.subscribe(i => this.totalExpenses = Math.abs(i)));
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 
 }

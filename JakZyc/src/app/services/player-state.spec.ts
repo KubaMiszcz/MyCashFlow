@@ -5,7 +5,7 @@ import { ALL_EVENTS_LIST } from '../models/event.model';
 import { GAME_GOALS_LIST } from '../models/goal.model';
 import { JOBS_LIST } from '../models/job.model';
 import { PlayerInfoPageComponent } from '../player-info-page/player-info-page.component';
-import { createGame, createGameWith } from '../testing/game-test-setup';
+import { createGame, createGameWith, MemoryStorage } from '../testing/game-test-setup';
 import { GameService } from './game.service';
 
 const snapshot = () => JSON.stringify([ALL_EVENTS_LIST, JOBS_LIST, GAME_GOALS_LIST]);
@@ -40,6 +40,26 @@ describe('player state', () => {
 
     expect(snapshot()).toBe(catalogs);
     expect(game.player$.value.goal!.name).toBe('mój cel');
+  });
+
+  it('should keep a dream picked from the list after a reload', () => {
+    const storage = new MemoryStorage();
+    const { game } = createGame(undefined, {}, storage);
+    const picked = GAME_GOALS_LIST[3];
+
+    openPlayerPage(game).selectGoal(select(picked.id));
+
+    expect(createGame(undefined, {}, storage).game.player$.value.goal).toEqual(picked);
+  });
+
+  it('should not leave a character without a name', () => {
+    const { game } = createGame();
+    const page = openPlayerPage(game);
+
+    page.player.name = '   ';
+    page.onSavePlayerInfo();
+
+    expect(game.player$.value.name).toBe('Gracz 1');
   });
 
   it('should keep the drawn salary when the drawn job is selected again', () => {

@@ -2,7 +2,7 @@
 
 Dokument opisuje reguły gry. Kod opisuje [ARCHITECTURE.md](ARCHITECTURE.md), pochodzenie kwot — [ECONOMY.md](ECONOMY.md). Będzie podstawą krótkiej instrukcji dla graczy.
 
-Punkty 1–9 są wdrożone w 0.2.6. Czego jeszcze nie ma, wymienia punkt 11. **Otwarte** = nierozstrzygnięte. Punkt 10 zbiera **decyzje robocze** przyjęte podczas wdrażania, które czekają na potwierdzenie.
+Punkty 1–9 są wdrożone w 0.2.7. Czego jeszcze nie ma, wymienia punkt 11. **Otwarte** = nierozstrzygnięte. Punkt 10 zbiera **decyzje robocze** przyjęte podczas wdrażania, które czekają na potwierdzenie.
 
 ## 1. Cel i odbiorcy
 Gra o zarządzaniu budżetem domowym w polskich realiach. Dla młodzieży około 10–15 lat i starszych graczy.
@@ -11,7 +11,7 @@ Pokazuje długoterminowe skutki decyzji finansowych, nawyków zakupowych, koszt�
 
 Zasady przewodnie:
 - Liczy się świadome gospodarowanie, nie maksymalizacja bogactwa. Kto dobrze zarządza małym dochodem, powinien móc osiągnąć cel szybciej niż ktoś, kto dużo zarabia i prawie wszystko wydaje.
-- Wydatki na przyjemności nie są z definicji złe.
+- Wydatki na przyjemności nie są z definicji złe, ale w grze pojawiają się jako zakupy pod wpływem chwili (punkt 5), żeby było widać ich koszt.
 - Brak gwarantowanych, bardzo wysokich zysków (zwłaszcza z nieruchomości). Gra nie polega na gromadzeniu nieruchomości.
 - Wszystko jest autorskie: nie kopiujemy kart, plansz ani elementów istniejących gier.
 
@@ -20,6 +20,13 @@ Zasady przewodnie:
 - Co miesiąc rozliczane są dochody, koszty stałe i kredyty.
 - Długość partii nie jest narzucona. Gra ma dawać informację zwrotną już po około 10 minutach.
 - Partię można przerwać i wznowić.
+- Następny tydzień można rozpocząć tylko z planszy gry — nie z ekranu danych gracza, banku, raportu ani pomocy.
+
+### Klawiatura
+- **Spacja** — następny tydzień, gdy przycisk jest widoczny i aktywny i nie ma otwartego okna.
+- **Enter** — potwierdza to, co nie jest wyborem: kartę bez możliwości odmowy, „Przejmij turę” i zwykłe OK. Nigdy nie kupuje, nie przyjmuje oferty i nie pożycza.
+- **Escape** — odrzuca okazję albo zamyka okno, które można zamknąć. Nie omija karty obowiązkowej.
+- Przytrzymany klawisz działa raz, w polach do pisania klawisze działają jak zwykle.
 
 ## 3. Gracz
 Na początku gracz wybiera postać, zawód i marzenie. Może określić własne marzenie i jego koszt. Po pierwszej turze zawodu, wieku i marzenia nie można zmienić. Zawód wyznacza wynagrodzenie.
@@ -52,21 +59,22 @@ Wynagrodzenie na starcie:
 - Spadek limitu poniżej długu niczego nie przyspiesza — po prostu nie można pożyczać.
 - Rodzaje: na zakupy (10% rocznie), gotówkowy na dowolny cel, brany w zakładce „Bank” (12%), awaryjny (14%).
 - Stałe oprocentowanie od pozostałego kapitału, równe raty; liczba rat zależy od kwoty (3–48, tabela w [ECONOMY.md](ECONOMY.md)). Przed wzięciem kredytu gra pokazuje kwotę, stopę, liczbę rat, ratę i sumę do oddania.
-- Nadpłata zmniejsza kapitał i skraca spłatę przy tej samej racie; spłata całości nie kosztuje przyszłych odsetek.
+- **Nadpłata** zmniejsza kapitał i ratę; liczba pozostałych rat się nie zmienia. Gra proponuje 20, 40, 60, 80 i 100% niespłaconego kapitału (poniżej 1000 zł kapitału — tylko całość), można też wpisać własną kwotę. Przed potwierdzeniem widać nową ratę. Spłacony kapitał od razu zwalnia limit; spłata całości nie kosztuje przyszłych odsetek.
+- **Pożyczka na karcie:** przy okazji tylko za gotówkę, na którą brakuje pieniędzy, można dobrać pożyczkę gotówkową bez zamykania karty. Domyślnie tyle, ile brakuje (co najmniej 100 zł), na tych samych zasadach i w tym samym limicie co w Banku. Warunki widać przed potwierdzeniem. Karta zostaje otwarta; pożyczka zostaje także po odrzuceniu okazji.
 - **Kredyt awaryjny:** jeśli po wypłacie i wszystkich opłatach saldo jest ujemne, bank sam pożycza 1/10 limitu, a gdy brakuje więcej — tyle, ile brakuje; nigdy ponad dostępny limit.
 
 ## 5. Tydzień i karty
 Na turę przypada jedno losowanie kategorii: **małe okazje 15%, duże okazje 10%, zdarzenia 35%, zakupy 15%, spokojny tydzień 25%**. Liczba kart w kategorii nie zmienia jej szansy. W spokojnym tygodniu czas płynie i można zarządzać pieniędzmi, ale nic dodatkowego się nie dzieje. Na początku roku gry zamiast losowania są urodziny.
 
 ### Nieodmawialne
-Np. awaria samochodu, utrata pracy, nieplanowany wydatek, impulsywny zakup ekspresu na raty, wycieczka mimo braku środków.
+Koszty z życia (awarie, utrata pracy, nieplanowane wydatki) oraz **zakupy bez korzyści ekonomicznej**: przyjemności, sprzęty, ubrania, subskrypcje i „okazje” z promocji. Także prezenty i dodatkowe pieniądze przychodzą bez pytania.
 
 Przymusowe, nieprzemyślane zakupy to **świadoma mechanika edukacyjna**. Udają decyzje pod wpływem emocji, promocji, presji lub nieuwagi. Gdyby można było zawsze odmówić, gracz omijałby wszystkie nierozsądne wydatki i nie zobaczyłby ich skutków.
 
 Nieodmawialnego zdarzenia nie da się ominąć: ani zamykając okno, ani klawiszem Escape, ani kliknięciem obok, ani przeładowaniem gry.
 
 ### Dobrowolne
-Przyjemności (wyjazd, koncert), zakupy do przemyślenia, małe okazje, kursy i duże inwestycje. Okazja nie gwarantuje zysku. Kosztownej karty nie można przyjąć przypadkowym klawiszem.
+Tylko to, co może przynieść pieniądze: małe okazje (także rzeczy na handel i kolekcjonerskie), kursy, duże inwestycje i oferty odkupu. Okazja nie gwarantuje zysku.
 
 ### Jak się płaci
 | Karta | Gdy brakuje gotówki |
@@ -75,9 +83,19 @@ Przyjemności (wyjazd, koncert), zakupy do przemyślenia, małe okazje, kursy i 
 | zakup bez możliwości odmowy | kredyt na brakującą część do wysokości limitu, reszta na minus |
 | zakup „na raty” | cała cena na kredyt (do limitu), nawet gdy gotówka jest |
 | karta dobrowolna | można odrzucić albo wziąć kredyt na brakującą część; ponad limit nie można przyjąć |
-| mała okazja i kurs | tylko za gotówkę |
+| mała okazja i kurs | tylko za gotówkę (brakującą część można dobrać pożyczką na karcie) |
 
-Ten sam zakup nie wraca od razu (przerwa zależy od karty), trwającej subskrypcji nie można dostać drugi raz, a kurs robi się raz. Gra nie sprawdza, czy gracz „ma pralkę” albo „ma samochód”.
+Ten sam zakup nie wraca od razu (przerwa zależy od karty), a żadna karta nie wraca przez 12 tygodni, dopóki kategoria ma inne. Trwającej subskrypcji ani zlecenia nie można dostać drugi raz, a kurs robi się raz. Kwoty części zdarzeń są losowane z przedziału albo liczone od pensji. Gra nie sprawdza, czy gracz „ma pralkę” albo „ma samochód”.
+
+### Wartość rzeczy i sprzedaż
+Gra rozróżnia trzy kwoty:
+- **cenę nabycia** — tyle gracz zapłacił (0 przy prezencie); bank i karta rzeczy ją pokazują;
+- **wartość** — prawdziwa, stała wartość rzeczy. Przy rzeczach o nieznanej wartości jest losowana raz, w chwili zakupu, i pokazana graczowi; potem się nie zmienia;
+- **cenę sprzedaży** — szybka sprzedaż w banku to 80% wartości, albo konkretna oferta kupca.
+
+Wszystkie procenty odnoszą się do wartości, nie do ceny nabycia. Obraz kupiony za 1000 zł, wart 2500 zł, można od razu sprzedać za 2000 zł.
+
+**Oferta odkupu** to karta w kategorii zdarzeń: gdy gracz ma rzeczy na sprzedaż, 5% zdarzeń to oferta (średnio raz na ok. 57 tygodni). Dotyczy jednej losowej rzeczy, także z prezentu, dochodowej lub kolekcjonerskiej. Cena to 90–140% wartości w krokach co 5 punktów, każda równie prawdopodobna. Można ją przyjąć albo odrzucić; przeładowanie gry nie losuje jej od nowa. Sprzedaż usuwa rzecz i jej dochód lub koszt, kredyt zostaje. Częstość i przedział są w `game-settings.service.ts`.
 
 ## 6. Praca
 - Gracz może stracić pracę na 1–3 miesiące (każda długość równie prawdopodobna). Nie dostaje pensji, ale płaci koszty i raty; inne dochody płyną.
@@ -95,13 +113,13 @@ Opcjonalny ekran dostępny w dowolnej chwili, dla zainteresowanych graczy, stars
 - Kto zbankrutuje, odpada, a reszta gra dalej. Wygrywa pierwsza osoba, która osiągnie marzenie. Gdy zbankrutują wszyscy, nie ma zwycięzcy.
 - **Otwarte:** przekazywanie i sprzedaż okazji między graczami.
 
-## 9. Pozostałe wartości w 0.2.6
+## 9. Pozostałe wartości w 0.2.7
 | Element | Wartość |
 |---|---|
 | Wiek na starcie | 20–50 lat |
 | Urodziny | prezent 500 lub 2000 zł ±20%, w pierwszym tygodniu roku gry |
 | Marzenia w katalogu | 5 celów od 25 000 do 200 000 zł (punkt 3) |
-| Zapis | automatyczny, lokalny, jedna partia; przeładowanie nie pomija karty, nie powtarza wypłaty ani kredytu awaryjnego |
+| Zapis | automatyczny, lokalny, jedna partia; przeładowanie nie pomija karty, nie powtarza wypłaty ani kredytu awaryjnego, nie losuje od nowa wartości ani oferty |
 
 Zapisy sprzed nowej ekonomii wczytują się: dawne kredyty zachowują ratę i liczbę rat (bez dalszych odsetek), a przed pierwszym nadpisaniem powstaje kopia.
 
@@ -115,9 +133,12 @@ Do potwierdzenia pozostaje:
 4. **Odpadnięcie i wygrana w grze wieloosobowej** — jak w punkcie 8.
 5. **Własne marzenie** może być dowolnie tanie: kto wpisze kwotę nie większą niż gotówka na start, wygra w pierwszym tygodniu. Silnik tego nie blokuje.
 6. **Tydzień niewypłacalności bez karty** (punkt 3) — wprowadzony, żeby sprzedaż ratunkowa zawsze była możliwa; skutek uboczny: przypadające wtedy urodziny przepadają.
+7. **Zlecenia i koszty na kilka miesięcy** nie liczą się do limitu kredytowego.
+8. **Przyjemności są obowiązkowe** (punkt 5) — do sprawdzenia w testach, czy nie odbiera to poczucia wyboru.
 
 ## 11. Nie wdrożone
-- Handel między graczami; zmiana zawodu; rezygnacja z subskrypcji.
+- Zmiana zawodu; rezygnacja z subskrypcji.
+- Handel między graczami — odłożony bezterminowo. Priorytetem jest gra dla jednej osoby; hot-seat działa bez zmian. Multiplayera sieciowego nie planujemy.
 - Karty wymagające nowych zasad: pożyczanie pieniędzy znajomym, lokaty, mieszkania i domy z kredytem hipotecznym (usunięte z katalogu do czasu osobnych zasad), ubezpieczenia i przeglądy zależne od posiadanych rzeczy.
 - Inflacja, waloryzacja, zmienne stopy, podatki, zdolność kredytowa z historią, symulacja rynku — poza zakresem.
 

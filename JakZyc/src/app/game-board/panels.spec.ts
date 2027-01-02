@@ -38,10 +38,11 @@ describe('the short board of a phone and the dialogs of its panels', () => {
     TestBed.tick();
     fixture.detectChanges();
   };
-  const settle = async () => {
-    await new Promise(resolve => setTimeout(resolve, 50));
+  /** A dialog goes away a moment later: Escape waits for a frame, which takes longer on a busy machine. */
+  const leftOpen = (expected: () => HTMLElement[]) => vi.waitFor(() => {
     render();
-  };
+    expect(dialogs()).toEqual(expected());
+  }, { timeout: 3000 });
   const flat = (element: Element) => element.textContent!.replace(/\s+/g, ' ').trim();
   const tile = (name: string) => (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.tile.' + name)!;
   const dialogs = () => Array.from(document.querySelectorAll<HTMLElement>('ngb-modal-window'));
@@ -75,16 +76,14 @@ describe('the short board of a phone and the dialogs of its panels', () => {
     expect(Array.from(panel().querySelector('.modal-footer')!.children).map(flat)).toEqual(['OK']);
 
     click(panel().querySelector('.ok')!);
-    await settle();
-    expect(dialogs()).toEqual([]);
+    await leftOpen(() => []);
   });
 
   it('should close the dialog with Escape and open it again', async () => {
     click(tile('assets'));
 
     panel().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    await settle();
-    expect(dialogs()).toEqual([]);
+    await leftOpen(() => []);
 
     click(tile('assets'));
     expect(dialogs().length).toBe(1);
@@ -106,8 +105,7 @@ describe('the short board of a phone and the dialogs of its panels', () => {
     expect(flat(panel())).toContain('Majątek: 1000 PLN');
 
     click(document.querySelector('ngb-modal-window.above-overlay .ok')!);
-    await settle();
-    expect(dialogs()).toEqual([panel()]);
+    await leftOpen(() => [panel()]);
   });
 
   it('should open the card of a position over the dialog of the panel', () => {
@@ -127,19 +125,17 @@ describe('the short board of a phone and the dialogs of its panels', () => {
     click(tile('player'));
 
     playTurns(game, 1);
-    await settle();
 
     expect(game.handover$.value).not.toBeNull();
-    expect(dialogs()).toEqual([]);
+    await leftOpen(() => []);
   });
 
   it('should close its dialog when the board is left', async () => {
     click(tile('expenses'));
 
     fixture.destroy();
-    await new Promise(resolve => setTimeout(resolve, 50));
 
-    expect(dialogs()).toEqual([]);
+    await vi.waitFor(() => expect(dialogs()).toEqual([]), { timeout: 3000 });
   });
 
   it('should warn on the tile when the account is below zero', () => {

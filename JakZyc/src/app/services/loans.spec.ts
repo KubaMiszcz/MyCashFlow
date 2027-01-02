@@ -1,3 +1,4 @@
+import { instalmentFor } from '../finance/loan';
 import { createGameWith, loans, openCard, playCard, playTurns } from '../testing/game-test-setup';
 import { FEE, TV } from '../testing/test-cards';
 import { GameService } from './game.service';
@@ -54,7 +55,7 @@ describe('loan contracts', () => {
     expect(game.totalExpenses$.value).toBe(-800);
   });
 
-  it('should lower the capital and shorten the term on a partial repayment', () => {
+  it('should lower the capital and the instalment and keep the term on a partial repayment', () => {
     const game = createGameWith(1600);
     game.borrow(6000);
     const [loan] = loans(game);
@@ -64,10 +65,38 @@ describe('loan contracts', () => {
     expect(game.prepay(loan.loanId!, 3000)).toBe(true);
 
     expect(loan.principal).toBe(3000);
-    expect(loan.value).toBe(instalment);
-    expect(loan.duration).toBeLessThan(12);
+    // half of the capital over the same twelve months: half the instalment
+    expect(loan.value).toBe(-instalmentFor(3000, 0.12, 12));
+    expect(-loan.value).toBeLessThan(-instalment);
+    expect(loan.duration).toBe(12);
     expect(player(game).totalCash).toBe(cash - 3000);
     expect(player(game).history.at(-1)).toEqual(expect.objectContaining({ kind: 'prepay', cashChange: -3000 }));
+  });
+
+  it('should keep the months left when a loan is prepaid in the middle of its term', () => {
+    const game = createGameWith(1600);
+    game.borrow(6000);
+    playTurns(game, 8); // two instalments paid
+    const [loan] = loans(game);
+    expect(loan.duration).toBe(10);
+    const quote = game.quotePrepayment(loan.loanId!, 1000)!;
+
+    game.prepay(loan.loanId!, 1000);
+
+    expect([loan.principal, -loan.value, loan.duration]).toEqual([quote.principal, quote.instalment, quote.months]);
+    expect(loan.duration).toBe(10);
+    playTurns(game, 40);
+    expect(loans(game)).toEqual([]);
+  });
+
+  it('should free the same part of the credit limit as the capital repaid', () => {
+    const game = createGameWith(1600);
+    game.borrow(6000);
+    const before = game.availableCredit();
+
+    game.prepay(loans(game)[0].loanId!, 1200);
+
+    expect(game.availableCredit()).toBe(before + 1200);
   });
 
   it('should close the contract when all the capital is repaid, without future interest', () => {

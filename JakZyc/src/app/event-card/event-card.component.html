@@ -20,9 +20,9 @@
               <p class="mx-3">{{event.description}}</p>
             </div>
 
-            @if (amount) {
+            @if (price) {
               <div class="d-flex justify-content-end">
-                <p class="event-value mb-1">{{amountLabel}}: {{amount | plnPipe}}</p>
+                <p class="event-value mb-1">{{amountLabel}}: {{price | plnPipe}}</p>
               </div>
             }
             @if (event.monthlyProfit) {
@@ -51,6 +51,34 @@
                     Kredyt {{quote.borrowed | plnPipe}}, liczba rat: {{quote.months}}, po {{quote.instalment | plnPipe}}
                     ({{quote.rate * 100}}% rocznie). Razem oddasz {{quote.total | plnPipe}}.
                   </p>
+                }
+                @if (cardLoan; as offer) {
+                  <div class="card-loan mt-1">
+                    @if (!borrowing) {
+                      <button type="button" class="btn btn-sm btn-outline-primary open-loan" [disabled]="disabled"
+                              (click)="openLoan()">Dobierz pożyczkę gotówkową (brakuje {{offer.shortfall | plnPipe}})</button>
+                    } @else {
+                      <div class="input-group input-group-sm mb-1">
+                        <label class="input-group-text" for="card-loan-amount">Pożyczka</label>
+                        <input id="card-loan-amount" type="number" class="form-control text-align-right card-loan-amount"
+                               [min]="offer.minimum" [max]="offer.maximum" [value]="amount" (input)="setAmount($event)">
+                        <span class="input-group-text">PLN</span>
+                      </div>
+                      @if (quoteCardLoan(amount); as terms) {
+                        <p class="small mb-1 card-loan-terms">
+                          Liczba rat: {{terms.months}}, po {{terms.instalment | plnPipe}} miesięcznie,
+                          {{terms.rate * 100}}% rocznie. Razem oddasz <strong>{{terms.total | plnPipe}}</strong>.
+                          Pożyczka zostaje, nawet jeśli odrzucisz okazję.
+                        </p>
+                        <button type="button" class="btn btn-sm btn-danger me-2 take-loan" [disabled]="disabled"
+                                (click)="takeLoan()">Pożyczam {{terms.borrowed | plnPipe}}</button>
+                      } @else {
+                        <p class="small text-red mb-1">Podaj pełną kwotę od {{offer.minimum | plnPipe}} do {{offer.maximum | plnPipe}}.</p>
+                      }
+                      <button type="button" class="btn btn-sm btn-outline-secondary cancel-loan" (click)="cancelLoan()">
+                        Bez pożyczki</button>
+                    }
+                  </div>
                 }
                 @if (plan.possible && plan.fromCash > 0 && plan.fromCash > cash) {
                   <p class="alert alert-danger py-1 mb-0 mt-1">

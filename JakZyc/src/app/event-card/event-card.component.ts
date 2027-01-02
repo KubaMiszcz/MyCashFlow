@@ -2,9 +2,13 @@ import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from 
 
 import { ICardPlan } from '../finance/card-payment';
 import { ILoanQuote } from '../finance/loan';
+import { ICardLoanOffer } from '../services/game.service';
 import { DialogResultEnum } from '../models/constants/dialog-result.enum';
 import { EventTypeEnum } from '../models/constants/event-type.enum';
 import { Event, IEvent } from '../models/event.model';
+
+/** The browser's event; `Event` is a card here. */
+type Event_ = globalThis.Event;
 
 @Component({
   standalone: false,
@@ -22,7 +26,36 @@ export class EventCardComponent {
   /** Money on the account before the decision. */
   @Input() cash = 0;
   @Input() disabled = false;
+  /** A cash loan that would make the offer affordable, when one can be taken. */
+  @Input() cardLoan: ICardLoanOffer | null = null;
+  /** Terms of that loan for an amount; null when the amount would not do. */
+  @Input() quoteCardLoan: (amount: number) => ILoanQuote | null = () => null;
   @Output() result = new EventEmitter<DialogResultEnum>();
+  @Output() borrow = new EventEmitter<number>();
+
+  /** The loan form is open; the amount starts at exactly what is missing. */
+  borrowing = false;
+  amount = 0;
+
+  openLoan() {
+    this.borrowing = true;
+    this.amount = this.cardLoan!.minimum;
+  }
+
+  cancelLoan() {
+    this.borrowing = false;
+  }
+
+  setAmount(event: Event_) {
+    this.amount = Number((event.target as HTMLInputElement).value);
+  }
+
+  takeLoan() {
+    if (this.borrowing && this.quoteCardLoan(this.amount)) {
+      this.borrowing = false;
+      this.borrow.emit(this.amount);
+    }
+  }
 
   /** What the big figure on the card stands for. */
   get amountLabel(): string {
@@ -36,7 +69,7 @@ export class EventCardComponent {
     return 'Cena';
   }
 
-  get amount(): number {
+  get price(): number {
     return this.event.asset && this.event.type === EventTypeEnum.Event
       ? this.event.assetValue!
       : Math.abs(this.event.value);

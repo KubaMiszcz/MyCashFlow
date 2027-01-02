@@ -6,7 +6,7 @@ import {
 } from '../finance/balance';
 import { ICardPlan, planPayment } from '../finance/card-payment';
 import { drawCard } from '../finance/deck';
-import { ILoanQuote, quoteLoan, schedule } from '../finance/loan';
+import { afterPrepayment, ILoanQuote, quoteLoan } from '../finance/loan';
 import { settleMonth } from '../finance/settlement';
 import { DialogResultEnum } from '../models/constants/dialog-result.enum';
 import { IncomeTypeEnum } from '../models/constants/income-type.enum';
@@ -36,6 +36,16 @@ const LOAN_NAMES: Record<LoanKind, string> = {
   emergency: 'Kredyt awaryjny',
   legacy: 'Kredyt',
 };
+
+/** A cash loan that would make an open card affordable. */
+export interface ICardLoanOffer {
+  /** Exactly what is missing on the account. */
+  shortfall: number;
+  /** The smallest loan that covers it; the bank lends no less than its usual minimum. */
+  minimum: number;
+  /** Everything that may still be borrowed. */
+  maximum: number;
+}
 
 /** Owns the state of the game and the order in which things happen; the arithmetic is in `finance/`. */
 @Injectable({
@@ -237,17 +247,65 @@ export class GameService {
     }
 
     const player = this.player$.value;
-    const loan = this.signLoan(player, amount, 'cash', 'gotówka');
-    player.totalCash += amount;
-    this.record(player, {
-      kind: 'loan', loanKind: 'cash', label: loan.name, cashChange: amount, instalment: loan.value,
-    });
+    this.takeCashLoan(player, amount);
     this.afterMoneyOperation(player);
 
     return true;
   }
 
-  /** Repays part of one contract, or all of it. The instalment stays and the term gets shorter. */
+  /**
+   * Offered only for an open offer that has to be paid in cash and cannot be yet; other offers
+   * finance what is missing by themselves. Null when there is nothing to lend for.
+   */
+  cardLoan(): ICardLoanOffer | null {
+    const card = this.currentEvent$.value;
+    if (!this.turnPending$.value || !card.isRejectable || !card.cashOnly || this.cardPlan().possible) {
+      return null;
+    }
+
+    const shortfall = this.cardPlan().cost - this.player$.value.totalCash;
+    const minimum = Math.max(Math.ceil(shortfall), this.settings.credit.minimumCashLoan);
+    const maximum = this.availableCredit();
+
+    return minimum <= maximum ? { shortfall, minimum, maximum } : null;
+  }
+
+  /** Terms of the loan taken on the card, or null when the amount would not do. */
+  quoteCardLoan(amount: number): ILoanQuote | null {
+    const offer = this.cardLoan();
+    const allowed = !!offer && Number.isInteger(amount) && amount >= offer.minimum && amount <= offer.maximum;
+
+    return allowed ? quoteLoan(amount, this.settings.credit.rates.cash, this.settings.credit.terms) : null;
+  }
+
+  /**
+   * A cash loan taken while the card stays open. The card is neither resolved nor drawn again; once the
+   * money is there nothing more is missing, so it cannot be taken twice.
+   */
+  borrowForCard(amount: number): boolean {
+    if (!this.quoteCardLoan(amount)) {
+      return false;
+    }
+
+    const player = this.player$.value;
+    this.takeCashLoan(player, amount);
+    this.publish(player);
+    this.save();
+
+    return true;
+  }
+
+  /** What the contract would look like after this early repayment. */
+  quotePrepayment(loanId: number, amount: number): { principal: number, instalment: number, months: number } | null {
+    const loan = this.findLoan(loanId);
+    if (!loan || !Number.isInteger(amount) || amount < 1 || amount > loan.principal!) {
+      return null;
+    }
+
+    return afterPrepayment(loan.principal!, loan.rate!, loan.duration!, amount);
+  }
+
+  /** Repays part of one contract, or all of it. The term stays and the instalment drops. */
   prepay(loanId: number, amount: number): boolean {
     const player = this.player$.value;
     const loan = this.findLoan(loanId);
@@ -257,10 +315,12 @@ export class GameService {
     }
 
     const name = loan.name;
+    const next = this.quotePrepayment(loanId, amount)!;
     player.totalCash -= amount;
-    loan.principal! -= amount;
-    if (loan.principal! > 0) {
-      loan.duration = schedule(loan.principal!, loan.rate!, Math.abs(loan.value), loan.duration!).length;
+    loan.principal = next.principal;
+    if (loan.principal > 0) {
+      loan.value = -next.instalment;
+      loan.duration = next.months;
       this.record(player, { kind: 'prepay', label: name, cashChange: -amount });
     } else {
       player.expenses = player.expenses.filter(e => e !== loan);
@@ -463,6 +523,14 @@ export class GameService {
     player.expenses.push(loan);
 
     return loan;
+  }
+
+  private takeCashLoan(player: IPlayer, amount: number) {
+    const loan = this.signLoan(player, amount, 'cash', 'gotówka');
+    player.totalCash += amount;
+    this.record(player, {
+      kind: 'loan', loanKind: 'cash', label: loan.name, cashChange: amount, instalment: loan.value,
+    });
   }
 
   private applyPayday(player: IPlayer) {

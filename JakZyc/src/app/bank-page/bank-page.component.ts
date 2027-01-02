@@ -6,6 +6,9 @@ import { IIncome } from '../models/income.model';
 import { IPlayer } from '../models/player.model';
 import { GameService } from '../services/game.service';
 
+const PREPAY_SHARES = [20, 40, 60, 80, 100];
+const WHOLE_ONLY_BELOW = 1000;
+
 @Component({
   standalone: false,
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -81,6 +84,27 @@ export class BankPageComponent implements DoCheck {
     }
     this.gameService.borrow(amount);
     this.confirmingLoan = null;
+  }
+
+  /** Shares of the capital still owed; a small remainder is only repaid whole. */
+  prepayOptions(loan: IIncome) {
+    if (loan.principal! < WHOLE_ONLY_BELOW) {
+      return [];
+    }
+
+    return PREPAY_SHARES.map(share => ({ share, amount: Math.round(loan.principal! * share / 100) }));
+  }
+
+  choose(loan: IIncome, amount: number) {
+    this.prepayAmounts[loan.loanId!] = amount;
+  }
+
+  /** What confirming the amount in the field would do. */
+  preview(loan: IIncome) {
+    const amount = Number(this.prepayAmounts[loan.loanId!]);
+    const next = this.gameService.quotePrepayment(loan.loanId!, amount);
+
+    return next && { amount, ...next, affordable: amount <= this.gameService.player$.value.totalCash };
   }
 
   prepay(loan: IIncome) {

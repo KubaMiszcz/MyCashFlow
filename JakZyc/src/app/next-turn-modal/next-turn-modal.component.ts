@@ -9,6 +9,8 @@ import { ICardPlan } from '../finance/card-payment';
 import { ILoanQuote } from '../finance/loan';
 import { emergencyLoanThisTurn } from '../finance/summary';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { EventCardComponent } from '../event-card/event-card.component';
+import { ICardLoanOffer } from '../services/game.service';
 
 @Component({
   standalone: false,
@@ -28,12 +30,15 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
   plan: ICardPlan | null = null;
   quote: ILoanQuote | null = null;
   cash = 0;
+  /** A cash loan that would make the offer affordable. */
+  cardLoan: ICardLoanOffer | null = null;
   emergencyLoan = 0;
   /** What is still missing after the payday when the bank lends no more; something has to be sold. */
   shortfall = 0;
 
 
   @ViewChild('infoCardModal') infoCardModal: any;
+  @ViewChild(EventCardComponent) card?: EventCardComponent;
   private modalRef?: NgbModalRef;
   private animation?: ReturnType<typeof setInterval>;
   private reopening?: ReturnType<typeof setTimeout>;
@@ -130,7 +135,12 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
       this.onDialogClose(DialogResultEnum.Accept);
     } else if (shortcut === 'cancel' && rejectable) {
       event.preventDefault();
-      this.onDialogClose(DialogResultEnum.Reject);
+      // a loan form that is open is closed first; the offer stays
+      if (this.card?.borrowing) {
+        this.card.cancelLoan();
+      } else {
+        this.onDialogClose(DialogResultEnum.Reject);
+      }
     }
   }
 
@@ -140,11 +150,21 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
     }
   }
 
+  readonly quoteCardLoan = (amount: number) => this.gameService.quoteCardLoan(amount);
+
+  /** The money arrives; the same card waits for its decision. */
+  onBorrow(amount: number) {
+    if (this.eventPickingFinished && this.gameService.borrowForCard(amount)) {
+      this.describePayment();
+    }
+  }
+
   private describePayment(): void {
     const player = this.gameService.player$.value;
     this.plan = this.gameService.cardPlan();
     this.quote = this.plan.loan ? this.gameService.quotePurchaseLoan(this.plan.loan) : null;
     this.cash = player.totalCash;
+    this.cardLoan = this.gameService.cardLoan();
     this.emergencyLoan = emergencyLoanThisTurn(player);
     this.shortfall = player.insolvent ? -player.totalCash : 0;
   }

@@ -68,20 +68,50 @@
                   Zostało {{loan.principal! | plnPipe}} kapitału · rata {{-loan.value | plnPipe}} ·
                   pozostało rat: {{loan.duration}} · {{loan.rate! * 100}}% rocznie
                 </div>
-                <div class="input-group input-group-sm mt-1">
-                  <input type="number" class="form-control text-align-right prepay-amount" min="1" [max]="loan.principal!"
-                         [attr.aria-label]="'Kwota nadpłaty: ' + loan.name" placeholder="Kwota nadpłaty"
-                         [(ngModel)]="prepayAmounts[loan.loanId!]" [disabled]="!canAct">
-                  <button type="button" class="btn btn-outline-primary prepay" [disabled]="!canAct" (click)="prepay(loan)">Nadpłać</button>
-                  <button type="button" class="btn btn-outline-success payoff" [disabled]="!canPayOff(loan)" (click)="payOff(loan)">
-                    Spłać całość
-                  </button>
-                </div>
+                @if (prepayOptions(loan); as options) {
+                  @if (options.length) {
+                    <div class="small mt-1">Nadpłać część niespłaconego kapitału:</div>
+                    <div class="d-flex flex-wrap gap-1 shares">
+                      @for (option of options; track option.share) {
+                        <button type="button" class="btn btn-sm btn-outline-primary share"
+                                [class.active]="prepayAmounts[loan.loanId!] === option.amount"
+                                [disabled]="!canAct || option.amount > player.totalCash" (click)="choose(loan, option.amount)">
+                          {{option.share}}% · {{option.amount | plnPipe}}
+                        </button>
+                      }
+                    </div>
+                    <div class="input-group input-group-sm mt-1">
+                      <span class="input-group-text">Kwota</span>
+                      <input type="number" class="form-control text-align-right prepay-amount" min="1" [max]="loan.principal!"
+                             [attr.aria-label]="'Kwota nadpłaty: ' + loan.name" placeholder="lub własna kwota"
+                             [(ngModel)]="prepayAmounts[loan.loanId!]" [disabled]="!canAct">
+                      <span class="input-group-text">PLN</span>
+                    </div>
+                    @if (preview(loan); as next) {
+                      <div class="small mt-1 preview">
+                        @if (next.principal) {
+                          Nowa rata: <strong>{{next.instalment | plnPipe}}</strong> (teraz {{-loan.value | plnPipe}}),
+                          liczba rat: {{next.months}}, zostanie {{next.principal | plnPipe}} kapitału.
+                        } @else {
+                          Spłacisz cały kredyt: rata {{-loan.value | plnPipe}} zniknie.
+                        }
+                        @if (!next.affordable) { <span class="text-red">Na koncie brakuje pieniędzy.</span> }
+                      </div>
+                      <button type="button" class="btn btn-sm btn-success mt-1 prepay" [disabled]="!canAct || !next.affordable"
+                              (click)="prepay(loan)">
+                        {{next.principal ? 'Nadpłać ' : 'Spłać całość: '}}{{next.amount | plnPipe}}
+                      </button>
+                    }
+                  } @else {
+                    <button type="button" class="btn btn-sm btn-outline-success mt-1 payoff" [disabled]="!canPayOff(loan)"
+                            (click)="payOff(loan)">Spłać całość: {{loan.principal! | plnPipe}}</button>
+                  }
+                }
               </div>
             } @empty {
               <p class="mb-0">Nie masz żadnego kredytu.</p>
             }
-            <p class="small text-muted mb-0">Nadpłata zmniejsza kapitał: rata zostaje ta sama, a spłata skraca się. Od spłaconego kapitału nie płacisz odsetek.</p>
+            <p class="small text-muted mb-0">Nadpłata zmniejsza kapitał i ratę; liczba rat zostaje. Od spłaconego kapitału nie płacisz odsetek, a limit kredytowy się zwalnia.</p>
           </div>
         </div>
 

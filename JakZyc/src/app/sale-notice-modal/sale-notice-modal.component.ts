@@ -32,7 +32,7 @@ export class SaleNoticeModalComponent {
   showSold(sold: ISoldThing[]) {
     this.sold = sold;
     // A sale may end the turn: the list is read before the screen that hands the device over.
-    this.open(this.summary, { ariaLabelledBy: 'sold-title', scrollable: true, windowClass: 'above-overlay' });
+    this.open(this.summary, { ariaLabelledBy: 'sold-title', windowClass: 'above-overlay' });
   }
 
   /** Static: the second click of a double click must not close what the first one has opened. */

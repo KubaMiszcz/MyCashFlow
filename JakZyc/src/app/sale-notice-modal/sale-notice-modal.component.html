@@ -18,14 +18,14 @@
     <button type="button" class="btn-close ms-auto" aria-label="Zamknij" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
-    <ul class="list-group list-group-flush mb-2 sold">
+    <ul class="list-group list-group-flush flex-nowrap overflow-auto mb-2 pe-3 sold" style="max-height: 45vh">
       @for (thing of sold; track $index) {
         <li class="list-group-item d-flex justify-content-between gap-3 px-0">
           <span>{{thing.name}}</span><span class="text-nowrap">{{thing.price | plnPipe}}</span>
         </li>
       }
     </ul>
-    <div class="d-flex justify-content-between gap-3 total">
+    <div class="d-flex justify-content-between gap-3 pe-3 total">
       <strong>Otrzymujesz</strong><strong class="text-nowrap">{{total | plnPipe}}</strong>
     </div>
     <small class="d-block text-muted">Kredyty zostają do spłaty.</small>

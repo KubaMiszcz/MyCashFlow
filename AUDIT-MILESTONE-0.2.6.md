@@ -56,7 +56,7 @@ Wymagają decyzji (treść kart i zasady należą do właściciela):
 | Karta 213 „Wycieczka, na którą Cię nie stać” | zamożny gracz płaci ją z gotówki, tytuł przestaje pasować | np. „Wycieczka pod wpływem chwili” |
 | Teksty w rodzaju męskim („Kupiłeś”, „planowałeś”) | nie każdy gracz jest mężczyzną | formy neutralne |
 | Karta 146 zakłada posiadanie dziecka | gracze mają 20–50 lat, gra nie zna rodziny | zostawić albo przeformułować |
-| Własne marzenie nie droższe niż gotówka na start | wygrana w pierwszym tygodniu | najniższa kwota (np. 10 000 zł) albo ostrzeżenie |
+| Własne marzenie nie droższe niż gotówka na start | wygrana w pierwszym tygodniu | najniższa kwota 20 000 zł (najwyższa pensja na start to ok. 15 700 zł) albo ostrzeżenie |
 
 Drobne, do zrobienia przy redesignie:
 - zła kwota własnego marzenia jest po cichu zastępowana ceną z katalogu; błędna nadpłata po cichu nic nie robi;

@@ -2,7 +2,7 @@
 
 Reguły gry opisuje [CONCEPTS.md](CONCEPTS.md). Tu jest implementacja.
 
-## A. Stan obecny (0.2.6 w przygotowaniu)
+## A. Stan obecny (0.2.6)
 
 ### Technologia
 Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `Eager`), TypeScript 6.0, RxJS 7.8, Bootstrap 5.3 i `ng-bootstrap` 21, Font Awesome 7 — wszystko z npm, bez CDN. Build: `@angular/build:application`. Testy: Vitest + jsdom. Lint: ESLint z `angular-eslint`. Aplikacja czysto przeglądarkowa: bez backendu i kont; zapis lokalny w przeglądarce.

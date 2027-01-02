@@ -1,5 +1,7 @@
 # Audyt kamienia milowego 0.2.6 (2027-01-02)
 
+> Wersję 0.2.6 wydano po tym audycie. Bieżącą listę otwartych spraw prowadzi backlog w [CHANGELOG.md](CHANGELOG.md).
+
 Gałąź `release/0.2.6`, punkt wyjścia `3f8a8c9`. Audyt całości przed redesignem, razem z wdrożeniem zatwierdzonych zmian (warunek wygranej, katalog marzeń, sprzedaż ratunkowa). Starsze raporty ([E1.1](AUDIT-E1.1.md), [E1.4](AUDIT-E1.4.md)) zostają jako zapis historyczny.
 
 ## 1. Ocena ogólna

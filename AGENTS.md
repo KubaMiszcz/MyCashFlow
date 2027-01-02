@@ -2,7 +2,7 @@
 
 Przed pracą przeczytaj [CONCEPTS.md](CONCEPTS.md) (reguły gry), [ARCHITECTURE.md](ARCHITECTURE.md) (kod) i backlog w [CHANGELOG.md](CHANGELOG.md). Uruchamianie i wersje: [README.md](README.md).
 
-Dokumentacja i komunikacja z właścicielem po polsku; identyfikatory w kodzie i nazwy testów po angielsku.
+Dokumentacja, opisy commitów i komunikacja z właścicielem po polsku; identyfikatory w kodzie i nazwy testów po angielsku.
 
 ## Zakres samodzielnych decyzji
 
@@ -28,7 +28,7 @@ Nierozstrzygniętych reguł (oznaczonych w CONCEPTS.md jako **otwarte**) nie wol
 
 Zakazane: force push, przepisywanie opublikowanej historii, usuwanie i przemianowywanie istniejących gałęzi. Nie nadpisuj niezacommitowanych zmian użytkownika; przed ich porządkowaniem zrób kopię poza repozytorium.
 
-Commity małe, jeden temat, z prefiksem `fix:`, `feat:`, `test:`, `docs:`, `chore:` lub `style:`. Opis rzeczowo mówi o zmianie; identyfikator zadania (np. `(E1.4)`) na końcu tytułu jest opcjonalny.
+Commity małe, jeden temat, z prefiksem `fix:`, `feat:`, `test:`, `docs:`, `chore:` lub `style:`. **Opis po prefiksie (tytuł i treść, także commitów scalających) piszemy po polsku**; prefiksy techniczne zostają po angielsku. Wcześniejszych commitów po angielsku nie przepisuj. Opis rzeczowo mówi o zmianie; identyfikator zadania (np. `(E1.4)`) na końcu tytułu jest opcjonalny.
 
 Bez stopki `Co-Authored-By` wskazującej Claude i bez innych informacji o użytym modelu AI w commitach, także gdy narzędzie dodaje je domyślnie. Istniejących commitów z taką stopką nie przepisuj.
 

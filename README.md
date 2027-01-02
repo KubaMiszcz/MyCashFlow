@@ -4,7 +4,7 @@ Autorska edukacyjna gra ekonomiczna o zarządzaniu budżetem domowym w polskich 
 
 Gracz ma zawód i marzenie, co miesiąc dostaje pensję i ponosi koszty, a co tydzień coś się dzieje: okazja, zakup albo niespodziewane zdarzenie. Celem nie jest maksymalizacja bogactwa, lecz świadome gospodarowanie pieniędzmi.
 
-**Stan:** wczesna wersja desktopowa **0.2.9**, w testach rozgrywki. Działa pełna partia: tydzień z kartą, kredyty z jednym limitem, bank, sprzedaż rzeczy i oferty odkupu, wykresy, bankructwo i realizacja marzenia, zapis i wznowienie, raport, gra na zmianę do 8 osób z turą na miesiąc, kwartał albo rok. Balans czeka na decyzje — zob. [audyt 0.2.6](AUDIT-MILESTONE-0.2.6.md) i [CHANGELOG.md](CHANGELOG.md).
+**Stan:** wczesna wersja desktopowa **0.2.10**, w testach rozgrywki. Działa pełna partia: tydzień z kartą, kredyty z jednym limitem, bank, sprzedaż rzeczy i oferty odkupu, wykresy, bankructwo i realizacja marzenia, zapis i wznowienie, raport, gra na zmianę do 8 osób z turą na miesiąc, kwartał albo rok. Balans czeka na decyzje — zob. [audyt 0.2.6](AUDIT-MILESTONE-0.2.6.md) i [CHANGELOG.md](CHANGELOG.md).
 
 ## Wymagania
 

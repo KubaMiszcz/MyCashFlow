@@ -4,6 +4,17 @@
 
 Brak zmian.
 
+## [0.2.10] — 2027-01-02
+
+Pierwszy etap redesignu funkcjonalnego (E1.7/E1.8), [6418]. Bez zmian w ekonomii, kartach i formacie zapisu.
+
+### Zmienione
+- Nawigacja jest niższa: jeden wiersz na komputerze, dwa na telefonie; imię gracza prowadzi do jego danych (PT28).
+- „Następny tydzień” jest pod planszą i zostaje na dole ekranu podczas przewijania; na telefonie po jego naciśnięciu plansza wraca na górę (PT28).
+- Panel gracza: dane obok zdjęcia, bilans i cel pod nim. Kolumna wartości w tabelach jest tak wąska, jak najdłuższa kwota (PT29).
+- Telefon: kafelki 2×2 z podsumowaniem, dotknięcie otwiera cały panel w oknie; niżej pełne panele w jednej kolumnie (PT30).
+- Przycisk zbiorczej sprzedaży to „Wyprzedaj majątek” (PT31).
+
 ## [0.2.9] — 2027-01-02
 
 Poprawki po playtestach, iteracja III [5834], [9276].
@@ -137,7 +148,7 @@ Gałąź `archive/pre-revival-0.2.5`, commit `a36aa11` (2022-02-05). Po nim na `
 
 Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu E1.1.
 
-**Priorytety (2027-01-02, po 0.2.9):** gra dla jednej osoby i hot-seat na jednym urządzeniu — oba są częścią gry. Handel między graczami i multiplayer sieciowy odłożone. Pełny redesign, Capacitor i Google Play to osobne etapy.
+**Priorytety (2027-01-02, po 0.2.10):** gra dla jednej osoby i hot-seat na jednym urządzeniu — oba są częścią gry. Handel między graczami i multiplayer sieciowy odłożone. Pełny redesign, Capacitor i Google Play to osobne etapy.
 
 | Etap | Zakres | Status |
 |---|---|---|
@@ -151,13 +162,13 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu E1.1
 | E1.5 | Rozgrywka solo do końca, zapis i historia operacji | zakończony |
 | E1.5a | Raport strategii finansowej | gotowy z wykresami; porównania — ewentualnie później |
 | E1.6 | Hot-seat i handel | hot-seat z wyborem długości tury (0.2.8); handel i gra sieciowa odłożone |
-| E1.7 | Redesign | do zrobienia |
-| E1.8 | Responsywność mobilna | poprawione usterki; pełne dopracowanie pozostaje |
+| E1.7 | Redesign | etap funkcjonalny układu planszy w 0.2.10; kolorystyka, ilustracje i identyfikacja — do zrobienia |
+| E1.8 | Responsywność mobilna | plansza gotowa na telefon (0.2.10); karty tygodnia, Bank i Raport do dopracowania |
 | E1.9 | Dystrybucja Android / Google Play | wykonalność oceniona ([MODERNIZATION.md](MODERNIZATION.md)) |
 | Epic II | Dodatkowy tryb i zdarzenia dla młodszych dzieci | odłożony |
 
 ## Następne kroki
-1. Kolejne playtesty właściciela (poprawki 0.2.9), potem próbna gra z młodzieżą.
+1. Kolejne playtesty właściciela (nowy układ 0.2.10, zwłaszcza na telefonie), potem próbna gra z młodzieżą.
 2. Ręczne wgranie builda na hosting i ustawienie nagłówków cache na serwerze ([README.md](README.md)) — robi właściciel.
 3. Decyzje D1–D10 i D15–D17.
 4. E1.7 redesign razem z E1.8; warto wcześniej rozstrzygnąć D10.
@@ -215,6 +226,7 @@ Odłożone z 0.2.7; na razie rozwiązaniem są skróty klawiaturowe.
 - Sumowanie list powtórzone w trzech miejscach.
 
 ## Do sprawdzenia
+- Karta tygodnia na małym telefonie: pięć kategorii zajmuje tyle miejsca, że przyciski karty są pod krawędzią ekranu.
 - Czy spłata i sprzedaż bez potwierdzenia nie prowadzą do przypadkowych kliknięć, zwłaszcza na telefonie.
 - Czy 1–3 oferty odkupu w roku to dobre tempo (ponad dwa razy więcej niż w 0.2.7).
 - Czy rok jako domyślna tura w hot-seat nie każe pozostałym czekać za długo.

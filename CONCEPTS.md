@@ -2,7 +2,7 @@
 
 Dokument opisuje reguły gry. Kod opisuje [ARCHITECTURE.md](ARCHITECTURE.md), pochodzenie kwot — [ECONOMY.md](ECONOMY.md). Będzie podstawą krótkiej instrukcji dla graczy.
 
-Punkty 1–9 są wdrożone w 0.2.9. Czego jeszcze nie ma, wymienia punkt 11. **Otwarte** = nierozstrzygnięte. Punkt 10 zbiera **decyzje robocze** przyjęte podczas wdrażania, które czekają na potwierdzenie.
+Punkty 1–9 są wdrożone w 0.2.10. Czego jeszcze nie ma, wymienia punkt 11. **Otwarte** = nierozstrzygnięte. Punkt 10 zbiera **decyzje robocze** przyjęte podczas wdrażania, które czekają na potwierdzenie.
 
 ## 1. Cel i odbiorcy
 Gra o zarządzaniu budżetem domowym w polskich realiach. Dla młodzieży około 10–15 lat i starszych graczy.
@@ -20,7 +20,8 @@ Zasady przewodnie:
 - Co miesiąc rozliczane są dochody, koszty stałe i kredyty.
 - Długość partii nie jest narzucona. Gra ma dawać informację zwrotną już po około 10 minutach.
 - Partię można przerwać i wznowić.
-- Następny tydzień można rozpocząć tylko z planszy gry — nie z ekranu danych gracza, banku, raportu ani pomocy.
+- Następny tydzień można rozpocząć tylko z planszy gry — nie z ekranu danych gracza, banku, raportu ani pomocy. Przycisk jest pod planszą i zostaje na dole ekranu podczas przewijania.
+- **Plansza** to cztery panele: gracz, wydatki, przychody, majątek. Na szerokim ekranie stoją obok siebie; na telefonie (poniżej 768 px) na górze są cztery kafelki 2×2 z najważniejszymi liczbami, a pod nimi całe panele w jednej kolumnie. Dotknięcie kafelka otwiera cały panel w oknie; działa w nim wszystko to samo.
 
 ### Klawiatura
 - **Spacja** — następny tydzień, gdy przycisk jest widoczny i aktywny i nie ma otwartego okna.
@@ -115,7 +116,7 @@ Wszystkie procenty odnoszą się do wartości, nie do ceny nabycia. Obraz kupion
 
 Partia zapisana w środku roku przed 0.2.8 dostaje tylko te terminy, które wypadają w pozostałej części roku. Liczby są w `game-settings.service.ts`.
 
-Rzeczy na sprzedaż mają na liście majątku pole wyboru. Przycisk pod listą sprzedaje zaznaczone (po 80% wartości, wszystkie albo żadną) od razu, bez potwierdzenia, i pokazuje, co i za ile poszło; napis na nim mówi, ile to będzie. Zaznaczenie należy do jednego gracza. Pojedynczą rzecz można też sprzedać z jej karty albo w Banku (tam po potwierdzeniu).
+Rzeczy na sprzedaż mają na liście majątku pole wyboru. Przycisk „Wyprzedaj majątek” pod listą sprzedaje zaznaczone (po 80% wartości, wszystkie albo żadną) od razu, bez potwierdzenia, i pokazuje, co i za ile poszło; napis na nim mówi, ile to będzie. Zaznaczenie należy do jednego gracza. Pojedynczą rzecz można też sprzedać z jej karty albo w Banku (tam po potwierdzeniu).
 
 ## 6. Praca
 - Gracz może stracić pracę na 1–3 miesiące (każda długość równie prawdopodobna). Nie dostaje pensji, ale płaci koszty i raty; inne dochody płyną.
@@ -136,7 +137,7 @@ Opcjonalny ekran dostępny w dowolnej chwili, dla zainteresowanych graczy, stars
 - Kto zbankrutuje, odpada, a reszta gra dalej. Wygrywa pierwsza osoba, która osiągnie marzenie. Gdy zbankrutują wszyscy, nie ma zwycięzcy.
 - **Odłożone:** handel między graczami i gra sieciowa.
 
-## 9. Pozostałe wartości w 0.2.9
+## 9. Pozostałe wartości w 0.2.10
 | Element | Wartość |
 |---|---|
 | Wiek na starcie | 20–50 lat |

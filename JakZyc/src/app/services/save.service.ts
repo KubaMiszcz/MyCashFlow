@@ -33,6 +33,8 @@ export class SaveService {
 
   /** Revision this window last read or wrote. */
   private revision = 0;
+  /** The text this window wrote last; while it is still stored, there is no need to read it again. */
+  private written: string | null = null;
 
   constructor(@Inject(GAME_STORAGE) private storage: Storage | null) { }
 
@@ -81,7 +83,10 @@ export class SaveService {
       }
 
       const stored = this.storage.getItem(SAVE_KEY);
-      const previous = this.parse(stored ?? '');
+      // a save holds the whole history, so parsing it before every write would grow with the game
+      const previous = stored !== null && stored === this.written
+        ? { version: SAVE_VERSION, revision: this.revision }
+        : this.parse(stored ?? '');
       if (!replace && stored !== null && previous?.revision !== this.revision) {
         return 'conflict';
       }
@@ -90,7 +95,9 @@ export class SaveService {
       }
 
       const revision = (previous?.revision ?? 0) + 1;
-      this.storage.setItem(SAVE_KEY, JSON.stringify({ ...game, version: SAVE_VERSION, revision }));
+      const text = JSON.stringify({ ...game, version: SAVE_VERSION, revision });
+      this.storage.setItem(SAVE_KEY, text);
+      this.written = text;
       this.revision = revision;
 
       return 'saved';

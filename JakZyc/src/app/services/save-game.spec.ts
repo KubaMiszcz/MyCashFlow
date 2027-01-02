@@ -165,6 +165,20 @@ describe('saving and resuming', () => {
     expect(game.totalExpenses$.value).toBe(-player.job.salary / 2); // a freshly drawn character
   });
 
+  it('should notice another window also after having saved itself', () => {
+    const storage = new MemoryStorage();
+    const first = open(storage);
+    playTurns(first, 2);
+    const second = open(storage);
+    playTurns(second, 1);
+    const saved = storage.getItem(SAVE_KEY);
+
+    playTurns(first, 1);
+
+    expect(first.saveProblem$.value).toBe('conflict');
+    expect(storage.getItem(SAVE_KEY)).toBe(saved);
+  });
+
   it('should record the operations that actually happened', () => {
     const game = open(new MemoryStorage());
     playCard(game, TV); // a loan

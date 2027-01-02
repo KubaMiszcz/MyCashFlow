@@ -6,28 +6,44 @@ Skąd wzięły się liczby w grze i jak je przeliczyć ponownie. Same reguły op
 
 ## Pensje
 
+### Co jest sprawdzone, a co nie (stan 2027-01-02)
+
+| Element | Stan |
+|---|---|
+| Mediany brutto z października 2024 r. | **niesprawdzone u źródła** — z opracowań wtórnych |
+| Przypisanie zawodów do grup klasyfikacji | sprawdzone w urzędowym tekście [KZiS, Dz.U. 2018 poz. 227](https://api.sejm.gov.pl/eli/acts/DU/2018/227/text.html); dwie rozbieżności opisane niżej |
+| Płaca minimalna 2027 (4950 zł brutto) | [rozporządzenie, Dz.U. 2026 poz. 1213](https://eli.gov.pl/eli/DU/2026/1213/ogl/pol) |
+| Przeliczenie na 2027 r. i na rękę | przeliczone ponownie, wszystkie 13 kwot się zgadza |
+
 ### Źródło i przeliczenie
 
-1. Mediany wynagrodzeń brutto z badania GUS [„Struktura wynagrodzeń według zawodów za październik 2024”](https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/struktura-wynagrodzen-wedlug-zawodow-za-pazdziernik-2024-r-). Strona GUS nie odpowiadała podczas prac (błąd 503), więc wartości pochodzą z opracowań, które na nie się powołują: [zarobkistatystyki.pl](https://zarobkistatystyki.pl/analizy/top-100-zawodow-2024) i [finwire.pl](https://finwire.pl/zarobki/zawody). **Nie zostały sprawdzone u źródła.**
-2. Przeliczenie na 2027 r.: `brutto 2027 = brutto 2024 × 4950 / 4300` (płaca minimalna [na 2027 r.](https://www.pit.pl/aktualnosci/placa-minimalna-2027-ostatecznie-ustalona-tyle-wyniesie-najnizsza-krajowa) do płacy minimalnej z października 2024 r.).
-3. Na rękę, dla typowej umowy o pracę: wiek powyżej 26 lat, bez PPK, składki pracownika 13,71%, zdrowotna 9% od (brutto − składki), PIT 12% (32% powyżej 120 000 zł rocznie), koszty uzyskania 250 zł i kwota zmniejszająca 300 zł miesięcznie, średnia z roku. Zapowiadana zmiana progów PIT na 2027 r. [została zawetowana](https://inwestowanie.edu.pl/artykuly/pit-2027-nowe-progi/), więc przyjęto 12% / 32% i próg 120 000 zł.
+1. Mediany wynagrodzeń brutto z badania GUS [„Struktura wynagrodzeń według zawodów za październik 2024”](https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/struktura-wynagrodzen-wedlug-zawodow-za-pazdziernik-2024-r-,4,12.html) (publikacja z 10.02.2026). Serwisy GUS (`stat.gov.pl`, `bdl.stat.gov.pl`) odpowiadały błędem 503 zarówno przy wdrażaniu, jak i przy audycie, więc wartości pochodzą z [zarobkistatystyki.pl](https://zarobkistatystyki.pl/analizy/top-100-zawodow-2024), który powołuje się na tablicę 13 tej publikacji. To jedno źródło wtórne — **nie traktować tych liczb jako potwierdzonych statystyk**.
+2. Przeliczenie na 2027 r.: `brutto 2027 = brutto 2024 × 4950 / 4300` (płaca minimalna na 2027 r. do płacy minimalnej z października 2024 r.).
+3. Na rękę, dla typowej umowy o pracę: wiek powyżej 26 lat, bez PPK, składki pracownika 13,71%, zdrowotna 9% od (brutto − składki), PIT 12% (32% powyżej 120 000 zł rocznie), koszty uzyskania 250 zł i kwota zmniejszająca 300 zł miesięcznie, średnia z roku. Zapowiadana zmiana progów PIT na 2027 r. [została zawetowana](https://inwestowanie.edu.pl/artykuly/pit-2027-nowe-progi/) (źródło wtórne), więc przyjęto 12% / 32% i próg 120 000 zł.
 4. Zaokrąglenie do 100 zł. Składki pracodawcy nie są odejmowane — pensja w grze to przelew na konto.
 
-| Zawód w grze | Grupa GUS (KZiS) | Mediana brutto X 2024 | Brutto 2027 | Na rękę w grze |
+| Zawód w grze | Grupa użyta w grze | Mediana brutto X 2024 | Brutto 2027 | Na rękę w grze |
 |---|---|---:|---:|---:|
-| Dozorca w sklepie | 541 pracownicy ochrony | 4674 | 5381 | 4000 |
-| Kasjer w supermarkecie | 523 kasjerzy | 5064 | 5829 | 4300 |
-| Sprzedawca w sklepie | 522 sprzedawcy sklepowi | 5073 | 5840 | 4300 |
-| Listonosz | brak osobnej grupy — **szacunek** | — | 5600 | 4100 |
-| Magazynier | 933 magazyn | 6000 | 6907 | 5000 |
+| Dozorca w sklepie | 541 pracownicy usług ochrony ⚠ | 4674 | 5381 | 4000 |
+| Kasjer w supermarkecie | 523 kasjerzy i sprzedawcy biletów | 5064 | 5829 | 4300 |
+| Sprzedawca w sklepie | 522 pracownicy sprzedaży w sklepach | 5073 | 5840 | 4300 |
+| Listonosz | **szacunek** (zob. niżej) | — | 5600 | 4100 |
+| Magazynier | 933 proste prace magazynowe ⚠ | 6000 | 6907 | 5000 |
 | Kierowca ciężarówki | 833 kierowcy ciężarówek i autobusów | 7316 | 8422 | 6100 |
-| Architekt | 216 architekci | 7802 | 8981 | 6500 |
+| Architekt | 216 architekci, geodeci i projektanci | 7802 | 8981 | 6500 |
 | Nauczyciel matematyki | 233 nauczyciele szkół ponadpodstawowych | 9447 | 10875 | 7700 |
 | Inżynier budownictwa | 214 inżynierowie | 9728 | 11199 | 8000 |
 | Pielęgniarka | 222 pielęgniarki | 10651 | 12261 | 8600 |
 | Inżynier automatyk | 215 inżynierowie elektrotechnologii | 11478 | 13213 | 9100 |
 | Lekarz | 221 lekarze | 15451 | 17787 | 11400 |
-| Dyrektor firmy | 112 dyrektorzy generalni | 18230 | 20986 | 13100 |
+| Dyrektor firmy | 112 dyrektorzy generalni i zarządzający | 18230 | 20986 | 13100 |
+
+### Rozbieżności z klasyfikacją — do decyzji właściciela
+
+- **Magazynier** ma w KZiS kod 432103, czyli grupę 432 (mediana 6240 zł → ok. 5200 zł na rękę), a gra bierze grupę 933 (prace proste). Albo zmienić pensję na 5200, albo nazwę na „Pracownik magazynu”.
+- **Dozorca** (962902) należy do grupy 962 (prace proste), a gra bierze ochronę (541; tam „pracownik ochrony fizycznej”, 541307). Albo zmienić nazwę na „Ochroniarz w sklepie”, albo sprawdzić medianę grupy 962.
+- **Listonosz** (441203) należy do grupy 441 „pozostali pracownicy obsługi biura” (6531 zł → ok. 5500 zł na rękę), ale to grupa bardzo mieszana, więc zostaje ostrożniejszy szacunek 4100 zł.
+- **Inżynier automatyk** może być w grupie 215 („elektryk automatyk”, 215104 — tak jest w grze) albo 214 („automatyki i robotyki”, 214903).
 
 Postaci mogą mieć wieloletnie doświadczenie; systemu kariery nie ma.
 

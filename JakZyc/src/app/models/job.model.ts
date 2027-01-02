@@ -7,8 +7,9 @@ export interface IJob {
   salary: number;
 }
 
-// Estimates for the game, not official 2027 statistics: GUS medians for October 2024 scaled by the
-// minimum wage (4950 / 4300) and turned into take-home pay. See ECONOMY.md before changing them.
+// Estimates for the game, not official 2027 statistics: medians for October 2024 as quoted from GUS by a
+// secondary source (not verified at GUS), scaled by the minimum wage (4950 / 4300) and turned into
+// take-home pay. See ECONOMY.md before changing them.
 export const JOBS_LIST: ReadonlyArray<Readonly<IJob>> = deepFreeze<IJob[]>([
   { id: 1, name: 'Dozorca w sklepie', salary: 4000 },
   { id: 4, name: 'Kasjer w supermarkecie', salary: 4300 },

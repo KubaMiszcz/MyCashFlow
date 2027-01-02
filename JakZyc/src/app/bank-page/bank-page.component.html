@@ -93,6 +93,11 @@
                 <div>
                   <div class="text-bold">{{asset.name}}</div>
                   <div class="small">Wartość {{asset.value | plnPipe}}</div>
+                  @if (flow(player, asset); as monthly) {
+                    <div class="small flow" [class.text-red]="monthly < 0">
+                      {{monthly > 0 ? 'przynosi' : 'kosztuje'}} {{(monthly > 0 ? monthly : -monthly) | plnPipe}} miesięcznie
+                    </div>
+                  }
                 </div>
                 @if (asset.unsellable) {
                   <span class="small text-muted">nie do sprzedania</span>

@@ -51,6 +51,11 @@ export const netWorth = (player: IPlayer) => player.totalCash + assetsValue(play
  */
 export const dreamFunds = (player: IPlayer) => player.totalCash - outstandingPrincipal(player);
 
+/** What a thing brings (above zero) or costs (below) every month. */
+export const assetFlow = (player: IPlayer, assetId: number) => [...player.incomes, ...player.expenses]
+  .filter(item => item.assetId === assetId)
+  .reduce((total, item) => total + item.value, 0);
+
 /** What would be left after selling everything and repaying the loans. */
 export const liquidationValue = (player: IPlayer, saleShare: number) =>
   player.totalCash + saleValueOfAll(player, saleShare) - outstandingPrincipal(player);

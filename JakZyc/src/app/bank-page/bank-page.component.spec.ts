@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PlnPipePipe } from '../pipes/pln.pipe';
 import { GameService } from '../services/game.service';
 import { createGame, loans, openCard, playCard, playTurns, setSalary } from '../testing/game-test-setup';
-import { FEE, GIFT } from '../testing/test-cards';
+import { CAR, FEE, GIFT, STUDIO } from '../testing/test-cards';
 import { BankPageComponent } from './bank-page.component';
 
 describe('bank page', () => {
@@ -74,6 +74,18 @@ describe('bank page', () => {
 
     expect(game.player$.value.assets).toEqual([]);
     expect(game.player$.value.totalCash).toBe(2800);
+  });
+
+  it('should say what each thing brings or costs every month, before it is sold', () => {
+    playCard(game, { ...STUDIO, value: 1500 }); // earns 1500 a month
+    playCard(game, CAR); // costs 500 a month
+    playCard(game, GIFT);
+    fixture.detectChanges();
+
+    const flows = Array.from(page().querySelectorAll('.asset'))
+      .map(asset => asset.querySelector('.flow')?.textContent!.replace(/\s+/g, ' ').trim());
+
+    expect(flows).toEqual(['przynosi 1500 PLN miesięcznie', 'kosztuje 500 PLN miesięcznie', undefined]);
   });
 
   it('should say how much is missing and what selling everything would bring', () => {

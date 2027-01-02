@@ -22,6 +22,7 @@
 - Po wypłacie, po której trzeba coś sprzedać, nie ma zwykłej karty: obowiązkowy koszt mógł ogłosić bankructwo, zanim gracz mógł cokolwiek sprzedać. Bank i plansza mówią, ile brakuje.
 - Karta obowiązkowa ma znaczek „bez możliwości odmowy” także wtedy, gdy kosztuje dopiero później (subskrypcje, utrata pracy).
 - Marzenie wybrane z listy przetrwa przeładowanie, postać nie zostaje bez imienia, a opuszczone ekrany przestają śledzić stan gry.
+- Bank pokazuje przy każdej rzeczy, ile co miesiąc przynosi albo kosztuje, zanim się ją sprzeda.
 
 ### Naprawione
 - Napis o wypłacie mieści się na pasku, nagłówki okien zawijają długie tytuły, pola własnego celu nie są ucięte na telefonie.

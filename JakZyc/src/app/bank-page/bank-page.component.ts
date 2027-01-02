@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, DoCheck, inject } from '@angular/core';
 
-import { assetsValue, loansOf, netWorth, outstandingPrincipal, regularIncome, saleValueOfAll } from '../finance/balance';
+import { assetFlow, assetsValue, loansOf, netWorth, outstandingPrincipal, regularIncome, saleValueOfAll } from '../finance/balance';
 import { ILoanQuote } from '../finance/loan';
 import { IIncome } from '../models/income.model';
 import { IPlayer } from '../models/player.model';
@@ -62,6 +62,10 @@ export class BankPageComponent implements DoCheck {
 
   loans(player: IPlayer) {
     return loansOf(player);
+  }
+
+  flow(player: IPlayer, asset: IIncome) {
+    return assetFlow(player, asset.assetId!);
   }
 
   salePrice(asset: IIncome) {

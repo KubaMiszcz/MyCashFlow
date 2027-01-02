@@ -34,7 +34,7 @@
         @if (currentEvent) {
           <div class="card-body m-0 p-0" [ngClass]="{ 'blur-event-card' : !eventPickingFinished} ">
             <app-event-card [event]="currentEvent" [plan]="plan" [quote]="quote" [cash]="cash"
-                            [disabled]="!eventPickingFinished" (result)="onDialogClose($event)"
+                            [disabled]="!eventPickingFinished" [saleShare]="saleShare" (result)="onDialogClose($event)"
                             [cardLoan]="cardLoan" [quoteCardLoan]="quoteCardLoan" (borrow)="onBorrow($event)"></app-event-card>
           </div>
         }

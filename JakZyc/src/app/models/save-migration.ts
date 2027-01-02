@@ -23,6 +23,16 @@ export function migrateFromVersion1(save: any): ISaveGame {
   return { ...save, version: 2, handover: null };
 }
 
+/**
+ * Reads a version 2 save (0.2.6). Money, loans, things and the open card stay as they are; what was
+ * paid for things and how debt and net worth went in the past is not known and is not made up.
+ */
+export function migrateFromVersion2(save: any): ISaveGame {
+  save.seats.forEach((seat: any) => seat.player.seenCards = {});
+
+  return { ...save, version: 3 };
+}
+
 function migratePlayer(player: IPlayer): void {
   player.expenses.filter(e => e.type === IncomeTypeEnum.Loan).forEach(loan => {
     loan.name = loan.name.replace(/\s*\(\d+(mcy|mce|mc)\)$/, '');

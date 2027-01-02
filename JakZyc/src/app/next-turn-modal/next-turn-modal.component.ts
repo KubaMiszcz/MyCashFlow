@@ -150,6 +150,10 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
     }
   }
 
+  get saleShare() {
+    return this.gameService.settings.saleShare;
+  }
+
   readonly quoteCardLoan = (amount: number) => this.gameService.quoteCardLoan(amount);
 
   /** The money arrives; the same card waits for its decision. */

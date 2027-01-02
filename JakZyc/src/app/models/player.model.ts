@@ -4,6 +4,12 @@ import { IHistoryEntry } from './history.model';
 import { IIncome } from './income.model';
 import { IJob } from './job.model';
 
+export interface IAppraisal {
+  name: string;
+  paid: number;
+  value: number;
+}
+
 export type PlayerStatus = 'playing' | 'won' | 'bankrupt';
 
 export interface IPlayer {
@@ -32,6 +38,10 @@ export interface IPlayer {
   insolvent: boolean;
   /** Turn in which each card last took effect, by card id. */
   takenCards: { [id: number]: number };
+  /** Turn in which each card was last shown, by card id. */
+  seenCards: { [id: number]: number };
+  /** What the thing bought or received this week turned out to be worth; gone with the next week. */
+  appraisal?: IAppraisal | null;
 }
 
 
@@ -54,5 +64,6 @@ export function createEmptyPlayer(): IPlayer {
     unemployedPaydays: 0,
     insolvent: false,
     takenCards: {},
+    seenCards: {},
   };
 }

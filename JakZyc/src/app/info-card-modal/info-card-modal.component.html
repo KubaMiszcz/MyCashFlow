@@ -39,7 +39,11 @@
               <p class="text-end">Potrwa jeszcze {{item?.duration}} mies.</p>
             }
             <div class="col d-flex justify-content-end">
-              <p class="event-value">Wartość: {{eventInfo?.value | plnPipe}}</p>
+              <p class="event-value">Wartość: {{eventInfo?.value | plnPipe}}
+                @if (item?.paid !== undefined) {
+                  <small class="d-block text-muted paid">{{item!.paid ? 'Kupione za ' + item!.paid + ' PLN' : 'Z prezentu'}}</small>
+                }
+              </p>
             </div>
           }
         </div>

@@ -122,7 +122,10 @@
               <div class="asset d-flex flex-wrap align-items-center justify-content-between border-bottom pb-2 mb-2">
                 <div>
                   <div class="text-bold">{{asset.name}}</div>
-                  <div class="small">Wartość {{asset.value | plnPipe}}</div>
+                  <div class="small">
+                    Wartość {{asset.value | plnPipe}}
+                    @if (asset.paid !== undefined) { <span class="paid">· {{asset.paid ? 'kupione za ' + asset.paid + ' PLN' : 'z prezentu'}}</span> }
+                  </div>
                   @if (flow(player, asset); as monthly) {
                     <div class="small flow" [class.text-red]="monthly < 0">
                       {{monthly > 0 ? 'przynosi' : 'kosztuje'}} {{(monthly > 0 ? monthly : -monthly) | plnPipe}} miesięcznie
@@ -141,7 +144,8 @@
             } @empty {
               <p class="mb-0">Nie masz rzeczy na sprzedaż.</p>
             }
-            <p class="small text-muted mb-0">Sprzedaż to 80% wartości. Dochód lub koszt związany z rzeczą znika, ale kredyt na nią zostaje.</p>
+            <p class="small text-muted mb-0">Sprzedaż w banku to 80% wartości. Czasem trafia się kupiec z lepszą ofertą (90–140% wartości) — jako karta w trakcie tygodnia.
+              Dochód lub koszt związany z rzeczą znika, ale kredyt na nią zostaje.</p>
           </div>
         </div>
 

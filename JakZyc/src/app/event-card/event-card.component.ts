@@ -23,6 +23,8 @@ export class EventCardComponent {
   @Input() plan: ICardPlan | null = null;
   /** Terms of the loan in the plan, if there is one. */
   @Input() quote: ILoanQuote | null = null;
+  /** Share of the value a quick sale gives. */
+  @Input() saleShare = 0.8;
   /** Money on the account before the decision. */
   @Input() cash = 0;
   @Input() disabled = false;
@@ -59,6 +61,9 @@ export class EventCardComponent {
 
   /** What the big figure on the card stands for. */
   get amountLabel(): string {
+    if (this.event.effect === 'buyback') {
+      return 'Oferta';
+    }
     if (this.event.asset && this.event.type === EventTypeEnum.Event) {
       return 'Dostajesz rzecz o wartości';
     }
@@ -69,6 +74,11 @@ export class EventCardComponent {
     return 'Cena';
   }
 
+  /** What the bank would give for an item somebody offers to buy. */
+  get quickSale(): number {
+    return Math.round(this.event.assetValue! * this.saleShare);
+  }
+
   get price(): number {
     return this.event.asset && this.event.type === EventTypeEnum.Event
       ? this.event.assetValue!
@@ -76,6 +86,9 @@ export class EventCardComponent {
   }
 
   get acceptLabel(): string {
+    if (this.event.effect === 'buyback') {
+      return 'Sprzedaję';
+    }
     const paying = this.event.isRejectable && (this.plan?.cost ?? 0) > 0;
     if (paying) {
       // a trip or a concert is paid for, not "bought"

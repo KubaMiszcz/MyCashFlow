@@ -70,6 +70,11 @@ export class GameOverlayComponent implements DoCheck {
     }
   }
 
+  /** What the player who has just finished now owns, if its value was revealed. */
+  appraisalOf(seat: number) {
+    return this.gameService.players[seat]?.appraisal;
+  }
+
   takeOver() {
     this.gameService.confirmHandover();
   }

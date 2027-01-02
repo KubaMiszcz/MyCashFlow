@@ -3,7 +3,7 @@ import { IJob } from './job.model';
 import { IPlayer } from './player.model';
 
 /** Raise it whenever the saved shape changes, and teach `save-migration.ts` to read the older one. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface ISeat {
   player: IPlayer;
@@ -46,7 +46,7 @@ const isBasicPlayer = (p: any): boolean => isObject(p)
 const isPlayer = (p: any): boolean => isBasicPlayer(p)
   && ['playing', 'won', 'bankrupt'].includes(p.status)
   && isNumber(p.assetsAcquired) && isNumber(p.unemployedPaydays)
-  && typeof p.insolvent === 'boolean' && isObject(p.takenCards)
+  && typeof p.insolvent === 'boolean' && isObject(p.takenCards) && isObject(p.seenCards)
   && p.expenses.every((e: any) => e.type !== 'Kredyt' || (isNumber(e.principal) && isNumber(e.rate) && isNumber(e.duration)));
 
 /** The parts of a save that did not change between versions. */

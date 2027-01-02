@@ -92,7 +92,7 @@ describe('saves written before the new economy', () => {
     game.finishTurn(DialogResultEnum.Reject);
 
     expect(storage.getItem(OLD_SAVE_BACKUP_KEY)).toBe(original);
-    expect(JSON.parse(storage.getItem(SAVE_KEY)!).version).toBe(2);
+    expect(JSON.parse(storage.getItem(SAVE_KEY)!).version).toBe(3);
     expect(open(storage, false).game.loadedOldSave).toBe(false);
   });
 });

@@ -24,10 +24,11 @@ export const monthlyInstalments = (player: IPlayer) => sum(loansOf(player), loan
 
 /**
  * The income the credit limit is based on: the usual salary (also during a short unemployment, a
- * deliberate simplification) and the other monthly incomes. One-off receipts do not count.
+ * deliberate simplification) and the other lasting monthly incomes. One-off receipts and incomes for
+ * a while do not count.
  */
-export const regularIncome = (player: IPlayer) =>
-  player.job.salary + sum(player.incomes.filter(i => i.relatedEventId !== SALARY_EVENT_ID));
+export const regularIncome = (player: IPlayer) => player.job.salary
+  + sum(player.incomes.filter(i => i.relatedEventId !== SALARY_EVENT_ID && i.duration === undefined));
 
 export const assetsValue = (player: IPlayer) => sum(player.assets.filter(a => !a.unsellable));
 

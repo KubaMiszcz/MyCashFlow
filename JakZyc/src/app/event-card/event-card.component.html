@@ -20,6 +20,13 @@
               <p class="mx-3">{{event.description}}</p>
             </div>
 
+            @if (event.effect === 'buyback') {
+              <p class="text-end text-muted small mb-1 buyback-facts">
+                Wartość: {{event.assetValue! | plnPipe}} · szybka sprzedaż w banku: {{quickSale | plnPipe}}
+                @if (event.paid !== undefined) { <span>· {{event.paid ? 'kupione za ' + event.paid + ' PLN' : 'z prezentu'}}</span> }
+              </p>
+              <p class="text-end text-muted small mb-1">Dochód lub koszt tej rzeczy zniknie; kredyt na nią zostaje.</p>
+            }
             @if (price) {
               <div class="d-flex justify-content-end">
                 <p class="event-value mb-1">{{amountLabel}}: {{price | plnPipe}}</p>
@@ -28,7 +35,7 @@
             @if (event.monthlyProfit) {
               <p class="text-end mb-1" [class.text-red]="event.monthlyProfit < 0">
                 Co miesiąc: {{event.monthlyProfit > 0 ? '+' : ''}}{{event.monthlyProfit | plnPipe}}
-                @if (event.months) { <span>przez {{event.months}} mies.</span> }
+                @if (event.months) { <span> przez {{event.months}} mies.</span> }
               </p>
             }
             @if (event.effect === 'jobLoss') {

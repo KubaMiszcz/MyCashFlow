@@ -8,6 +8,9 @@ export interface IHistoryEntry {
   label: string;
   cashChange: number;
   cashAfter: number;
+  /** Capital owed and net worth after it; absent in entries written before 0.2.7. */
+  debtAfter?: number;
+  netWorthAfter?: number;
   /** Cards only: whether the card took effect. */
   accepted?: boolean;
   /** Cards and loans: the monthly instalment of the contract signed (negative). */

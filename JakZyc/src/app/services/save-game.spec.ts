@@ -186,16 +186,17 @@ describe('saving and resuming', () => {
     playTurns(game, 2); // the second one is a payday
     game.payOffLoan(1);
 
-    const history = game.player$.value.history.filter(e => e.kind !== 'card' || e.label !== 'Złota moneta od znajomego');
+    // the cards of the two weeks that only let time pass are left out
+    const history = game.player$.value.history.filter(e => e.kind !== 'card' || e.turn <= 2);
 
     expect(history).toEqual([
-      { turn: 1, kind: 'card', label: 'Telewizor na raty', accepted: true, cashChange: 0, cashAfter: 1600, instalment: -339 },
-      { turn: 2, kind: 'card', label: 'Rower od sąsiada', accepted: false, cashChange: 0, cashAfter: 1600 },
+      { turn: 1, kind: 'card', label: 'Telewizor na raty', accepted: true, cashChange: 0, cashAfter: 1600, instalment: -339, debtAfter: 1000, netWorthAfter: 1600 },
+      { turn: 2, kind: 'card', label: 'Rower od sąsiada', accepted: false, cashChange: 0, cashAfter: 1600, debtAfter: 1000, netWorthAfter: 1600 },
       {
         turn: 4, kind: 'payday', label: 'Wypłata i opłaty', incomes: 1600, expenses: -1139, instalments: -339, interest: 8,
-        withoutSalary: false, cashChange: 461, cashAfter: 2061,
+        withoutSalary: false, cashChange: 461, cashAfter: 2061, debtAfter: 669, netWorthAfter: 2392,
       },
-      { turn: 4, kind: 'payoff', label: 'Kredyt na zakupy: Telewizor na raty', cashChange: -669, cashAfter: 1392 },
+      { turn: 4, kind: 'payoff', label: 'Kredyt na zakupy: Telewizor na raty', cashChange: -669, cashAfter: 1392, debtAfter: 0, netWorthAfter: 2392 },
     ]);
   });
 });

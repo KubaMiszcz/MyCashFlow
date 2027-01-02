@@ -2,9 +2,10 @@ import { EventEmitter, Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 import {
-  availableCredit, creditLimit, dreamFunds, loansOf, monthlyExpenses, monthlyIncome, saleValue, saleValueOfAll,
+  availableCredit, creditLimit, dreamFunds, loansOf, monthlyExpenses, monthlyIncome, netWorth, outstandingPrincipal,
+  saleValue, saleValueOfAll,
 } from '../finance/balance';
-import { ICardPlan, planPayment } from '../finance/card-payment';
+import { costOf, ICardPlan, planPayment } from '../finance/card-payment';
 import { drawCard } from '../finance/deck';
 import { afterPrepayment, ILoanQuote, quoteLoan } from '../finance/loan';
 import { settleMonth } from '../finance/settlement';
@@ -151,6 +152,7 @@ export class GameService {
 
     this.keepFormValuesUsable(player);
     player.turnsPlayed++;
+    player.appraisal = null;
     this.increasePlayerAge(player);
 
     if (player.age.day === 1) {
@@ -169,6 +171,9 @@ export class GameService {
 
     this.publish(player);
     const event = this.cardOfTheWeek(player);
+    if (event.id > 0) {
+      player.seenCards[event.id] = player.turnsPlayed;
+    }
 
     this.currentEvent$.next(event);
     this.save(); // time, payday and the card are stored together, so a reload repeats none of them
@@ -179,7 +184,12 @@ export class GameService {
 
   /** How the open card would be paid for; the screens show it before the decision. */
   cardPlan(): ICardPlan {
-    return planPayment(this.player$.value, this.currentEvent$.value, this.settings.credit);
+    const card = this.currentEvent$.value;
+    const plan = planPayment(this.player$.value, card, this.settings.credit);
+    // an offer to buy needs the thing to be still there
+    const gone = card.effect === 'buyback' && !this.player$.value.assets.some(a => a.assetId === card.assetId);
+
+    return gone ? { ...plan, possible: false } : plan;
   }
 
   /**
@@ -204,8 +214,10 @@ export class GameService {
     const cashBefore = player.totalCash;
     const loan = accepted ? this.applyCard(player, card, plan) : undefined;
 
-    const entry: Omit<IHistoryEntry, 'turn' | 'cashAfter'> =
-      { kind: 'card', label: card.name, accepted, cashChange: player.totalCash - cashBefore };
+    // an accepted offer to buy is a sale, whatever brought it
+    const kind = accepted && card.effect === 'buyback' ? 'sale' : 'card';
+    const entry: Omit<IHistoryEntry, 'turn' | 'cashAfter' | 'debtAfter' | 'netWorthAfter'> =
+      { kind, label: card.name, accepted, cashChange: player.totalCash - cashBefore };
     if (loan) {
       entry.instalment = loan.value;
     }
@@ -363,9 +375,7 @@ export class GameService {
 
     const price = this.getSalePrice(asset);
     player.totalCash += price;
-    player.assets = player.assets.filter(a => a !== asset);
-    player.incomes = player.incomes.filter(i => i.assetId !== assetId);
-    player.expenses = player.expenses.filter(e => e.assetId !== assetId);
+    this.removeAsset(player, assetId);
     this.record(player, { kind: 'sale', label: asset.name, cashChange: price });
     this.afterMoneyOperation(player);
 
@@ -442,6 +452,13 @@ export class GameService {
   /////////////////////                    /////////////////////////
   //////////////////////////////////////////////////////////////////
 
+  /** The item goes, with its monthly income or upkeep; a loan taken to buy it stays. */
+  private removeAsset(player: IPlayer, assetId: number) {
+    player.assets = player.assets.filter(a => a.assetId !== assetId);
+    player.incomes = player.incomes.filter(i => i.assetId !== assetId);
+    player.expenses = player.expenses.filter(e => e.assetId !== assetId);
+  }
+
   /** Returns the loan signed for the card, if any. */
   private applyCard(player: IPlayer, card: IEvent, plan: ICardPlan): IIncome | undefined {
     if (card.id > 0) {
@@ -459,12 +476,22 @@ export class GameService {
       player.unemployedPaydays = card.months!;
     }
 
+    if (card.effect === 'buyback') {
+      this.removeAsset(player, card.assetId!);
+    }
+
     if (card.effect === 'subscription') {
       player.expenses.push({
         ...this.createItem(card, card.name, card.monthlyProfit!),
         type: IncomeTypeEnum.Subscription,
         duration: card.months,
       });
+
+      return loan;
+    }
+
+    if (card.effect === 'contract') {
+      player.incomes.push({ ...this.createItem(card, card.name, card.monthlyProfit!), duration: card.months });
 
       return loan;
     }
@@ -490,8 +517,13 @@ export class GameService {
     const value = card.valueOutcomes
       ? card.valueOutcomes[this.randomService.random(card.valueOutcomes.length - 1)]
       : card.assetValue ?? card.value;
-    const asset = { ...this.createItem(card, card.name, value), assetId: ++player.assetsAcquired };
+    const paid = costOf(card);
+    const asset = { ...this.createItem(card, card.name, value), assetId: ++player.assetsAcquired, paid };
     player.assets.push(asset);
+    if (card.valueOutcomes) {
+      // the real value was unknown until now
+      player.appraisal = { name: card.name, paid, value };
+    }
 
     return asset;
   }
@@ -643,8 +675,11 @@ export class GameService {
     }
   }
 
-  private record(player: IPlayer, entry: Omit<IHistoryEntry, 'turn' | 'cashAfter'>) {
-    player.history.push({ ...entry, turn: player.turnsPlayed, cashAfter: player.totalCash });
+  private record(player: IPlayer, entry: Omit<IHistoryEntry, 'turn' | 'cashAfter' | 'debtAfter' | 'netWorthAfter'>) {
+    player.history.push({
+      ...entry, turn: player.turnsPlayed, cashAfter: player.totalCash,
+      debtAfter: outstandingPrincipal(player), netWorthAfter: netWorth(player),
+    });
   }
 
   private setUpNewGame(playerCount = 1) {
@@ -725,7 +760,8 @@ export class GameService {
   }
 
   private drawEvent(player: IPlayer): IEvent {
-    return drawCard(this.eventList, EVENT_TYPES_LIST, player, (from, to) => this.randomService.random(from, to));
+    return drawCard(this.eventList, EVENT_TYPES_LIST, player, (from, to) => this.randomService.random(from, to),
+      { repeatGap: this.settings.cardRepeatGap, buyback: this.settings.buyback });
   }
 
   private getBirthDayEvent(): IEvent {

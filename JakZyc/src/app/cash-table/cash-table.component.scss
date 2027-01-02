@@ -18,6 +18,20 @@
 
 
 
+      // wide and as high as the row, so that a finger hits it
+      .pick {
+        display: flex;
+        flex: 0 0 2rem;
+        align-self: stretch;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.25rem;
+
+        input {
+          margin: 0;
+        }
+      }
+
       .income-icons-panel {
         display: flex;
         align-content: flex-start;

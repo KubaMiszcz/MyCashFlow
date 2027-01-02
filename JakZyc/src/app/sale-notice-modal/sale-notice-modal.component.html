@@ -1,0 +1,36 @@
+<ng-template #nothingSelected let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title" id="nothing-selected-title">Sprzedaż majątku</h5>
+    <button type="button" class="btn-close ms-auto" aria-label="Zamknij" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body d-flex align-items-center gap-3">
+    <i class="fa fa-question-circle fa-3x text-primary" aria-hidden="true"></i>
+    <p class="mb-0">Zaznacz elementy do sprzedania na karcie majątku i kliknij Sprzedaj</p>
+  </div>
+  <div class="modal-footer p-2">
+    <button type="button" class="btn btn-outline-success ok" ngbAutofocus (click)="modal.close()">OK</button>
+  </div>
+</ng-template>
+
+<ng-template #summary let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title" id="sold-title">Sprzedane</h5>
+    <button type="button" class="btn-close ms-auto" aria-label="Zamknij" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <ul class="list-group list-group-flush mb-2 sold">
+      @for (thing of sold; track $index) {
+        <li class="list-group-item d-flex justify-content-between gap-3 px-0">
+          <span>{{thing.name}}</span><span class="text-nowrap">{{thing.price | plnPipe}}</span>
+        </li>
+      }
+    </ul>
+    <div class="d-flex justify-content-between gap-3 total">
+      <strong>Otrzymujesz</strong><strong class="text-nowrap">{{total | plnPipe}}</strong>
+    </div>
+    <small class="d-block text-muted">Kredyty zostają do spłaty.</small>
+  </div>
+  <div class="modal-footer p-2">
+    <button type="button" class="btn btn-outline-success ok" ngbAutofocus (click)="modal.close()">OK</button>
+  </div>
+</ng-template>

@@ -30,7 +30,10 @@
                         [totalAmount]="totalAssets"
                         [forSale]="true"
                         [canSell]="canSell"
-                        (sellMany)="sellAssetsModal.open()"
+                        [selected]="selected"
+                        [selectedPrice]="selectedPrice"
+                        (pick)="onPick($event)"
+                        (sellSelected)="sellSelected()"
                         (rowClick)="onIncomeClick($event)"></app-cash-table>
       </div>
 
@@ -43,4 +46,4 @@
   </div>
 </div>
 
-<app-sell-assets-modal #sellAssetsModal></app-sell-assets-modal>
+<app-sale-notice-modal #saleNotice></app-sale-notice-modal>

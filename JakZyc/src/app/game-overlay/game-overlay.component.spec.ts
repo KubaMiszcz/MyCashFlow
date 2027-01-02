@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 import { PlnPipePipe } from '../pipes/pln.pipe';
 import { GameService } from '../services/game.service';
@@ -52,6 +53,21 @@ describe('handover and end of game screens', () => {
     click('.take-over');
 
     expect(screen('.game-overlay')).toBeNull();
+    expect(game.handover$.value).toBeNull();
+  });
+
+  it('should leave Enter to a dialog that lies on top of the handover', () => {
+    start(2);
+    playCard(game, FEE);
+    fixture.detectChanges();
+    const open = vi.spyOn(TestBed.inject(NgbModal), 'hasOpenModals').mockReturnValue(true);
+    const enter = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+
+    enter();
+    expect(game.handover$.value).not.toBeNull();
+
+    open.mockReturnValue(false);
+    enter();
     expect(game.handover$.value).toBeNull();
   });
 

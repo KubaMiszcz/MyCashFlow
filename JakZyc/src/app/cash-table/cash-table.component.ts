@@ -14,19 +14,19 @@ export class CashTableComponent {
   @Input() list: IIncome[] = [];
   @Input() totalAmount = 0;
   @Output() rowClick = new EventEmitter<IIncome>();
-  /** The table of things: sellable rows are marked and the footer offers to sell several at once. */
+  /** The table of things: sellable rows can be ticked and the footer sells what is ticked. */
   @Input() forSale = false;
   /** False while nothing may be done with money, for example under an open card. */
   @Input() canSell = true;
-  @Output() sellMany = new EventEmitter<void>();
+  /** The ticked things (`assetId`) and what selling them brings; the owner of the list keeps them. */
+  @Input() selected: ReadonlySet<number> = new Set();
+  @Input() selectedPrice = 0;
+  @Output() pick = new EventEmitter<number>();
+  @Output() sellSelected = new EventEmitter<void>();
   icomeTypes = IncomeTypeEnum;
 
   isSellable(item: IIncome): boolean {
     return this.forSale && !item.unsellable && item.assetId !== undefined;
-  }
-
-  get hasSellable(): boolean {
-    return this.list.some(item => this.isSellable(item));
   }
 
   onRowClick(value: IIncome) {

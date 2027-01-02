@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, DoCheck, HostListener, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 import { IOutcome, summariseOutcome } from '../finance/summary';
 import { shortcutOf } from '../keyboard/shortcuts';
@@ -16,6 +17,7 @@ import { GameService } from '../services/game.service';
 export class GameOverlayComponent implements DoCheck {
   private gameService = inject(GameService);
   private router = inject(Router);
+  private modalService = inject(NgbModal);
   handover$ = this.gameService.handover$;
   /** The result can be put aside to look at the board and the report. */
   resultHidden = false;
@@ -61,7 +63,8 @@ export class GameOverlayComponent implements DoCheck {
   @HostListener('document:keydown', ['$event'])
   onKey(event: KeyboardEvent): void {
     const shortcut = shortcutOf(event);
-    if (shortcut === 'confirm' && !this.isOver && this.handover$.value) {
+    // a dialog lying on top of this screen gets the key
+    if (shortcut === 'confirm' && !this.isOver && this.handover$.value && !this.modalService.hasOpenModals()) {
       event.preventDefault();
       this.takeOver();
     } else if (shortcut === 'cancel' && this.isOver && !this.resultHidden) {

@@ -1,0 +1,57 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 7.5rem;
+  padding: 0 0.5rem 0.4rem;
+  overflow: hidden;
+  border: 2px solid #007bfb;
+  border-radius: 10px;
+  background: #fff;
+  color: #212529;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-align: left;
+
+  .tile-title {
+    align-self: stretch;
+    display: flex;
+    justify-content: space-between;
+    margin: 0 -0.5rem 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-bottom: 1px solid #007bfb;
+    background: #bedeff;
+    font-size: 1rem;
+    font-weight: bold;
+
+    // says that there is more behind a tap
+    &::after {
+      content: "›";
+    }
+  }
+
+  // an amount is not parted from its currency
+  strong {
+    white-space: nowrap;
+  }
+
+  .tile-main {
+    font-size: 1.25rem;
+    font-weight: bold;
+  }
+
+  .tile-warning {
+    font-weight: bold;
+    color: #8a6100;
+
+    &.text-red {
+      color: #b02a37;
+    }
+  }
+}

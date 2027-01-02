@@ -4,6 +4,8 @@
   align-items: flex-end;
   align-content: flex-end;
   background-color: #007bff;
+  height: var(--footer-height);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 
   .footer-content {
     font-size: small;

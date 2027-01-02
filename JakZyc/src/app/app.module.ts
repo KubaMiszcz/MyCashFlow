@@ -5,6 +5,7 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { BoardSummaryComponent } from './board-summary/board-summary.component';
 import { BankPageComponent } from './bank-page/bank-page.component';
 import { CashTableComponent } from './cash-table/cash-table.component';
 import { ChartComponent } from './chart/chart.component';
@@ -15,6 +16,7 @@ import { GameOverlayComponent } from './game-overlay/game-overlay.component';
 import { HelpPageComponent } from './help-page/help-page.component';
 import { InfoCardModalComponent } from './info-card-modal/info-card-modal.component';
 import { NavBarComponent } from './nav-bar/nav-bar.component';
+import { NextWeekComponent } from './next-week/next-week.component';
 import { NextTurnModalComponent } from './next-turn-modal/next-turn-modal.component';
 import { PlnPipePipe } from './pipes/pln.pipe';
 import { PlayerCardComponent } from './player-card/player-card.component';
@@ -26,6 +28,7 @@ import { SaleNoticeModalComponent } from './sale-notice-modal/sale-notice-modal.
   declarations: [
     AppComponent,
     BankPageComponent,
+    BoardSummaryComponent,
     CashTableComponent,
     ChartComponent,
     EventCardComponent,
@@ -36,6 +39,7 @@ import { SaleNoticeModalComponent } from './sale-notice-modal/sale-notice-modal.
     InfoCardModalComponent,
     NavBarComponent,
     NextTurnModalComponent,
+    NextWeekComponent,
     PlayerCardComponent,
     PlayerInfoPageComponent,
     PlnPipePipe,

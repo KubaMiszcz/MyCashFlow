@@ -1,89 +1,33 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
-import { DialogResultEnum } from '../models/constants/dialog-result.enum';
-import { GameService } from '../services/game.service';
 import { createGame, setSalary } from '../testing/game-test-setup';
 import { NavBarComponent } from './nav-bar.component';
 
-describe('next week in the navigation bar', () => {
-  let game: GameService;
-  let fixture: ComponentFixture<NavBarComponent>;
-  const router = { url: '/game' };
-
-  beforeEach(() => {
-    router.url = '/game';
-    game = createGame(undefined, {
+describe('navigation bar', () => {
+  it('should name the player, show the date and no longer move time', () => {
+    const { game } = createGame(undefined, {
       imports: [NgbModule],
       declarations: [NavBarComponent],
-      providers: [{ provide: Router, useValue: router }],
+      providers: [{ provide: Router, useValue: {} }],
       schemas: [NO_ERRORS_SCHEMA],
-    }).game;
+    });
     setSalary(game, 2000);
-    fixture = TestBed.createComponent(NavBarComponent);
+    const fixture = TestBed.createComponent(NavBarComponent);
     fixture.detectChanges();
-  });
+    const bar = fixture.nativeElement as HTMLElement;
+    const name = game.player$.value.name;
 
-  afterEach(() => TestBed.inject(NgbModal).dismissAll());
+    expect(bar.querySelector('.player-link')!.getAttribute('aria-label')).toBe('Dane gracza: ' + name);
+    expect(bar.querySelector('.player-name')!.textContent).toBe(name);
+    for (const text of ['Jak żyć?', 'Gra', 'Bank', 'Raport', 'Pomoc', 'Data:']) {
+      expect(bar.textContent).toContain(text);
+    }
+    expect(bar.querySelector('button')).toBeNull();
 
-  const button = () => (fixture.nativeElement as HTMLElement).querySelector('.next-turn-btn') as HTMLButtonElement;
-  const space = (target: Element = document.body, repeat = false) => {
-    const event = new KeyboardEvent('keydown', { key: ' ', repeat, bubbles: true, cancelable: true });
-    target.dispatchEvent(event);
-
-    return event;
-  };
-  const turns = () => game.player$.value.turnsPlayed;
-
-  it('should start a week with Space on the board and keep the page from scrolling', () => {
-    const event = space();
-
-    expect(turns()).toBe(1);
-    expect(event.defaultPrevented).toBe(true);
-  });
-
-  it('should not start another week while a card is open or while the key is held', () => {
-    space();
-    const event = space();
-    expect(turns()).toBe(1);
-    expect(event.defaultPrevented).toBe(false);
-
-    game.finishTurn(game.currentEvent$.value.isRejectable ? DialogResultEnum.Reject : DialogResultEnum.Accept);
-    space(document.body, true);
-
-    expect(turns()).toBe(1);
-  });
-
-  it.each(['/player-info', '/bank', '/report', '/help'])('should not move time on %s', url => {
-    router.url = url;
-    fixture.detectChanges();
-
-    expect(button().disabled).toBe(true);
-    const event = space();
-    fixture.componentInstance.nextTurn();
-
-    expect(turns()).toBe(0);
-    expect(event.defaultPrevented).toBe(false);
-  });
-
-  it('should not start a week under an open dialog', () => {
-    vi.spyOn(TestBed.inject(NgbModal), 'hasOpenModals').mockReturnValue(true);
-
-    space();
-
-    expect(turns()).toBe(0);
-  });
-
-  it('should leave Space to a field being typed in', () => {
-    const input = document.createElement('input');
-    document.body.append(input);
-
-    const event = space(input);
-    input.remove();
-
-    expect(turns()).toBe(0);
-    expect(event.defaultPrevented).toBe(false);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    expect(game.player$.value.turnsPlayed).toBe(0);
   });
 });

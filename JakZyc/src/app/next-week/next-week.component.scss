@@ -1,0 +1,12 @@
+:host {
+  display: block;
+  position: sticky;
+  bottom: var(--footer-height);
+  z-index: 1020;
+  padding: 0.5rem 0;
+  background: #fff;
+}
+
+.next-turn-btn {
+  min-height: 3rem;
+}

@@ -1,31 +1,100 @@
-.nav-items {
-  display: flex;
-  justify-content: space-between;
-}
-
-.nav-item {
-  width: -webkit-fill-available;
-  min-height: 3.5em;
-}
-
-.navbar-item {
-  color: #000080;
-  font-weight: bold;
-  font-size: 1em;
-}
-
-.center {
-  display: flex;
-  flex-direction: column;
+// one row on a wide screen; on a phone the name and the date, and the links under them
+.game-nav {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "brand date" "links links";
   align-items: center;
-  justify-content: center;
-  text-align: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.35rem 0.5rem;
 }
 
-.next-turn-btn {
+.brand {
+  grid-area: brand;
+  color: #fff;
+  font-size: 1.15rem;
   font-weight: bold;
-  min-height: 3.5em; // grows when the label wraps in the narrow menu
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.date {
+  grid-area: date;
+  justify-self: end;
+  color: #fff;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.links {
+  grid-area: links;
   display: flex;
-  justify-content: center;
-  align-items: center;
+  gap: 0.25rem;
+
+  .btn {
+    flex: 1 1 auto;
+    min-height: 2.5rem; // a finger
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 0.35rem;
+    color: #000080;
+    font-weight: bold;
+
+    &.active {
+      background: #ffe69c;
+      border-color: #ffc107;
+    }
+  }
+
+  // the name is the only link that may be cut short
+  .player-link {
+    flex: 1 1 4rem;
+    min-width: 0;
+  }
+
+  .player-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// a narrow phone: the name in two small lines instead of one cut short
+@media (max-width: 575.98px) {
+  .links .btn {
+    padding-inline: 0.25rem;
+  }
+
+  .links .player-link i {
+    display: none;
+  }
+
+  .links .player-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.75rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+}
+
+@media (min-width: 768px) {
+  .game-nav {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "brand links date";
+  }
+
+  .links .btn {
+    flex: 0 1 auto;
+    min-height: 2.1rem;
+    padding-inline: 0.9rem;
+  }
+
+  .links .player-link {
+    flex: 0 1 auto;
+    max-width: 18rem;
+  }
 }

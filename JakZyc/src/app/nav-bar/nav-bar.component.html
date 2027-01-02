@@ -1,75 +1,19 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="#">Jak żyć?</a>
+<nav class="game-nav bg-primary" aria-label="Główna nawigacja">
+  <a class="brand" [routerLink]="['/game']">Jak żyć?</a>
+  <span class="date">
+    <span class="visually-hidden">Data: </span>
+    <i class="fa fa-calendar me-1" aria-hidden="true"></i>{{currentDate.year}} {{monthsList[currentDate.month]}} {{currentDate.day}}
+  </span>
 
-    <button class="navbar-toggler" type="button" aria-controls="navbarSupportedContent" aria-label="Pokaż menu"
-            [attr.aria-expanded]="menuOpen" (click)="menuOpen = !menuOpen">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <div class="collapse navbar-collapse" id="navbarSupportedContent" [class.show]="menuOpen" (click)="menuOpen = false">
-      <div class="col navbar-nav me-auto mb-2 mb-lg-0">
-
-        <div class="col-3">
-          <div class="row nav-items d-flex justify-content-start">
-
-            <div class="nav-item col-4 p-1 center ">
-              <a class="nav-link d-flex center" routerLinkActive="active" [routerLink]="['/game']"><span class="navbar-item">Gra</span></a>
-            </div>
-
-            <div class="nav-item col-4 p-1 center">
-              <a class="nav-link d-flex center" routerLinkActive="active" [routerLink]="['/player-info']">
-                <span class="navbar-item">Dane Gracza</span>
-              </a>
-            </div>
-
-            <div class="nav-item col-4 p-1 center  ">
-              <span class="navbar-item">Data: </span>
-              <span class="navbar-item">{{currentDate.year}} {{monthsList[currentDate.month]}} {{currentDate.day}}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-6 my-auto">
-          <div class="nav-item">
-            <button type="button" #nextTurnButton
-                    class="btn btn-light btn-outline-dark w-100 next-turn-btn"
-                    [disabled]="!canStartWeek"
-                    title="Skrót: spacja"
-                    (click)="nextTurn()"><span class="fs-2">Następny tydzień</span>
-            </button>
-          </div>
-
-        </div>
-
-        <div class="col-3">
-          <div class="row nav-items d-flex justify-content-end">
-
-            <div class="nav-item col-4 p-1 center ">
-              <a class="nav-link d-flex center" [routerLink]="['/bank']" routerLinkActive="active">
-                <span class="navbar-item">Bank</span>
-              </a>
-            </div>
-
-            <div class="nav-item col-4 p-1 center ">
-              <a class="nav-link d-flex center" [routerLink]="['/report']" routerLinkActive="active">
-                <span class="navbar-item">Raport</span>
-              </a>
-            </div>
-
-            <div class="nav-item col-4 p-1 center ">
-              <a class="nav-link d-flex center" [routerLink]="['/help']" routerLinkActive="active">
-                <span class="navbar-item">Pomoc</span>
-              </a>
-            </div>
-
-          </div>
-        </div>
-
-
-
-      </div>
-    </div>
+  <div class="links">
+    <a class="btn btn-sm btn-light" routerLinkActive="active" [routerLink]="['/game']">Gra</a>
+    <a class="btn btn-sm btn-light player-link" routerLinkActive="active" [routerLink]="['/player-info']"
+       [attr.aria-label]="'Dane gracza: ' + playerName" [title]="'Dane gracza: ' + playerName">
+      <i class="fa fa-user me-1" aria-hidden="true"></i><span class="player-name">{{playerName}}</span>
+    </a>
+    <a class="btn btn-sm btn-light" routerLinkActive="active" [routerLink]="['/bank']">Bank</a>
+    <a class="btn btn-sm btn-light" routerLinkActive="active" [routerLink]="['/report']">Raport</a>
+    <a class="btn btn-sm btn-light" routerLinkActive="active" [routerLink]="['/help']">Pomoc</a>
   </div>
 </nav>
 

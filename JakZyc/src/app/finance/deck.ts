@@ -3,7 +3,6 @@ import { IncomeTypeEnum } from '../models/constants/income-type.enum';
 import { IEventType } from '../models/event-type.model';
 import { IEvent } from '../models/event.model';
 import { IPlayer } from '../models/player.model';
-import { drawBuyback, IBuybackRules } from './buyback';
 
 /* Drawing the card of a turn: first one category for the turn, then one card within it. */
 
@@ -79,23 +78,14 @@ function drawAmounts(card: IEvent, player: IPlayer, roll: Roll): void {
   }
 }
 
-export interface IDrawRules {
-  /** Turns during which a card that was shown is not shown again, while there are others. */
-  repeatGap: number;
-  buyback?: IBuybackRules;
-}
-
-/** Returns a copy of the card with its amounts drawn; an event may turn out to be an offer to buy. */
+/**
+ * Returns a copy of the card with its amounts drawn. `repeatGap` is the number of turns during which a
+ * card that was shown is not shown again, while there are others.
+ */
 export function drawCard(catalog: ReadonlyArray<IEvent>, types: ReadonlyArray<IEventType>, player: IPlayer,
-  roll: Roll, rules: IDrawRules = { repeatGap: 0 }): IEvent {
+  roll: Roll, repeatGap = 0): IEvent {
   const type = drawCategory(types, roll);
-  if (type === EventTypeEnum.Event && rules.buyback) {
-    const offer = drawBuyback(catalog, player, rules.buyback, roll);
-    if (offer) {
-      return offer;
-    }
-  }
-  const cards = eligibleCards(catalog, type, player, rules.repeatGap);
+  const cards = eligibleCards(catalog, type, player, repeatGap);
   const quiet = catalog.find(card => card.type === EventTypeEnum.Quiet)!;
   if (type === EventTypeEnum.Quiet || !cards.length) {
     return { ...quiet };

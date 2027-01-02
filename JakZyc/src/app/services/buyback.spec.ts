@@ -1,8 +1,6 @@
 import { availableCredit } from '../finance/balance';
 import { drawBuyback } from '../finance/buyback';
-import { drawCard } from '../finance/deck';
 import { DialogResultEnum } from '../models/constants/dialog-result.enum';
-import { EVENT_TYPES_LIST } from '../models/event-type.model';
 import { ALL_EVENTS_LIST, BUYBACK_EVENT_ID } from '../models/event.model';
 import { createEmptyPlayer, IPlayer } from '../models/player.model';
 import { createGame, createGameWith, loans, MemoryStorage, playCard, SeededRandom } from '../testing/game-test-setup';
@@ -20,7 +18,7 @@ const owner = (...values: number[]): IPlayer => ({
 /** Puts a drawn offer for the first thing on the table, at the given position of the share list. */
 const offer = (game: GameService, share: number) => {
   game.startNewTurn();
-  const card = drawBuyback(ALL_EVENTS_LIST, game.player$.value, { ...rules, chancePercent: 100 },
+  const card = drawBuyback(ALL_EVENTS_LIST, game.player$.value, rules,
     (lower, upper) => upper === rules.shares.length - 1 ? rules.shares.indexOf(share) : lower)!;
   game.currentEvent$.next(card);
 
@@ -32,8 +30,7 @@ describe('an offer to buy back a thing', () => {
     const random = new SeededRandom(3);
     const count = new Map<number, number>();
     for (let i = 0; i < 11000; i++) {
-      const card = drawBuyback(ALL_EVENTS_LIST, owner(1000), { ...rules, chancePercent: 100 },
-        (a, b) => random.random(a, b))!;
+      const card = drawBuyback(ALL_EVENTS_LIST, owner(1000), rules, (a, b) => random.random(a, b))!;
       count.set(card.value, (count.get(card.value) ?? 0) + 1);
     }
 
@@ -42,23 +39,8 @@ describe('an offer to buy back a thing', () => {
     count.forEach(times => expect(Math.abs(times - 1000)).toBeLessThan(120));
   });
 
-  it('should be one event in twenty, which is one offer in about 57 weeks', () => {
-    const random = new SeededRandom(11);
-    const player = owner(1000);
-    const weeks = 60000;
-    let offers = 0;
-    for (let week = 0; week < weeks; week++) {
-      const card = drawCard(ALL_EVENTS_LIST.filter(e => e.id > 0), EVENT_TYPES_LIST, player,
-        (a, b) => random.random(a, b), { repeatGap: 12, buyback: rules });
-      offers += card.id === BUYBACK_EVENT_ID ? 1 : 0;
-    }
-
-    expect(weeks / offers).toBeGreaterThan(50);
-    expect(weeks / offers).toBeLessThan(65);
-  });
-
   it('should not come without anything to sell', () => {
-    const roll = () => 100;
+    const roll = () => 0;
 
     expect(drawBuyback(ALL_EVENTS_LIST, createEmptyPlayer(), rules, roll)).toBeNull();
     const unsellable = { ...owner(), assets: [{ name: 'kurs', value: 500, assetId: 1, unsellable: true }] };
@@ -115,7 +97,8 @@ describe('an offer to buy back a thing', () => {
     const { game, random } = createGame(undefined, {}, storage);
     playCard(game, GIFT);
     game.players.forEach(p => p.goal = { ...p.goal!, price: 10000000 });
-    random.enqueue(30, 100, 0, 7); // an event, an offer, the first thing, 125 %
+    game.player$.value.buybackPlan!.weeks = [2]; // the week about to start
+    random.enqueue(0, 7); // the first thing, 125 %
     game.startNewTurn();
     const shown = game.currentEvent$.value;
     expect([shown.id, shown.value]).toEqual([BUYBACK_EVENT_ID, 1250]);
@@ -135,7 +118,7 @@ describe('an offer to buy back a thing', () => {
     playCard(game, GIFT); // the first player's
     game.confirmHandover();
 
-    const other = drawBuyback(ALL_EVENTS_LIST, game.player$.value, { ...rules, chancePercent: 100 }, a => a);
+    const other = drawBuyback(ALL_EVENTS_LIST, game.player$.value, rules, a => a);
 
     expect(other).toBeNull();
   });

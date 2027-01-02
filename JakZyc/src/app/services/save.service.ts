@@ -1,13 +1,14 @@
 import { Inject, Injectable, InjectionToken } from '@angular/core';
 
 import { isBasicSaveGame, isSaveGame, ISaveGame, SAVE_VERSION } from '../models/save-game.model';
-import { migrateFromVersion1, migrateFromVersion2 } from '../models/save-migration';
+import { migrateFromVersion1, migrateFromVersion2, migrateFromVersion3 } from '../models/save-migration';
 
 export const SAVE_KEY = 'jakzyc.save';
 /** A copy of a save of an older version, kept before it is first overwritten in the new format. */
 export const OLD_SAVE_BACKUP_KEY = 'jakzyc.save.v1';
 export const V2_SAVE_BACKUP_KEY = 'jakzyc.save.v2';
-const BACKUP_KEYS: Record<number, string> = { 1: OLD_SAVE_BACKUP_KEY, 2: V2_SAVE_BACKUP_KEY };
+export const V3_SAVE_BACKUP_KEY = 'jakzyc.save.v3';
+const BACKUP_KEYS: Record<number, string> = { 1: OLD_SAVE_BACKUP_KEY, 2: V2_SAVE_BACKUP_KEY, 3: V3_SAVE_BACKUP_KEY };
 
 /** The browser may refuse access to local storage altogether; then there is none. */
 export const GAME_STORAGE = new InjectionToken<Storage | null>('GAME_STORAGE', {
@@ -68,6 +69,9 @@ export class SaveService {
       }
       if (save?.version === 2 && isBasicSaveGame(save)) {
         save = migrateFromVersion2(save);
+      }
+      if (save?.version === 3 && isBasicSaveGame(save)) {
+        save = migrateFromVersion3(save);
       }
     } catch {
       return { status: 'damaged' };

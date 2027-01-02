@@ -5,6 +5,7 @@ import {
   availableCredit, creditLimit, dreamFunds, loansOf, monthlyExpenses, monthlyIncome, netWorth, outstandingPrincipal,
   saleValue, saleValueOfAll,
 } from '../finance/balance';
+import { drawBuyback, drawOfferWeeks, dueOffer, WEEKS_IN_MONTH } from '../finance/buyback';
 import { costOf, ICardPlan, planPayment } from '../finance/card-payment';
 import { drawCard } from '../finance/deck';
 import { afterPrepayment, ILoanQuote, quoteLoan } from '../finance/loan';
@@ -154,6 +155,7 @@ export class GameService {
     player.turnsPlayed++;
     player.appraisal = null;
     this.increasePlayerAge(player);
+    this.planBuybacks(player);
 
     if (player.age.day === 1) {
       this.applyPayday(player);
@@ -756,13 +758,50 @@ export class GameService {
       return { ...ALL_EVENTS_LIST.find(e => e.id === SHORTFALL_EVENT_ID)! };
     }
 
-    return (player.age.month === 0 && player.age.day === 1) ? this.getBirthDayEvent() : this.drawEvent(player);
+    if (player.age.month === 0 && player.age.day === 1) {
+      return this.getBirthDayEvent();
+    }
+
+    return this.plannedOffer(player) ?? this.drawEvent(player);
   }
 
   private drawEvent(player: IPlayer): IEvent {
-    return drawCard(this.eventList, EVENT_TYPES_LIST, player, (from, to) => this.randomService.random(from, to),
-      { repeatGap: this.settings.cardRepeatGap, buyback: this.settings.buyback });
+    return drawCard(this.eventList, EVENT_TYPES_LIST, player, this.roll, this.settings.cardRepeatGap);
   }
+
+  /** 0 for the first week of a game year, 47 for the last. */
+  private weekOfYear(player: IPlayer): number {
+    return player.age.month * WEEKS_IN_MONTH + (player.age.day - 1) / this.settings.turnDurationInDays;
+  }
+
+  /** Once a year. A game taken up in the middle of a year gets only what would still be ahead of it. */
+  private planBuybacks(player: IPlayer): void {
+    if (player.buybackPlan?.year === player.age.year) {
+      return;
+    }
+    // the very first week of a party is already the second one of its year; nothing is lost for that
+    const from = player.turnsPlayed === 1 ? 0 : this.weekOfYear(player);
+    const weeks = drawOfferWeeks(this.settings.buyback, this.roll).filter(week => week >= from);
+
+    player.buybackPlan = { year: player.age.year, weeks };
+  }
+
+  /**
+   * The offer to buy planned for this week, instead of a drawn card. The planned week is used up even
+   * when the player has nothing to sell.
+   */
+  private plannedOffer(player: IPlayer): IEvent | null {
+    const plan = player.buybackPlan!;
+    const due = dueOffer(plan.weeks, this.weekOfYear(player));
+    if (due === undefined) {
+      return null;
+    }
+    plan.weeks = plan.weeks.filter(week => week !== due);
+
+    return drawBuyback(ALL_EVENTS_LIST, player, this.settings.buyback, this.roll);
+  }
+
+  private readonly roll = (from: number, to: number) => this.randomService.random(from, to);
 
   private getBirthDayEvent(): IEvent {
     const rate = this.settings.birthDayGiftRate;

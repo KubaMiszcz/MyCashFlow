@@ -125,6 +125,22 @@ describe('starting finances', () => {
     expect(game.player$.value.goal.price).toBe(1000000);
   });
 
+  it('should name the name and age fields for screen readers', () => {
+    const { game } = createGame(new FakeRandom(), {
+      imports: [FormsModule],
+      declarations: [PlayerInfoPageComponent, PlnPipePipe],
+      providers: [{ provide: Router, useValue: {} }],
+    });
+    const fixture = TestBed.createComponent(PlayerInfoPageComponent);
+    fixture.detectChanges();
+
+    const labels = ['input[type="text"]', 'input[type="number"]']
+      .map(field => (fixture.nativeElement as HTMLElement).querySelector(field)!.getAttribute('aria-label'));
+
+    expect(game.player$.value.name).toBeTruthy();
+    expect(labels).toEqual(['Imię', 'Wiek']);
+  });
+
   it('should show the salary, not the goal price, in the salary field', () => {
     const { game } = createGame(new FakeRandom(), {
       imports: [FormsModule],

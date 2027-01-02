@@ -56,6 +56,7 @@ export const SALARY_EVENT_ID = -1;
 export const LIVING_COSTS_EVENT_ID = -2;
 export const BIRTHDAY_EVENT_IDS = [-3, -4];
 export const QUIET_WEEK_EVENT_ID = -5;
+export const SHORTFALL_EVENT_ID = -6;
 
 const { SmallDeal, BigDeal, Event: Happening, Purchase, Quiet } = EventTypeEnum;
 
@@ -67,6 +68,7 @@ export const ALL_EVENTS_LIST: ReadonlyArray<Readonly<IEvent>> = deepFreeze<IEven
   { id: BIRTHDAY_EVENT_IDS[0], name: 'Masz urodziny', description: 'Koperta od znajomych.', type: Happening, value: 500 },
   { id: BIRTHDAY_EVENT_IDS[1], name: 'Masz urodziny', description: 'Wujek z Ameryki nie zapomniał.', type: Happening, value: 2000 },
   { id: QUIET_WEEK_EVENT_ID, name: 'Spokojny tydzień', description: 'Nic się nie wydarzyło. Dobry moment, żeby przejrzeć swoje finanse.', type: Quiet, value: 0 },
+  { id: SHORTFALL_EVENT_ID, name: 'Najpierw rachunki', description: 'W tym tygodniu nic więcej się nie dzieje. Trzeba pokryć brakującą kwotę.', type: Happening, value: 0 },
 
   // ---------------------------------------------------------------- events: home
   { id: 101, name: 'Drobna naprawa hydrauliczna', description: 'Cieknie pod zlewem. Hydraulik przyjechał i naprawił.', type: Happening, value: -180, weight: 3 },

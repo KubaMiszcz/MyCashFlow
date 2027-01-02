@@ -35,7 +35,7 @@ Wynagrodzenie na starcie:
 ### Koniec gry
 - **Wygrana:** `gotówka − niespłacony kapitał kredytów ≥ cena marzenia`. Pożyczone pieniądze nie przybliżają celu. Przyszłych odsetek i rat się nie odejmuje, a rzeczy liczą się dopiero po sprzedaży. Wygrana kończy całą partię; można zacząć nową.
 - **Bankructwo:** po pełnym rozliczeniu miesiąca saldo zostaje ujemne, bank nie pożyczy więcej (także kredytu awaryjnego), a sprzedaż wszystkich rzeczy nie pokryje braku.
-- Jeśli sprzedaż wystarczy, gracz gra dalej, ale przed następnym tygodniem musi coś sprzedać.
+- Jeśli sprzedaż wystarczy, gracz gra dalej, ale przed następnym tygodniem musi coś sprzedać. Sam wybiera co; gra niczego nie sprzedaje za niego. W tygodniu, w którym to się stało, nie ma zwykłej karty (tylko „Najpierw rachunki”), żeby kolejny koszt nie zabrał szansy na ratunek.
 - Saldo zero nie jest przegraną. Minus w trakcie miesiąca nie kończy gry.
 - Ekran bankructwa pokazuje liczby i to, co obciążało budżet (raty, brak pensji, stałe opłaty, największe wydatki) — bez ocen.
 
@@ -114,6 +114,7 @@ Do potwierdzenia pozostaje:
 3. **Pensja nie spada poniżej minimalnej** na rękę przy losowaniu ±20%.
 4. **Odpadnięcie i wygrana w grze wieloosobowej** — jak w punkcie 8.
 5. **Własne marzenie** może być dowolnie tanie: kto wpisze kwotę nie większą niż gotówka na start, wygra w pierwszym tygodniu. Silnik tego nie blokuje.
+6. **Tydzień niewypłacalności bez karty** (punkt 3) — wprowadzony, żeby sprzedaż ratunkowa zawsze była możliwa; skutek uboczny: przypadające wtedy urodziny przepadają.
 
 ## 11. Nie wdrożone
 - Handel między graczami; zmiana zawodu; rezygnacja z subskrypcji.

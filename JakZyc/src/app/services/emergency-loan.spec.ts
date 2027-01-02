@@ -1,5 +1,5 @@
 import { DialogResultEnum } from '../models/constants/dialog-result.enum';
-import { createGame, createGameWith, loans, MemoryStorage, openCard, playCard, playTurns, setSalary } from '../testing/game-test-setup';
+import { createGame, createGameWith, FakeRandom, loans, MemoryStorage, openCard, playCard, playTurns, setSalary } from '../testing/game-test-setup';
 import { bill, GIFT } from '../testing/test-cards';
 import { GameService } from './game.service';
 
@@ -142,5 +142,90 @@ describe('emergency loan, insolvency and bankruptcy', () => {
       expect(player(game).totalCash).toBeGreaterThanOrEqual(0);
       expect(game.startNewTurn()).toBe(true);
     });
+
+    /** Two things, both needed: 5 000 missing, each sells for 4 000. */
+    const needingBoth = (storage = new MemoryStorage()) => {
+      const game = createGame(undefined, {}, storage).game;
+      setSalary(game, 1000);
+      playCard(game, { ...GIFT, assetValue: 5000 });
+      playCard(game, { ...GIFT, assetValue: 5000 });
+      game.borrow(game.availableCredit());
+      playTurns(game, 1);
+      player(game).totalCash = -5500; // the payday adds 500 before the instalments
+      openCard(game, bill(0));
+      game.finishTurn(DialogResultEnum.Accept);
+      player(game).totalCash = -5000;
+      game.updatePlayerInfo(player(game));
+      return game;
+    };
+
+    it('should sell only what the player picks, one thing at a time', () => {
+      const game = needingBoth();
+
+      game.sellAsset(player(game).assets[1].assetId!);
+
+      expect(player(game).assets.map(a => a.assetId)).toEqual([1]);
+      expect(player(game).totalCash).toBe(-1000);
+      expect(player(game).insolvent).toBe(true);
+      expect(player(game).status).toBe('playing');
+      expect(game.startNewTurn()).toBe(false);
+    });
+
+    it('should still ask for the rest after a reload', () => {
+      const storage = new MemoryStorage();
+      const first = needingBoth(storage);
+      first.sellAsset(1);
+
+      const resumed = createGame(undefined, {}, storage).game;
+
+      expect(player(resumed).insolvent).toBe(true);
+      expect(resumed.startNewTurn()).toBe(false);
+      resumed.sellAsset(2);
+      expect(player(resumed).insolvent).toBe(false);
+      expect(player(resumed).totalCash).toBe(3000);
+      expect(resumed.startNewTurn()).toBe(true);
+    });
+  });
+
+  it('should not deal a card that could bankrupt a player before they had a chance to sell', () => {
+    const { game, random } = createGame(new FakeRandom());
+    setSalary(game, 1000);
+    playCard(game, { ...GIFT, assetValue: 1000 }); // sells for 800
+    game.borrow(game.availableCredit());
+    playTurns(game, 2);
+    player(game).totalCash = -1100; // after this payday about 700 is missing
+    random.enqueue(60, 1); // the category of events and its first card, a mandatory cost
+
+    game.startNewTurn();
+
+    expect(player(game).insolvent).toBe(true);
+    expect(game.currentEvent$.value.value).toBe(0);
+    expect(game.finishTurn(DialogResultEnum.Accept)).toBe(true);
+    expect(player(game).status).toBe('playing');
+    expect(game.sellAsset(1)).toBe(true);
+    expect(player(game).insolvent).toBe(false);
+  });
+
+  it('should hold back only the insolvent player when the device changes hands', () => {
+    const { game } = createGame();
+    game.startNewGame(2);
+    [0, 1].forEach(seat => {
+      game.selectSeat(seat);
+      setSalary(game, 1000);
+    });
+    game.selectSeat(0);
+    playCard(game, { ...GIFT, assetValue: 20000 });
+    const [first] = game.players;
+    first.insolvent = true; // as a settlement leaves it, with a sale able to cover the deficit
+    first.totalCash = -100;
+    playTurns(game, 1); // the second player's week goes on as usual
+
+    game.confirmHandover();
+    expect(game.currentSeat).toBe(0);
+    expect(game.startNewTurn()).toBe(false);
+    expect(game.currentSeat).toBe(0); // no way past it to the next player
+
+    game.sellAsset(first.assets[0].assetId!);
+    expect(game.startNewTurn()).toBe(true);
   });
 });

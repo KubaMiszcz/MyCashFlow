@@ -14,6 +14,7 @@ import { PLAYER_NAMES_LIST } from '../models/constants/playerNamesList';
 import { EVENT_TYPES_LIST } from '../models/event-type.model';
 import {
   ALL_EVENTS_LIST, BIRTHDAY_EVENT_IDS, Event, IEvent, LIVING_COSTS_EVENT_ID, QUIET_WEEK_EVENT_ID, SALARY_EVENT_ID,
+  SHORTFALL_EVENT_ID,
 } from '../models/event.model';
 import { GAME_GOALS_LIST } from '../models/goal.model';
 import { IHistoryEntry } from '../models/history.model';
@@ -157,7 +158,7 @@ export class GameService {
     }
 
     this.publish(player);
-    const event = (player.age.month === 0 && player.age.day === 1) ? this.getBirthDayEvent() : this.drawEvent(player);
+    const event = this.cardOfTheWeek(player);
 
     this.currentEvent$.next(event);
     this.save(); // time, payday and the card are stored together, so a reload repeats none of them
@@ -641,6 +642,18 @@ export class GameService {
       player.age.year += 1;
       player.age.month = 0;
     }
+  }
+
+  /**
+   * After a payday that left something to be sold there is no card: a further cost could put the deficit
+   * out of reach of a sale before the player had any chance to make one.
+   */
+  private cardOfTheWeek(player: IPlayer): IEvent {
+    if (player.insolvent) {
+      return { ...ALL_EVENTS_LIST.find(e => e.id === SHORTFALL_EVENT_ID)! };
+    }
+
+    return (player.age.month === 0 && player.age.day === 1) ? this.getBirthDayEvent() : this.drawEvent(player);
   }
 
   private drawEvent(player: IPlayer): IEvent {

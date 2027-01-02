@@ -40,6 +40,18 @@ Na starcie pensja jest losowana w granicach ±20% kwoty z tabeli (reguła sprzed
 - Stałe wydatki domowe: 50% pensji startowej (reguła sprzed 0.2.6, bez zmian).
 - Ceny na kartach to **szacunki typowych cen brutto**, bez osobnego źródła dla każdej pozycji. Zakres: od ok. 100 zł (drobna naprawa) do kilkudziesięciu tysięcy (duże okazje).
 
+## Marzenia
+
+Kwoty są **szacunkami do gry**, bez osobnego źródła. Dobrane tak, żeby były rozpoznawalne dla młodych graczy i osiągalne w jednej partii.
+
+| Marzenie | Kwota | Z czego się składa (szacunek) |
+|---|---:|---|
+| Wyprawa do Japonii, 2 osoby, 2 tygodnie | 25 000 | loty 9000, noclegi 7000, pociągi 3600, jedzenie 4200, reszta 1200 |
+| Własne studio muzyczne | 50 000 | przygotowanie pokoju 12 000, komputer i interfejs 12 000, mikrofony i monitory 11 000, instrumenty 10 000, reszta 5000 |
+| Podróż dookoła świata, pół roku, 1 osoba | 100 000 | loty 20 000, noclegi 45 000, jedzenie 21 600, przejazdy, wizy i ubezpieczenie 13 400 |
+| Wymarzony samochód | 120 000 | nowe auto klasy średniej |
+| Kawiarnia z grami planszowymi | 200 000 | remont lokalu 90 000, wyposażenie 55 000, gry 15 000, zapas na start 40 000 |
+
 ## Kredyty
 
 | Rodzaj | Oprocentowanie roczne |

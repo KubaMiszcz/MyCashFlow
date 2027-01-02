@@ -21,6 +21,13 @@ export class PlayerInfoPageComponent implements OnInit {
 
   goalList = GAME_GOALS_LIST;
 
+  /** A dream saved before the catalog changed is still the player's, so the list has to show it. */
+  get hasFormerGoal(): boolean {
+    const id = this.player.goal?.id;
+
+    return !!id && !this.goalList.some(goal => goal.id === id);
+  }
+
   /** The screen offers a table of up to eight; the engine has no such limit. */
   readonly playerCounts = [1, 2, 3, 4, 5, 6, 7, 8];
   newPlayerCount = 1;

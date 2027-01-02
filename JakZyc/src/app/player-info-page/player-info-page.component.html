@@ -91,6 +91,9 @@
               <label class="input-group-text" for="inputGroupSelect01">Cel:</label>
             <select class="form-select text-align-center goal-select" aria-label="Cel z listy" (change)="selectGoal($event)"
                     [disabled]="isEditionDisabled()">
+              @if (hasFormerGoal) {
+                <option class="former-goal" [value]="player.goal!.id" selected disabled>{{player.goal!.name}}</option>
+              }
               @for (item of goalList; track item) {
 <option [selected]="item.id===player.goal?.id" [value]="item.id">{{item.name}}</option>
 }

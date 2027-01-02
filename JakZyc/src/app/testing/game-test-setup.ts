@@ -74,8 +74,17 @@ export function createGame(
   return { game: TestBed.inject(GameService), random };
 }
 
-/** Gives the player shown a round salary before the game starts; cash and costs follow from it. */
+/** So that a test of another rule is not ended by a victory; tests of winning set their own price. */
+export function dreamOutOfReach(game: GameService): void {
+  game.players.forEach(player => player.goal = { ...player.goal!, price: 10000000 });
+}
+
+/**
+ * Gives the player shown a round salary before the game starts; cash and costs follow from it.
+ * Dreams are put out of reach.
+ */
 export function setSalary(game: GameService, salary: number): void {
+  dreamOutOfReach(game);
   const offer = game.jobOffers[0];
   offer.salary = salary;
   game.chooseStartingJob(offer.id);

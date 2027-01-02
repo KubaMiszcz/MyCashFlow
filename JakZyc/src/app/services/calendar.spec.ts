@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { NavBarComponent } from '../nav-bar/nav-bar.component';
 import { PlayerCardComponent } from '../player-card/player-card.component';
 import { PlayerInfoPageComponent } from '../player-info-page/player-info-page.component';
-import { createGame, playTurns } from '../testing/game-test-setup';
+import { createGame, dreamOutOfReach, playTurns } from '../testing/game-test-setup';
 import { GameSettingsService } from './game-settings.service';
 
 const thisYear = new Date().getFullYear();
@@ -19,6 +19,7 @@ describe('calendar', () => {
 
   it('should count the days left to the next payday', () => {
     const { game } = createGame();
+    dreamOutOfReach(game);
     const card = new PlayerCardComponent(game, TestBed.inject(GameSettingsService));
     card.player = game.player$.value;
     card.ngOnInit();
@@ -34,6 +35,7 @@ describe('calendar', () => {
 
   it('should move through weeks, months and years', () => {
     const { game } = createGame();
+    dreamOutOfReach(game);
     const bar = navBar();
     const dates: string[] = [];
 
@@ -51,6 +53,7 @@ describe('calendar', () => {
 
   it('should not move the calendar when the starting age is edited', () => {
     const { game } = createGame();
+    dreamOutOfReach(game);
     const page = new PlayerInfoPageComponent(game, { navigate: () => Promise.resolve(true) } as unknown as Router);
     page.ngOnInit();
     const bar = navBar();
@@ -63,6 +66,7 @@ describe('calendar', () => {
 
   it('should keep the previous age when the age field is left empty', () => {
     const { game } = createGame();
+    dreamOutOfReach(game);
     const page = new PlayerInfoPageComponent(game, { navigate: () => Promise.resolve(true) } as unknown as Router);
     page.ngOnInit();
 

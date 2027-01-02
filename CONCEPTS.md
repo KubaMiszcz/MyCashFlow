@@ -24,6 +24,8 @@ Zasady przewodnie:
 ## 3. Gracz
 Na początku gracz wybiera postać, zawód i marzenie. Może określić własne marzenie i jego koszt. Po pierwszej turze zawodu, wieku i marzenia nie można zmienić. Zawód wyznacza wynagrodzenie.
 
+Marzenia w katalogu: wyprawa do Japonii (25 000 zł), własne studio muzyczne (50 000), podróż dookoła świata (100 000), wymarzony samochód (120 000) i kawiarnia z grami planszowymi (200 000); skąd kwoty — [ECONOMY.md](ECONOMY.md). Partie zapisane wcześniej zachowują swoje marzenie i jego cenę.
+
 Wynagrodzenie na starcie:
 - gra losuje zawód, a jego pensja różni się od stawki katalogowej o najwyżej 20%, ale nie spada poniżej płacy minimalnej na rękę (3700 zł);
 - gracz może przed rozpoczęciem wybrać inny zawód — dostaje wtedy stawkę katalogową;
@@ -31,7 +33,7 @@ Wynagrodzenie na starcie:
 - gotówka na start to jedna pensja, a stałe koszty domowe to jej połowa.
 
 ### Koniec gry
-- **Wygrana:** gotówka (nie majątek netto) jest równa cenie marzenia lub większa. Pożyczona gotówka też się liczy. Wygrana kończy całą partię; można zacząć nową.
+- **Wygrana:** `gotówka − niespłacony kapitał kredytów ≥ cena marzenia`. Pożyczone pieniądze nie przybliżają celu. Przyszłych odsetek i rat się nie odejmuje, a rzeczy liczą się dopiero po sprzedaży. Wygrana kończy całą partię; można zacząć nową.
 - **Bankructwo:** po pełnym rozliczeniu miesiąca saldo zostaje ujemne, bank nie pożyczy więcej (także kredytu awaryjnego), a sprzedaż wszystkich rzeczy nie pokryje braku.
 - Jeśli sprzedaż wystarczy, gracz gra dalej, ale przed następnym tygodniem musi coś sprzedać.
 - Saldo zero nie jest przegraną. Minus w trakcie miesiąca nie kończy gry.
@@ -98,19 +100,20 @@ Opcjonalny ekran dostępny w dowolnej chwili, dla zainteresowanych graczy, stars
 |---|---|
 | Wiek na starcie | 20–50 lat |
 | Urodziny | prezent 500 lub 2000 zł ±20%, w pierwszym tygodniu roku gry |
-| Marzenia w katalogu | 1 000 000, 1 000 000 i 10 000 000 zł — **do decyzji**, zob. punkt 10 |
+| Marzenia w katalogu | 5 celów od 25 000 do 200 000 zł (punkt 3) |
 | Zapis | automatyczny, lokalny, jedna partia; przeładowanie nie pomija karty, nie powtarza wypłaty ani kredytu awaryjnego |
 
 Zapisy sprzed nowej ekonomii wczytują się: dawne kredyty zachowują ratę i liczbę rat (bez dalszych odsetek), a przed pierwszym nadpisaniem powstaje kopia.
 
 ## 10. Decyzje robocze do potwierdzenia
-1. **Marzenia** w katalogu są poza zasięgiem zwykłej gry. Propozycje osiągalnych celów są w [AUDIT-E1.4.md](AUDIT-E1.4.md), punkt 7.
-2. **Wygrana za pożyczone:** reguła mówi o gotówce, więc pożyczka może ją dać. Rekomendacja: warunek `gotówka − niespłacony kapitał ≥ cena marzenia`.
-3. **Sprzedaż przed bankructwem:** gdy sprzedaż pokryłaby brak, gra nie kończy partii, tylko wymaga sprzedaży.
-4. **Bank jest dostępny między tygodniami,** nie przy otwartej karcie (kartę finansuje osobna zasada z punktu 5).
-5. **Subskrypcje** kończą się same po określonym czasie; rezygnacji nie ma.
-6. **Pensja nie spada poniżej minimalnej** na rękę przy losowaniu ±20%.
-7. **Odpadnięcie i wygrana w grze wieloosobowej** — jak w punkcie 8.
+Właściciel potwierdził (2027-01-02): warunek wygranej z punktu 3, sprzedaż ratunkową przed bankructwem (gracz sam wybiera, co sprzedaje) oraz — roboczo — parametry kredytów i sprzedaży za 80%.
+
+Do potwierdzenia pozostaje:
+1. **Bank jest dostępny między tygodniami,** nie przy otwartej karcie (kartę finansuje osobna zasada z punktu 5).
+2. **Subskrypcje** kończą się same po określonym czasie; rezygnacji nie ma.
+3. **Pensja nie spada poniżej minimalnej** na rękę przy losowaniu ±20%.
+4. **Odpadnięcie i wygrana w grze wieloosobowej** — jak w punkcie 8.
+5. **Własne marzenie** może być dowolnie tanie: kto wpisze kwotę nie większą niż gotówka na start, wygra w pierwszym tygodniu. Silnik tego nie blokuje.
 
 ## 11. Nie wdrożone
 - Handel między graczami; zmiana zawodu; rezygnacja z subskrypcji.

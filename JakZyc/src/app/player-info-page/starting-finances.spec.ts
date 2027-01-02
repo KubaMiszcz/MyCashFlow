@@ -109,6 +109,22 @@ describe('starting finances', () => {
     expect(finances(game)).toEqual(before);
   });
 
+  it('should keep showing a dream from before the catalog changed', () => {
+    const { game } = createGame(new FakeRandom(), {
+      imports: [FormsModule],
+      declarations: [PlayerInfoPageComponent, PlnPipePipe],
+      providers: [{ provide: Router, useValue: {} }],
+    });
+    game.player$.value.goal = { id: 1, name: 'kanapka z hajsem', description: '', price: 1000000 };
+    const fixture = TestBed.createComponent(PlayerInfoPageComponent);
+    fixture.detectChanges();
+
+    const list = fixture.nativeElement.querySelector('.goal-select') as HTMLSelectElement;
+
+    expect(list.selectedOptions[0].textContent?.trim()).toBe('kanapka z hajsem');
+    expect(game.player$.value.goal.price).toBe(1000000);
+  });
+
   it('should show the salary, not the goal price, in the salary field', () => {
     const { game } = createGame(new FakeRandom(), {
       imports: [FormsModule],

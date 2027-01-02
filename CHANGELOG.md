@@ -15,6 +15,11 @@
 - Po starcie gry nie można zmienić marzenia.
 - Usunięta strona „Top 100” ze zmyślonymi wynikami.
 
+### Po audycie kamienia milowego [6517]
+- Wygrana wymaga `gotówka − niespłacony kapitał ≥ cena marzenia`; pasek postępu, plansza, raport, ekran końca gry i pomoc pokazują tę kwotę.
+- Nowy katalog marzeń: 25 000–200 000 zł. Rozpoczęte i zapisane partie zachowują swoje cele.
+- Zapis nie parsuje przed każdym zapisem własnego, niezmienionego tekstu (czas rósł z długością partii).
+
 ### Naprawione
 - Napis o wypłacie mieści się na pasku, nagłówki okien zawijają długie tytuły, pola własnego celu nie są ucięte na telefonie.
 - Czytelność na wąskich ekranach: plansza układa się w jedną lub dwie kolumny, nagłówki kart rosną z tekstem, stopka nie zasłania treści, aktywna kategoria ma czytelny kolor.

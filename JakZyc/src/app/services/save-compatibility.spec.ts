@@ -28,6 +28,13 @@ describe('saves written before the new economy', () => {
     expect(game.currentEvent$.value.name).toBe('Kolekcja monet');
   });
 
+  it('should keep the dreams the games were started with', () => {
+    const { game } = open();
+
+    expect(game.players.map(p => [p.goal!.id, p.goal!.name, p.goal!.price]))
+      .toEqual((saveFrom026 as any).seats.map((s: any) => [s.player.goal.id, s.player.goal.name, s.player.goal.price]));
+  });
+
   it('should keep the terms of loans already taken', () => {
     const { game } = open();
 

@@ -27,7 +27,7 @@ Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `E
 | Plik | Zawartość |
 |---|---|
 | `loan.ts` | liczba rat, rata, harmonogram (całe złote) |
-| `balance.ts` | dochody, wydatki, kapitał, wartość rzeczy, limit, majątek netto |
+| `balance.ts` | dochody, wydatki, kapitał, wartość i miesięczny przepływ rzeczy, limit, majątek netto, kwota liczona do marzenia (`dreamFunds` = gotówka − kapitał) |
 | `card-payment.ts` | z czego zostanie opłacona karta |
 | `settlement.ts` | rozliczenie miesiąca |
 | `deck.ts` | losowanie kategorii i karty, przerwy między powtórkami |
@@ -62,12 +62,13 @@ Katalogi: `JOBS_LIST`, `GAME_GOALS_LIST`, `ALL_EVENTS_LIST`, `EVENT_TYPES_LIST`,
 ### Przepływ tury
 1. `startNewTurn()` odmawia przy otwartej karcie, nieprzejętej turze, po końcu gry i gdy gracz musi najpierw coś sprzedać.
 2. Przesuwa datę o tydzień; w pierwszym tygodniu miesiąca rozlicza miesiąc, w razie potrzeby przyznaje kredyt awaryjny i sprawdza bankructwo.
-3. Wybiera kartę: urodzinową w pierwszym tygodniu roku, inaczej losuje najpierw kategorię, potem kartę.
+3. Wybiera kartę: gdy po wypłacie trzeba coś sprzedać — stałą „Najpierw rachunki”; inaczej urodzinową w pierwszym tygodniu roku albo losuje najpierw kategorię, potem kartę.
 4. Zapisuje całość jednym zapisem i otwiera modal, którego nie da się zamknąć bez decyzji.
 5. `finishTurn(wynik)` działa raz; odrzucić można tylko kartę `isRejectable`, przyjąć tylko opłacalną (`cardPlan().possible`). Stosuje skutki, sprawdza wygraną i bankructwo, przekazuje turę, zapisuje.
 
 ### Zapis
 - `SaveService` trzyma jedną partię w `localStorage` pod kluczem `jakzyc.save`; dostęp przez token `GAME_STORAGE` (w testach `MemoryStorage`).
+- Zapis zawiera całą historię; przed nadpisaniem własnego, niezmienionego tekstu nie jest on ponownie parsowany.
 - Schemat w wersji 2 (`models/save-game.model.ts`): `version`, `revision`, `seats[] {player, jobOffers}`, `currentSeat`, `currentEvent`, `turnPending`, `handover`. Historia jest częścią gracza.
 - Wersję 1 czyta `models/save-migration.ts`; przed pierwszym nadpisaniem oryginał trafia pod `jakzyc.save.v1`.
 - Zapisu uszkodzonego, z nowszej wersji lub zmienionego w innym oknie gra nie nadpisuje; robi to dopiero „Nowa gra”.
@@ -76,6 +77,7 @@ Katalogi: `JOBS_LIST`, `GAME_GOALS_LIST`, `ALL_EVENTS_LIST`, `EVENT_TYPES_LIST`,
 ### Znane ograniczenia
 - Edycja imienia trafia do zapisu dopiero po „Aktualizuj” albo przy następnej operacji.
 - Wejście z adresu na dowolny ekran przekierowuje przy starcie na planszę lub dane gracza.
+- Pozostałe problemy architektoniczne: [AUDIT-MILESTONE-0.2.6.md](AUDIT-MILESTONE-0.2.6.md), punkt 6.
 
 Uwaga do audytu E1.1: brak możliwości odmowy zakupów jest **zamierzoną** mechaniką, nie błędem.
 

@@ -25,6 +25,8 @@
 - Bank pokazuje przy każdej rzeczy, ile co miesiąc przynosi albo kosztuje, zanim się ją sprzeda.
 - Telefon: przycisk „Zapisz i zacznij grę” mieści się na ekranie, a „Następny tydzień” w menu nie zasłania „Banku”.
 - W czasie bez pracy tabela przychodów pokazuje wypłatę jako wstrzymaną (0 zł), zgodnie z sumą.
+- Pola imienia i wieku mają poprawne etykiety dla czytników ekranu; usunięta nieużywana metoda pomocnicza.
+- Nowa symulacja sześciu strategii (ECONOMY.md) i raport AUDIT-MILESTONE-0.2.6.md.
 
 ### Naprawione
 - Napis o wypłacie mieści się na pasku, nagłówki okien zawijają długie tytuły, pola własnego celu nie są ucięte na telefonie.
@@ -75,7 +77,7 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu.
 | E1.2 | Dokumentacja | zakończony |
 | E1.3 | Naprawa silnika ekonomicznego i testy regresji | zakończony (8 z 8) |
 | E1.3a | Modernizacja Angulara, Bootstrapa i zależności | zakończony |
-| E1.4 | Zawody, zdarzenia, kredyty, marzenia i balans | ekonomia, zawody i karty wdrożone; **pozostają:** katalog marzeń i decyzje z CONCEPTS.md, punkt 10 |
+| E1.4 | Zawody, zdarzenia, kredyty, marzenia i balans | ekonomia, zawody, karty i marzenia wdrożone; **pozostają** decyzje z [audytu 0.2.6](AUDIT-MILESTONE-0.2.6.md), punkty 5 i 7 |
 | E1.5 | Rozgrywka solo do końca, zapis i historia operacji | zakończony |
 | E1.5a | Raport strategii finansowej | gotowy; wykresy i porównania — ewentualnie później |
 | E1.6 | Hot-seat i handel | hot-seat z przekazaniem tury i odpadaniem gotowy; **pozostaje** handel (wymaga zasad) |
@@ -86,7 +88,7 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu.
 
 ## Do zrobienia po E1.4
 - **Kalibracja częstotliwości kart** i kwot po grze z prawdziwymi graczami (symulacja nie zastąpi wyczucia).
-- Osiągalny katalog marzeń (decyzja właściciela).
+- Zalecenia z [audytu 0.2.6](AUDIT-MILESTONE-0.2.6.md), punkty 5, 6 i 9.
 - Propozycje kart wymagających nowych zasad: CONCEPTS.md, punkt 11.
 - Redesign, grafiki, pełne dopracowanie telefonu, Capacitor i publikacja (E1.7–E1.9).
 

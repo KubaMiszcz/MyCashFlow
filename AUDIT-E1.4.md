@@ -1,6 +1,6 @@
 # E1.4 — Audyt koncepcyjny: zawody, zdarzenia, marzenia i balans (2027-01-01)
 
-**Status: dokument historyczny.** Opisuje grę sprzed nowej ekonomii z 0.2.6. Właściciel zlecił potem własne reguły (limit, kredyty, losowanie, koniec gry) — obowiązuje [CONCEPTS.md](CONCEPTS.md). Nadal otwarty jest katalog marzeń (punkt 7). Symulacja z punktu 2 dotyczy starego silnika.
+**Status: dokument historyczny.** Opisuje grę sprzed nowej ekonomii z 0.2.6. Właściciel zlecił potem własne reguły (limit, kredyty, losowanie, koniec gry) — obowiązuje [CONCEPTS.md](CONCEPTS.md). Katalog marzeń (punkt 7) zastąpiono w 0.2.6. Symulacja z punktu 2 dotyczy starego silnika. Aktualny stan: [AUDIT-MILESTONE-0.2.6.md](AUDIT-MILESTONE-0.2.6.md).
 
 ## 1. Najważniejsze wnioski
 

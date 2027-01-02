@@ -119,8 +119,8 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   /**
-   * Enter accepts only a card with no choice to make; an offer is never taken, and nothing is ever
-   * borrowed, by a key. Escape turns down what may be turned down.
+   * Enter does what the main button does: OK, buy or sell. It never takes a voluntary loan: an offer
+   * that would be paid on credit needs a click. Escape turns down what may be turned down.
    */
   @HostListener('document:keydown', ['$event'])
   onKey(event: KeyboardEvent): void {
@@ -130,7 +130,7 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
     }
 
     const rejectable = !!this.currentEvent.isRejectable;
-    if (shortcut === 'confirm' && !rejectable) {
+    if (shortcut === 'confirm' && !(rejectable && this.plan?.loan)) {
       event.preventDefault();
       this.onDialogClose(DialogResultEnum.Accept);
     } else if (shortcut === 'cancel' && rejectable) {

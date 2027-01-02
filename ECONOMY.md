@@ -91,52 +91,116 @@ Odsetki za miesiąc = kapitał × oprocentowanie / 12, zaokrąglone do złotego.
 
 ## Symulacja balansu (0.2.6)
 
-Skrypt [JakZyc/tools/balance-simulation.spec.ts](JakZyc/tools/balance-simulation.spec.ts) (instrukcja w nagłówku): prawdziwy silnik, 200 partii na wariant, do 10 lat gry (480 tygodni), pensja katalogowa. Te same ziarna dają te same wyniki.
+Skrypt [JakZyc/tools/balance-simulation.spec.ts](JakZyc/tools/balance-simulation.spec.ts) (instrukcja w nagłówku): prawdziwy silnik, 200 partii na wariant, do 10 lat gry (480 tygodni), pensja katalogowa. Te same ziarna dają te same wyniki. Pomiar po zmianie warunku wygranej i katalogu marzeń.
 
-Strategie: **ostrożna** — odrzuca wszystko, co może; **rozsądna** — bierze dochodowe okazje, gdy po zakupie zostaje rezerwa na 3 miesiące, i sprzedaje rzeczy kupione na handel; **nadpłacająca** — to samo plus nadpłaty; **lewarowana** — rozsądne okazje także na kredyt; **impulsywna** — przyjmuje wszystko.
+Strategie:
+- **ostrożna** — odrzuca wszystko, co może;
+- **nadpłacająca** — to samo plus nadpłaty z nadwyżki;
+- **drobne okazje** — tylko okazje za gotówkę, po zakupie zostaje rezerwa na 3 miesiące, rzeczy na handel od razu sprzedaje;
+- **rozsądna** — każda dochodowa okazja przy tej samej rezerwie;
+- **lewarowana** — jak rozsądna, także na kredyt (raty do 30% pensji);
+- **impulsywna** — przyjmuje wszystko.
 
-### Bankructwo i gotówka
+Gdy brakuje gotówki, każda strategia sprzedaje najpierw to, co kosztuje albo przynosi najmniej w stosunku do wartości.
 
-| Strategia | Zawód (pensja) | Bankructwo 5 / 10 lat | Gotówka po 5 latach (10% / mediana / 90%) | Majątek netto po 5 latach | Partie z kredytem awaryjnym |
-|---|---|---|---|---|---|
-| ostrożna | Dozorca (4000) | 0% / 0% | 48 / **62** / 76 tys. | 83 tys. | 12% |
-| ostrożna | Nauczyciel (7700) | 0% / 0% | 137 / **167** / 187 tys. | 186 tys. | 4% |
-| ostrożna | Dyrektor (13100) | 0% / 0% | 268 / **314** / 354 tys. | 336 tys. | 3% |
-| rozsądna | Dozorca | 0% / 0% | 19 / **34** / 51 tys. | 100 tys. | 10% |
-| rozsądna | Nauczyciel | 0% / 0% | 38 / **76** / 125 tys. | 221 tys. | 4% |
-| rozsądna | Dyrektor | 0% / 0% | 133 / **198** / 262 tys. | 380 tys. | 3% |
-| lewarowana | Dozorca | 0% / 0% | 3 / **9** / 21 tys. | 97 tys. | 93% |
-| lewarowana | Nauczyciel | 0% / 0% | 11 / **39** / 95 tys. | 230 tys. | 56% |
-| lewarowana | Dyrektor | 0% / 0% | 105 / **178** / 245 tys. | 387 tys. | 19% |
-| impulsywna | Dozorca | 41% / 90% | −11 / **−1** / 8 tys. | −34 tys. | 100% |
-| impulsywna | Nauczyciel | 34% / 92% | −18 / **−6** / 13 tys. | −67 tys. | 100% |
-| impulsywna | Dyrektor | 1% / 74% | −10 / **25** / 57 tys. | 103 tys. | 100% |
+Dwie miary celu: **gotówka** — pierwszy tydzień, w którym `gotówka − niespłacony kapitał` sięga ceny marzenia (tak wygrywa się w grze); **po sprzedaży** — pierwszy tydzień, w którym wystarczyłoby, gdyby gracz sprzedał wszystkie rzeczy (za 80% wartości).
 
-Nadpłacanie dało wyniki prawie identyczne z „rozsądną” (przy tych kwotach odsetki są małe), więc nie ma osobnych wierszy.
+### Bankructwo i pieniądze po 5 latach (tys. zł)
 
-### Czas do zebrania gotówki (strategia ostrożna, mediana w miesiącach gry)
+| Strategia | Zawód (pensja) | Bankructwo 5 / 10 lat | Gotówka (10% / mediana / 90%) | Na marzenie (mediana) | Majątek netto (mediana) | Partie z kredytem awaryjnym |
+|---|---|---|---|---|---|---|
+| ostrożna | Dozorca (4000) | 0% / 0% | 48 / 62 / 76 | 62 | 83 | 12% |
+| ostrożna | Magazynier (5000) | 0% / 0% | 74 / 91 / 107 | 91 | 114 | 7% |
+| ostrożna | Nauczyciel (7700) | 0% / 0% | 137 / 167 / 187 | 167 | 186 | 4% |
+| ostrożna | Dyrektor (13100) | 0% / 0% | 268 / 314 / 354 | 314 | 336 | 3% |
+| drobne okazje | Dozorca | 0% / 0% | 54 / 76 / 95 | 75 | 95 | 10% |
+| drobne okazje | Magazynier | 0% / 0% | 79 / 104 / 129 | 104 | 128 | 7% |
+| drobne okazje | Nauczyciel | 0% / 0% | 146 / 181 / 210 | 180 | 203 | 4% |
+| drobne okazje | Dyrektor | 0% / 0% | 283 / 328 / 373 | 328 | 349 | 3% |
+| rozsądna | Dozorca | 0% / 0% | 19 / 34 / 51 | 33 | 100 | 10% |
+| rozsądna | Magazynier | 0% / 0% | 21 / 42 / 67 | 42 | 135 | 8% |
+| rozsądna | Nauczyciel | 0% / 0% | 38 / 76 / 125 | 76 | 221 | 4% |
+| rozsądna | Dyrektor | 0% / 0% | 133 / 198 / 262 | 198 | 380 | 3% |
+| lewarowana | Dozorca | 0% / 0% | 3 / 9 / 21 | −9 | 97 | 93% |
+| lewarowana | Magazynier | 0% / 0% | 5 / 14 / 31 | −6 | 136 | 84% |
+| lewarowana | Nauczyciel | 0% / 0% | 11 / 39 / 95 | 28 | 230 | 56% |
+| lewarowana | Dyrektor | 0% / 0% | 105 / 178 / 245 | 178 | 387 | 19% |
+| impulsywna | Dozorca | 12% / 34% | −6 / 4 / 10 | −139 | −22 | 100% |
+| impulsywna | Magazynier | 3% / 27% | −8 / 1 / 11 | −225 | −24 | 100% |
+| impulsywna | Nauczyciel | 8% / 26% | −11 / 4 / 18 | −292 | −38 | 100% |
+| impulsywna | Dyrektor | 0% / 24% | −4 / 25 / 57 | −535 | 103 | 100% |
 
-| Zawód | 50 tys. | 100 tys. | 200 tys. | 500 tys. | 1 mln |
-|---|---|---|---|---|---|
-| Dozorca | 48 | 98 (osiągnęło 92% partii) | — | — | — |
-| Nauczyciel | 16 | 36 | 73 | — | — |
-| Dyrektor | 7 | 17 | 37 | 96 | — |
+Nadpłacająca różni się od ostrożnej tylko odsetkami (ok. 30–60 zł zamiast ok. 400 zł w 10 lat).
 
-### Losowanie i koszty
+### Czas do marzenia
+
+Mediana w miesiącach gry (miesiąc to 4 tygodnie). „(53%)” — tyle partii w ogóle osiągnęło cel w 10 lat; bez nawiasu — wszystkie.
+
+| Strategia, miara | Zawód | 25 tys. | 50 tys. | 100 tys. | 120 tys. | 200 tys. |
+|---|---|---|---|---|---|---|
+| ostrożna, gotówka | Dozorca | 23 | 48 | 97 (91%) | 109 (53%) | — |
+| | Magazynier | 14 | 32 | 67 | 81 | 117 (14%) |
+| | Nauczyciel | 7 | 16 | 36 | 43 | 73 |
+| | Dyrektor | 3 | 7 | 17 | 21 | 37 |
+| drobne okazje, gotówka | Dozorca | 23 | 43 | 77 (99%) | 89 (90%) | 117 (12%) |
+| | Magazynier | 15 | 30 | 58 | 69 | 103 (73%) |
+| | Nauczyciel | 7 | 17 | 35 | 41 | 67 |
+| | Dyrektor | 3 | 8 | 17 | 22 | 37 |
+| rozsądna, gotówka | Dozorca | 25 | 67 (92%) | 106 (7%) | 118 (2%) | — |
+| | Magazynier | 16 | 46 | 100 (31%) | 100 (17%) | 117 (1%) |
+| | Nauczyciel | 7 | 23 | 67 (96%) | 80 (92%) | 105 (41%) |
+| | Dyrektor | 3 | 8 | 26 | 34 | 57 |
+| ostrożna, po sprzedaży | Dozorca | 17 | 37 | 76 | 92 (99%) | — |
+| | Magazynier | 12 | 26 | 55 | 67 | 110 (78%) |
+| | Nauczyciel | 6 | 14 | 33 | 39 | 67 |
+| | Dyrektor | 2 | 7 | 16 | 20 | 35 |
+| rozsądna, po sprzedaży | Dozorca | 18 | 36 | 68 | 78 | 108 (58%) |
+| | Magazynier | 12 | 26 | 53 | 62 | 94 (97%) |
+| | Nauczyciel | 6 | 15 | 34 | 39 | 63 |
+| | Dyrektor | 2 | 7 | 17 | 22 | 36 |
+| lewarowana, po sprzedaży | Dozorca | 24 | 43 | 74 (95%) | 84 (91%) | 109 (45%) |
+| | Magazynier | 17 | 32 | 58 | 66 | 95 (90%) |
+| | Nauczyciel | 9 | 19 | 36 | 41 | 63 |
+| | Dyrektor | 3 | 9 | 18 | 23 | 37 |
+
+Impulsywna praktycznie nie dochodzi do żadnego celu (wyjątek: Dyrektor, 25 tys. w 37% partii).
+
+### Dlaczego w poprzednim pomiarze ostrożność „wygrywała”, a impulsywni bankrutowali w 90%
+
+- **Inwestowanie.** Poprzedni skrypt nigdy nie sprzedawał rzeczy i mierzył tylko gotówkę. Jeśli przed celem sprzedać majątek, rozsądne inwestowanie dorównuje ostrożności, a przy niskich pensjach i dużych celach ją wyprzedza (Dozorca 200 tys.: 58% partii wobec 0%; Magazynier: 97% wobec 78%). W samej gotówce nadal zostaje w tyle.
+- **Bankructwa.** Obecny skrypt po przywróceniu dwóch dawnych zachowań odtwarza poprzednie liczby (Dozorca 90%, Nauczyciel 92%, Dyrektor 74%). Prawie cała różnica to **kolejność sprzedaży**: dawniej sprzedawano pierwszą posiadaną rzecz. Poprawka „bez karty w tygodniu, w którym trzeba coś sprzedać” to dodatkowe 5–6 punktów (39 → 34%, 32 → 26%, 29 → 24%).
+
+Wniosek dla gry: to, **co** gracz sprzeda, w dużej mierze decyduje, czy przetrwa.
+
+### Dźwignia, utrata pracy, informacja zwrotna
+
+- **Kredyt na inwestycje nie przyspiesza celu.** Po sprzedaży lewarowana wychodzi podobnie jak rozsądna (u Dozorcy wolniej), za to częściej potrzebuje kredytu awaryjnego (19–93% partii wobec 3–10%) i płaci średnio 4–22 tys. zł odsetek w 10 lat (rozsądna: ok. 400 zł).
+- **Utrata pracy:** średnio 3,5–3,9 razy na 10 lat; poza strategią impulsywną nie doprowadziła do żadnego bankructwa. Partie z 5 i więcej utratami dochodzą do 50 tys. później niż te z 0–2: ostrożna o 1–5 miesięcy, rozsądna o 2–24. U impulsywnych tych grup nie da się porównać (partie kończące się bankructwem są krótsze, więc mają mniej utrat).
+- **Po 16 tygodniach** (Dozorca, mediany):
+
+| Strategia | Na marzenie | Majątek netto | Dług | Raty w pensji |
+|---|---|---|---|---|
+| ostrożna | 7,8 tys. | 10,2 tys. | 0 | 0% |
+| rozsądna | 7,9 tys. | 10,0 tys. | 0 | 0% |
+| lewarowana | −6,1 tys. | 9,2 tys. | 8,7 tys. | 14% |
+| impulsywna | −20,5 tys. | 8,6 tys. | 22,8 tys. | 32% |
+
+Kłopoty z długiem widać szybko („Na marzenie” na minusie, raty w raporcie). Majątek netto prawie się nie różni, więc sam nie ostrzega. Różnicy między ostrożnością a inwestowaniem po kilkunastu turach jeszcze nie widać, a gra nie pokazuje, ile dała konkretna decyzja.
+
+### Losowanie i koszty (z poprzedniego pomiaru; rozkładu kart nie zmieniano)
 - Faktyczne kategorie: spokojny tydzień 24,5%, małe okazje 14,8%, duże 9,8%, zdarzenia 36,4% (w tym urodziny), zakupy 14,6%.
 - Obowiązkowe jednorazowe wydatki: ok. 920–960 zł miesięcznie, niezależnie od pensji — dlatego najniższą pensję boli to najbardziej.
-- Utrata pracy: średnio ok. 3,8 razy na 10 lat; przy ostrożnej grze nie doprowadziła do żadnego bankructwa.
 
 ### Porównanie z [audytem E1.4](AUDIT-E1.4.md) (stary silnik)
 - Dozorca przy ostrożnej grze: wtedy 100% partii na minusie po 5 latach, teraz 0% bankructw i ok. 62 tys. zł.
-- „Przyjmuje wszystko”: wtedy ruina zawsze i od razu (po roku ok. −160 do −330 tys. zł), teraz po roku nikt nie bankrutuje, a w 10 lat bankrutuje 74–92%.
+- „Przyjmuje wszystko”: wtedy ruina zawsze i od razu (po roku ok. −160 do −330 tys. zł), teraz w 10 lat bankrutuje 24–34%, a reszta tonie w długach bez szans na cel.
 
-### Wnioski i rekomendacje (nic z tego nie zostało wdrożone)
-1. **Marzenia z katalogu są nieosiągalne:** 1 mln zł nie zebrał nikt w 10 lat. Propozycja: 50 000, 100 000 i 200 000 zł (kilka lat gry przy średniej pensji).
-2. **Marzenie do ok. 11 pensji da się „wygrać” w pierwszym tygodniu samą pożyczką** (dozorca 44 tys., nauczyciel 85 tys., dyrektor 144 tys. zł). Przy osiągalnych marzeniach to psuje grę. Rekomendacja: warunek `gotówka − niespłacony kapitał ≥ cena marzenia`.
-3. **Inwestowanie oddala wygraną:** rozsądna gra ma większy majątek netto, ale mniej gotówki niż ostrożna, bo zwroty są powolne. Do rozważenia: liczyć do celu także część majątku albo podnieść dochody z inwestycji.
-4. **Krótkie terminy małych kredytów** przy impulsywnej grze dają raty rzędu 3–4 pensji. To zgodne z regułami (brak limitu rat), ale warto sprawdzić z graczami, czy jest czytelne.
-5. **Długość gry:** 50 tys. zł przy najniższej pensji to ok. 4 lata gry, czyli ok. 190 tygodni klikania. Warto to zmierzyć z prawdziwymi graczami.
+### Rekomendacje (niewdrożone — wymagają decyzji właściciela)
+1. **Długość gry:** przy najniższej pensji 25 tys. zł to ok. 2 lata gry (ok. 90 tygodni), a 200 tys. zł jest poza zasięgiem bez inwestowania. Sprawdzić z graczami, czy to tempo jest do przyjęcia, albo pokazać przy wyborze marzenia orientacyjny czas dla wybranego zawodu.
+2. **Podpowiedzieć sprzedaż przed celem:** np. w raporcie i przy pasku marzenia „po sprzedaży rzeczy miałbyś…”. Bez tego inwestujący gracz nie wie, że jest bliżej celu niż ostrożny.
+3. **Informacja zwrotna o decyzjach:** dochód pasywny i jego zmiana, wynik kursu i wartość kupionej rzeczy na handel zaraz po zakupie.
+4. **Dochody z dużych inwestycji** (0,47–0,94% ceny miesięcznie przy kredycie 0,83%) — jeśli dźwignia ma się opłacać, trzeba je podnieść; jeśli ma być ryzykiem, zostawić.
+5. **Krótkie terminy małych kredytów** przy impulsywnej grze dają raty rzędu kilku pensji — zgodne z regułami (brak limitu rat), ale warto sprawdzić czytelność z graczami.
 
 Symulacja nie zastępuje testów z ludźmi: strategie są proste i nie uczą się na błędach.
 

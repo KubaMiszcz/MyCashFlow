@@ -26,6 +26,15 @@ describe('the card catalog', () => {
     });
   });
 
+  it('should keep a big purchase voluntary, to be sold for 80 % or to a buyer for 90 to 140 %', () => {
+    const car = cards.find(c => c.name === 'Używany samochód')!;
+    const { saleShare, buyback } = createGame().game.settings;
+
+    expect([car.isRejectable, car.asset, car.cashOnly]).toEqual([true, true, undefined]);
+    expect(saleShare).toBe(0.8);
+    expect(buyback.shares).toEqual([90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140]);
+  });
+
   it('should keep losing the job about as likely among events as before new cards were added', () => {
     const happenings = cards.filter(c => c.type === Happening);
     const weight = (list: IEvent[]) => list.reduce((sum, c) => sum + (c.weight ?? 1), 0);

@@ -18,10 +18,17 @@
 <tr (click)="onRowClick(item)">
           <td class="col-8 py-0 px-1">
             <div class="income-row  rodw dd-flex jdustify-content-between">
-              <span class="cdol">{{item.name}}@if (item.duration) { <small class="text-muted"> ({{item.duration}} mies.)</small> }</span>
-              <span class="codl-auto mdr-auto"></span>
-
-
+              @if (isSellable(item)) {
+                <!-- ticking is not a click on the row: the card of the thing stays closed -->
+                <label class="pick" (click)="$event.stopPropagation()">
+                  <input type="checkbox" class="form-check-input" [checked]="selected.has(item.assetId!)"
+                         [disabled]="!canSell" (change)="pick.emit(item.assetId!)"
+                         [attr.aria-label]="'Zaznacz do sprzedaży: ' + item.name">
+                </label>
+              } @else if (forSale) {
+                <span class="pick" aria-hidden="true"></span>
+              }
+              <span class="cdol flex-grow-1">{{item.name}}@if (item.duration) { <small class="text-muted"> ({{item.duration}} mies.)</small> }</span>
 
               <div class="d-fdlex income-icons-panel">
                 <div class="d-fdlex income-icons">
@@ -34,13 +41,6 @@
                   <div class="cosl-1 msr-2 sp-0">
                     <i class="fa fa-question-circle" aria-hidden="true"></i>
                   </div>
-                  @if (isSellable(item)) {
-                    <!-- a click goes on to the row, which opens the card with the sale -->
-                    <button type="button" class="btn btn-link btn-sm p-0 ms-1 sell-icon" title="Można sprzedać"
-                            [attr.aria-label]="'Można sprzedać: ' + item.name">
-                      <i class="fa fa-tag" aria-hidden="true"></i>
-                    </button>
-                  }
                   @if (item.type === icomeTypes.Loan) {
 <div class="cdol-1 dml-1 dmr-0 dp-0">
                     <i class="fas fa-donate "></i>
@@ -62,7 +62,9 @@
   @if (forSale) {
     <div class="card-footer p-2">
       <button type="button" class="btn btn-sm btn-outline-primary w-100 sell-assets"
-              [disabled]="!hasSellable || !canSell" (click)="sellMany.emit()">Sprzedaj majątek</button>
+              [disabled]="!canSell" (click)="sellSelected.emit()">
+        Sprzedaj składniki majątku@if (selected.size) { za {{selectedPrice}} zł}
+      </button>
     </div>
   }
 </div>

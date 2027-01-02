@@ -33,6 +33,11 @@ body {
       display: flex;
       align-items: center;
       justify-content: flex-end;
+
+      // a single button, usually OK, takes the whole width of the footer
+      > .btn:only-child {
+        flex: 1;
+      }
     }
   }
 }
@@ -63,6 +68,11 @@ body {
   }
 }
 
+
+// over the screen that hands the device over (see game-overlay)
+.modal.above-overlay {
+  z-index: 1090;
+}
 
 .text-bold {
   font-weight: bold;

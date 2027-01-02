@@ -1,13 +1,10 @@
 import { Component, ChangeDetectionStrategy, DoCheck, inject } from '@angular/core';
 
 import { assetFlow, assetsValue, loansOf, netWorth, outstandingPrincipal, regularIncome, saleValueOfAll } from '../finance/balance';
-import { ILoanQuote } from '../finance/loan';
+import { ILoanQuote, prepaymentOptions } from '../finance/loan';
 import { IIncome } from '../models/income.model';
 import { IPlayer } from '../models/player.model';
 import { GameService } from '../services/game.service';
-
-const PREPAY_SHARES = [20, 40, 60, 80, 100];
-const WHOLE_ONLY_BELOW = 1000;
 
 @Component({
   standalone: false,
@@ -86,13 +83,11 @@ export class BankPageComponent implements DoCheck {
     this.confirmingLoan = null;
   }
 
-  /** Shares of the capital still owed; a small remainder is only repaid whole. */
+  /** Shares of the capital still owed; a small remainder has the one button that repays it whole instead. */
   prepayOptions(loan: IIncome) {
-    if (loan.principal! < WHOLE_ONLY_BELOW) {
-      return [];
-    }
+    const options = prepaymentOptions(loan.principal!);
 
-    return PREPAY_SHARES.map(share => ({ share, amount: Math.round(loan.principal! * share / 100) }));
+    return options.length > 1 ? options : [];
   }
 
   choose(loan: IIncome, amount: number) {

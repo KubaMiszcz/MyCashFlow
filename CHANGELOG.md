@@ -4,6 +4,23 @@
 
 Brak zmian.
 
+## [0.2.9] — 2027-01-02
+
+Poprawki po playtestach, iteracja III [5834], [9276].
+
+### Naprawione
+- Okno kredytu otwierane z listy wydatków miało tylko spłatę całości, więc przy gotówce mniejszej niż cały dług mówiło „Za mało kasy”. Teraz pozwala spłacić 20, 40, 60, 80 lub 100% (PT26).
+
+### Zmienione
+- Okno kredytu: sześć przycisków w dwóch kolumnach (warianty spłaty i „Wróć”), z nową ratą i pozostałym długiem; kliknięcie spłaca od razu (PT27).
+- Jedyny przycisk w stopce okna zajmuje całą szerokość (PT27).
+- Sprzedaż z planszy: pola wyboru w panelu Majątek i przycisk z kwotą, bez potwierdzenia, z listą sprzedanych rzeczy po fakcie. Zastępuje ikonę sprzedaży i osobne okno wyboru (PT23).
+- Favicona: stos banknotów, tymczasowo do redesignu (PT24).
+
+### Sprawdzone
+- Duże zakupy, np. „Używany samochód”, są dobrowolne; sprzedaż 80%, oferty 90–140% i harmonogram bez zmian (PT25).
+- Zapisy 0.2.8 wczytują się bez zmiany formatu.
+
 ## [0.2.8] — 2027-01-02
 
 Poprawki po playtestach, iteracja II [8164], [6274].
@@ -120,7 +137,7 @@ Gałąź `archive/pre-revival-0.2.5`, commit `a36aa11` (2022-02-05). Po nim na `
 
 Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu E1.1.
 
-**Priorytety (2027-01-02, po 0.2.8):** gra dla jednej osoby i hot-seat na jednym urządzeniu — oba są częścią gry. Handel między graczami i multiplayer sieciowy odłożone. Pełny redesign, Capacitor i Google Play to osobne etapy.
+**Priorytety (2027-01-02, po 0.2.9):** gra dla jednej osoby i hot-seat na jednym urządzeniu — oba są częścią gry. Handel między graczami i multiplayer sieciowy odłożone. Pełny redesign, Capacitor i Google Play to osobne etapy.
 
 | Etap | Zakres | Status |
 |---|---|---|
@@ -140,7 +157,7 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu E1.1
 | Epic II | Dodatkowy tryb i zdarzenia dla młodszych dzieci | odłożony |
 
 ## Następne kroki
-1. Kolejne playtesty właściciela (poprawki 0.2.8), potem próbna gra z młodzieżą.
+1. Kolejne playtesty właściciela (poprawki 0.2.9), potem próbna gra z młodzieżą.
 2. Ręczne wgranie builda na hosting i ustawienie nagłówków cache na serwerze ([README.md](README.md)) — robi właściciel.
 3. Decyzje D1–D10 i D15–D17.
 4. E1.7 redesign razem z E1.8; warto wcześniej rozstrzygnąć D10.
@@ -198,6 +215,7 @@ Odłożone z 0.2.7; na razie rozwiązaniem są skróty klawiaturowe.
 - Sumowanie list powtórzone w trzech miejscach.
 
 ## Do sprawdzenia
+- Czy spłata i sprzedaż bez potwierdzenia nie prowadzą do przypadkowych kliknięć, zwłaszcza na telefonie.
 - Czy 1–3 oferty odkupu w roku to dobre tempo (ponad dwa razy więcej niż w 0.2.7).
 - Czy rok jako domyślna tura w hot-seat nie każe pozostałym czekać za długo.
 - Czy obowiązkowe przyjemności nie odbierają poczucia wyboru.

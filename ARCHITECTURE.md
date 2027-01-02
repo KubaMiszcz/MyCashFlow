@@ -2,7 +2,7 @@
 
 Reguły gry opisuje [CONCEPTS.md](CONCEPTS.md). Tu jest implementacja.
 
-## A. Stan obecny (0.2.8)
+## A. Stan obecny (0.2.9)
 
 ### Technologia
 Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `Eager`), TypeScript 6.0, RxJS 7.8, Bootstrap 5.3 i `ng-bootstrap` 21, Font Awesome 7 — wszystko z npm, bez CDN. Build: `@angular/build:application`. Testy: Vitest + jsdom. Lint: ESLint z `angular-eslint`. Aplikacja czysto przeglądarkowa: bez backendu i kont; zapis lokalny w przeglądarce.
@@ -16,11 +16,11 @@ Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `E
 | `nav-bar` | nawigacja, data gry, „Następny tydzień”; osadza modal tury |
 | `next-turn-modal`, `event-card` | losowanie kategorii, karta z warunkami płatności i decyzja |
 | `game-board`, `player-card`, `cash-table` | plansza: stan gracza, ostrzeżenia, postęp do marzenia, tabele |
-| `info-card-modal` | szczegóły pozycji, spłata kredytu, sprzedaż rzeczy |
+| `info-card-modal` | szczegóły pozycji; z karty kredytu spłata części lub całości, z karty rzeczy sprzedaż |
 | `chart` | wykresy raportu: geometria w `chart.ts` (czyste liczby), SVG w komponencie; bez biblioteki |
 | `keyboard/shortcuts.ts` | które naciśnięcie klawisza wolno potraktować jako skrót |
 | `bank-page` | limit, pożyczka gotówkowa, nadpłaty, sprzedaż |
-| `sell-assets-modal` | sprzedaż kilku rzeczy naraz, otwierana spod listy majątku |
+| `sale-notice-modal` | okna sprzedaży z planszy: „nic nie zaznaczono” i lista sprzedanych; zaznaczenie trzyma `game-board` |
 | `game-overlay` | przekazanie tury i koniec gry |
 | `player-info-page` | dane gracza, zawód, marzenie, nowa gra |
 | `report-page` | opcjonalny raport; liczy go `buildReport()` z `financial-report.ts` |
@@ -29,7 +29,7 @@ Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `E
 ### Reguły finansowe (`finance/`)
 | Plik | Zawartość |
 |---|---|
-| `loan.ts` | liczba rat, rata, harmonogram, rata po nadpłacie (całe złote) |
+| `loan.ts` | liczba rat, rata, harmonogram, rata po nadpłacie, warianty nadpłaty (całe złote) |
 | `balance.ts` | dochody, wydatki, kapitał, wartość i miesięczny przepływ rzeczy, limit, majątek netto, kwota liczona do marzenia (`dreamFunds` = gotówka − kapitał) |
 | `card-payment.ts` | z czego zostanie opłacona karta |
 | `settlement.ts` | rozliczenie miesiąca |
@@ -38,7 +38,7 @@ Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `E
 | `summary.ts` | fakty na ekrany końca gry i do raportu |
 
 ### Usługi
-- **`GameService`** — stan partii i kolejność zdarzeń; liczy przez `finance/`. Strumienie `player$`, `currentEvent$`, `turnPending$`, `handover$`, `saveProblem$`, sumy; operacje `startNewTurn`, `finishTurn`, `borrow`, `borrowForCard` (pożyczka na otwartej karcie), `prepay`, `payOffLoan`, `sellAsset`, `sellAssets` (wszystkie albo żadna), `confirmHandover`. Liczy też tygodnie tury w hot-seat (`turnLength`, `weeksLeftInTurn`) i planuje oferty odkupu na rok każdego gracza. Poza `borrowForCard` operacje pieniężne są odrzucane przy otwartej karcie, przekazaniu tury, po końcu gry i dla gracza, który odpadł (`canAct`).
+- **`GameService`** — stan partii i kolejność zdarzeń; liczy przez `finance/`. Strumienie `player$`, `currentEvent$`, `turnPending$`, `handover$`, `saveProblem$`, sumy; operacje `startNewTurn`, `finishTurn`, `borrow`, `borrowForCard` (pożyczka na otwartej karcie), `prepay` (reguła w `canPrepay`), `payOffLoan`, `sellAsset`, `sellAssets` (wszystkie albo żadna), `confirmHandover`. Liczy też tygodnie tury w hot-seat (`turnLength`, `weeksLeftInTurn`) i planuje oferty odkupu na rok każdego gracza. Poza `borrowForCard` operacje pieniężne są odrzucane przy otwartej karcie, przekazaniu tury, po końcu gry i dla gracza, który odpadł (`canAct`).
 - **`GameSettingsService`** — wszystkie parametry: limit, stawki, terminy, udział kredytu awaryjnego, cena odsprzedaży, oferty odkupu (szanse dodatkowych ofert i ceny), długości tury w hot-seat, przerwa między powtórkami kart, koszty domowe, minimalna pensja, kalendarz.
 - **`HelperService`**, **`RandomService`** (jedyne źródło losowości; podmieniane w testach), **`SaveService`**.
 

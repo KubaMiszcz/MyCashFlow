@@ -20,6 +20,17 @@ export interface ILoanQuote {
   total: number;
 }
 
+/** The shares of the capital still owed that are offered for early repayment. */
+const PREPAY_SHARES = [20, 40, 60, 80, 100];
+/** A smaller remainder is only repaid whole. */
+const WHOLE_ONLY_BELOW = 1000;
+
+export function prepaymentOptions(principal: number): { share: number, amount: number }[] {
+  const shares = principal < WHOLE_ONLY_BELOW ? [100] : PREPAY_SHARES;
+
+  return shares.map(share => ({ share, amount: Math.round(principal * share / 100) }));
+}
+
 export function termFor(amount: number, terms: { upTo: number, months: number }[]): number {
   return terms.find(term => amount <= term.upTo)!.months;
 }

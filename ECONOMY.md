@@ -226,7 +226,7 @@ Udziały kategorii w losowaniu bez zmian. Utrata pracy ma wagę 3, żeby przy wi
 Starsze okazje spekulacyjne (karty 301–306) bez zmian: średnia wartość 119–144% ceny, więc natychmiastowa sprzedaż daje średnio od −5% do **+15%** (pięć z sześciu kart na plusie). Z pożyczką na karcie i zwrotem przed wypłatą (D8) to niewielki zysk bez kosztu odsetek — ograniczony przez rzadkość kart (kwoty 300–5000 zł, przerwy między powtórkami).
 
 ### Oferty odkupu
-Średnio ok. 8 ofert na 10 lat gry. Przyjmowanie ofert od wartości wzwyż daje przez 10 lat 3–20 tys. zł ponad to, co dałaby sprzedaż w banku; im więcej drogich rzeczy, tym więcej.
+W 0.2.7 średnio ok. 8 ofert na 10 lat gry (5% zdarzeń); od 0.2.8 obowiązuje harmonogram opisany niżej. Przyjmowanie ofert od wartości wzwyż dawało przez 10 lat 3–20 tys. zł ponad to, co dałaby sprzedaż w banku; im więcej drogich rzeczy, tym więcej.
 
 ## Symulacja balansu (0.2.7)
 
@@ -264,8 +264,53 @@ Wnioski:
 - **Utrata pracy:** średnio 4,0 razy na 10 lat (0.2.6: 3,5–3,9).
 - **Obowiązkowe zakupy** (kategoria Zakupki, płatności jednorazowe) to ok. 460 zł miesięcznie.
 
+## Oferty odkupu (0.2.8)
+
+Losowanie harmonogramu, milion lat gry (`schedule of offers` w skrypcie symulacji):
+
+| Ofert w roku | Oczekiwane | Zmierzone |
+|---|---:|---:|
+| 1 | 25% | 25,06% |
+| 2 | 62,5% | 62,42% |
+| 3 | 12,5% | 12,52% |
+| średnio | 1,875 | 1,875 |
+
+Miesiące: każdy 8,30–8,37% (równo: 8,33%). Tygodnie w miesiącu: 24,95–25,03%.
+
+## Symulacja balansu (0.2.8)
+
+Te same zasady i strategie co w 0.2.7. Liczba kart i kwoty bez zmian; różnica wynika z harmonogramu ofert: ok. **18 ofert na 10 lat** zamiast ok. 8. Oferty nie są już częścią kategorii zdarzeń, więc w tygodniach bez oferty udziały kategorii są jak dotąd.
+
+| Strategia | Zawód | Bankructwo 5 / 10 lat | Na marzenie po 5 latach | Majątek netto | 25 tys. | 50 tys. | 100 tys. | Partie z kredytem awaryjnym |
+|---|---|---|---|---|---|---|---|---|
+| ostrożna | Dozorca | 0% / 0% | 73 | 86 | 19 | 41 | 83 (98%) | 8% |
+| ostrożna | Magazynier | 0% / 0% | 99 | 111 | 13 | 29 | 61 | 7% |
+| ostrożna | Nauczyciel | 0% / 0% | 174 | 186 | 6 | 15 | 34 | 5% |
+| ostrożna | Dyrektor | 0% / 0% | 318 | 335 | 3 | 7 | 17 | 5% |
+| drobne okazje | Dozorca | 0% / 0% | 74 | 91 | 21 | 42 | 79 (99%) | 9% |
+| drobne okazje | Dyrektor | 0% / 0% | 331 | 347 | 3 | 7 | 17 | 5% |
+| rozsądna | Dozorca | 0% / 0% | 40 | 98 | 22 | 61 (98%) | 99 (30%) | 9% |
+| rozsądna | Dyrektor | 0% / 0% | 202 | 384 | 3 | 8 | 23 | 5% |
+| kolekcjoner | Dozorca | 0% / 0% | 42 | 87 | 24 | 60 (94%) | 101 (11%) | 11% |
+| kolekcjoner | Dyrektor | 0% / 0% | 236 | 338 | 3 | 8 | 20 | 5% |
+| handlarz na kredyt | Dozorca | 0% / 0% | 67 | 80 | 20 | 42 | 85 (84%) | 13% |
+| handlarz na kredyt | Dyrektor | 0% / 0% | 319 | 331 | 3 | 7 | 17 | 5% |
+| lewarowana | Dozorca | 0% / 0% | −3 | 104 | 44 (89%) | 80 (64%) | 106 (17%) | 85% |
+| impulsywna | Dozorca | 1% / 37% | −236 | 15 | 25 (2%) | 25 (1%) | — | 100% |
+| impulsywna | Magazynier | 1% / 31% | −329 | 29 | 13 (3%) | — | — | 100% |
+| impulsywna | Nauczyciel | 2% / 18% | −433 | 62 | 7 (15%) | 6 (3%) | — | 100% |
+| impulsywna | Dyrektor | 0% / 3% | −350 | 284 | 3 (67%) | 9 (26%) | 25 (3%) | 100% |
+
+Kwoty w tys. zł (mediany), czas w miesiącach gry (mediana; w nawiasie część partii, które doszły do celu).
+
+Wnioski:
+- **Więcej ofert to więcej pieniędzy:** ponad to, co dałaby sprzedaż w banku, ostrożny gracz dostaje przez 10 lat ok. 8 tys. zł (0.2.7: 3,5 tys.), lewarowany 31–44 tys. Przy najniższej pensji ostrożna gra dochodzi do celów o 5–10% szybciej (D16).
+- **Nadal brak łatwego arbitrażu:** handlarz na kredyt nie wyprzedza ostrożnego, a kolekcjonowanie daje majątek netto o 1–2% wyższy, przy mniejszej gotówce.
+- **Bankructwa impulsywnych** rzadsze niż w 0.2.7 (Dozorca 50 → 37% w 10 lat), bo przyjmują każdą ofertę (D17).
+- **Utrata pracy:** średnio 4,0 razy na 10 lat, bez zmian.
+
 ## Gdzie to zmienić
 
 - Pensje: `JakZyc/src/app/models/job.model.ts`.
 - Karty i ceny: `JakZyc/src/app/models/event.model.ts`.
-- Limit, stawki, terminy, próg pensji, cena odsprzedaży, oferty odkupu, przerwa między powtórkami: `JakZyc/src/app/services/game-settings.service.ts`.
+- Limit, stawki, terminy, próg pensji, cena odsprzedaży, oferty odkupu (szanse i ceny), długości tury, przerwa między powtórkami: `JakZyc/src/app/services/game-settings.service.ts`.

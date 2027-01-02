@@ -179,6 +179,16 @@
           </select>
           <button type="button" class="btn btn-outline-danger btn-md new-game" (click)="onNewGame()">Nowa gra</button>
         </div>
+        @if (newPlayerCount > 1) {
+          <div class="input-group mt-2">
+            <label class="input-group-text" for="turn-length">Tura gracza:</label>
+            <select id="turn-length" class="form-select turn-length" (change)="selectTurnLength($event)">
+              @for (weeks of turnLengths; track weeks) {
+                <option [value]="weeks" [selected]="weeks === newTurnLength">{{turnLengthNames[weeks]}}</option>
+              }
+            </select>
+          </div>
+        }
       </div>
       <button type="button" name="" id="" class="col-12 col-sm-6 btn btn-success btn-md" (click)="onSavePlayerInfo()">
         @if (isEditionDisabled()) {

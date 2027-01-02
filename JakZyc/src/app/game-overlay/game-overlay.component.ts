@@ -79,8 +79,16 @@ export class GameOverlayComponent implements DoCheck {
     this.gameService.confirmHandover();
   }
 
+  /** Weeks the player taking over has in front of them; 0 when it is not worth saying. */
+  get turnWeeksAhead(): number {
+    return this.gameService.turnLength > 1 ? this.gameService.weeksLeftInTurn : 0;
+  }
+
   newGame() {
-    this.gameService.startNewGame(this.gameService.players.length);
+    const { turnLength, settings, players } = this.gameService;
+    // a party saved with weekly turns starts the next one with a length that can be chosen
+    const length = settings.turnLengths.includes(turnLength) ? turnLength : settings.defaultTurnLength;
+    this.gameService.startNewGame(players.length, length);
     this.router.navigate(['/player-info']);
   }
 }

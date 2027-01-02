@@ -3,7 +3,7 @@ import { IJob } from './job.model';
 import { IPlayer } from './player.model';
 
 /** Raise it whenever the saved shape changes, and teach `save-migration.ts` to read the older one. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export interface ISeat {
   player: IPlayer;
@@ -25,6 +25,10 @@ export interface ISaveGame {
   currentEvent: IEvent;
   turnPending: boolean;
   handover: IHandover | null;
+  /** Weeks a player keeps the device; 1 in games saved before 0.2.8, which changed hands weekly. */
+  turnLength: number;
+  /** Weeks already begun by the current player in this turn. */
+  turnWeeks: number;
 }
 
 const isObject = (value: any): boolean => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -47,6 +51,8 @@ const isPlayer = (p: any): boolean => isBasicPlayer(p)
   && ['playing', 'won', 'bankrupt'].includes(p.status)
   && isNumber(p.assetsAcquired) && isNumber(p.unemployedPaydays)
   && typeof p.insolvent === 'boolean' && isObject(p.takenCards) && isObject(p.seenCards)
+  && (p.buybackPlan === undefined || (isObject(p.buybackPlan) && isNumber(p.buybackPlan.year)
+    && Array.isArray(p.buybackPlan.weeks) && p.buybackPlan.weeks.every(isNumber)))
   && p.expenses.every((e: any) => e.type !== 'Kredyt' || (isNumber(e.principal) && isNumber(e.rate) && isNumber(e.duration)));
 
 /** The parts of a save that did not change between versions. */
@@ -63,5 +69,7 @@ export function isBasicSaveGame(save: any, checkPlayer = isBasicPlayer): boolean
 
 /** Checks the shape the engine relies on; anything else is treated as a damaged save. */
 export function isSaveGame(save: any): save is ISaveGame {
-  return isBasicSaveGame(save, isPlayer);
+  return isBasicSaveGame(save, isPlayer)
+    && Number.isInteger(save.turnLength) && save.turnLength >= 1
+    && Number.isInteger(save.turnWeeks) && save.turnWeeks >= 0;
 }

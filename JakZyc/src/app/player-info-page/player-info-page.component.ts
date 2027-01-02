@@ -33,11 +33,19 @@ export class PlayerInfoPageComponent implements OnInit, OnDestroy {
   /** The screen offers a table of up to eight; the engine has no such limit. */
   readonly playerCounts = [1, 2, 3, 4, 5, 6, 7, 8];
   newPlayerCount = 1;
+  readonly turnLengthNames: Record<number, string> = {
+    4: 'miesiąc (4 tyg.)', 12: 'kwartał (12 tyg.)', 48: 'rok (48 tyg.)',
+  };
+  newTurnLength: number;
 
   constructor(
     private gameService: GameService,
     private router: Router,
   ) { }
+
+  get turnLengths(): number[] {
+    return this.gameService.settings.turnLengths;
+  }
 
   get players(): IPlayer[] {
     return this.gameService.players;
@@ -49,6 +57,9 @@ export class PlayerInfoPageComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.newPlayerCount = Math.min(this.players.length, this.playerCounts.length);
+    this.newTurnLength = this.players.length > 1 && this.turnLengths.includes(this.gameService.turnLength)
+      ? this.gameService.turnLength
+      : this.gameService.settings.defaultTurnLength;
     this.subscription = this.gameService.player$.subscribe(p => {
       this.player = p
       this.player.goal = this.player.goal ?? new GameGoal();
@@ -73,13 +84,17 @@ export class PlayerInfoPageComponent implements OnInit, OnDestroy {
     this.newPlayerCount = Number(event.target.value);
   }
 
+  selectTurnLength(event: any) {
+    this.newTurnLength = Number(event.target.value);
+  }
+
   selectPlayer(index: number) {
     this.gameService.selectSeat(index);
   }
 
   onNewGame() {
     if (window.confirm('Rozpocząć nową grę? Obecna partia i jej zapis zostaną utracone.')) {
-      this.gameService.startNewGame(this.newPlayerCount);
+      this.gameService.startNewGame(this.newPlayerCount, this.newTurnLength);
     }
   }
 

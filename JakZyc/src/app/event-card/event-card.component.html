@@ -29,17 +29,17 @@
             }
             @if (price) {
               <div class="d-flex justify-content-end">
-                <p class="event-value mb-1">{{amountLabel}}: {{price | plnPipe}}</p>
+                <p class="event-value mb-1 amount" [ngClass]="amountTone">{{amountLabel}}: {{price | plnPipe}}</p>
               </div>
             }
             @if (event.monthlyProfit) {
-              <p class="text-end mb-1" [class.text-red]="event.monthlyProfit < 0">
+              <p class="text-end mb-1 monthly" [ngClass]="monthlyTone">
                 Co miesiąc: {{event.monthlyProfit > 0 ? '+' : ''}}{{event.monthlyProfit | plnPipe}}
                 @if (event.months) { <span> przez {{event.months}} mies.</span> }
               </p>
             }
             @if (event.effect === 'jobLoss') {
-              <p class="text-end text-red mb-1">Bez wypłaty przez {{event.months}} mies. Rachunki i raty zostają.</p>
+              <p class="text-end money-out mb-1">Bez wypłaty przez {{event.months}} mies. Rachunki i raty zostają.</p>
             }
             @if (event.asset) {
               <p class="text-end text-muted small mb-1">Rzecz trafi do majątku; można ją potem sprzedać za 80% wartości.</p>

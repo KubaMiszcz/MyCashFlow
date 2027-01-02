@@ -5,6 +5,7 @@ import {
   availableCredit, creditLimit, dreamFunds, loansOf, monthlyExpenses, monthlyIncome, netWorth, outstandingPrincipal,
   saleValue, saleValueOfAll,
 } from '../finance/balance';
+import { drawBuyback, drawOfferWeeks, dueOffer, WEEKS_IN_MONTH } from '../finance/buyback';
 import { costOf, ICardPlan, planPayment } from '../finance/card-payment';
 import { drawCard } from '../finance/deck';
 import { afterPrepayment, ILoanQuote, quoteLoan } from '../finance/loan';
@@ -76,6 +77,10 @@ export class GameService {
   /** Everybody at the table, in turn order; `player$` publishes the one whose turn it is. */
   private seats: ISeat[] = [];
   currentSeat = 0;
+  /** Weeks a player keeps the device. Counted also in solo play, where nothing changes hands. */
+  turnLength = 1;
+  /** Weeks already begun in the running turn. */
+  private turnWeeks = 0;
 
   constructor(
     private helperService: HelperService,
@@ -116,12 +121,17 @@ export class GameService {
     return !this.isOver && !this.handover$.value && !this.turnPending$.value && this.player$.value.status === 'playing';
   }
 
+  /** Weeks the current player still has to play before the device goes to the next one. */
+  get weeksLeftInTurn(): number {
+    return Math.max(0, this.turnLength - this.turnWeeks + (this.turnPending$.value ? 1 : 0));
+  }
+
   /** Throws the current game away. The screens ask the players to confirm first. */
-  startNewGame(playerCount = 1) {
+  startNewGame(playerCount = 1, turnLength = this.settings.defaultTurnLength) {
     this.turnPending$.next(false);
     this.handover$.next(null);
     this.loadedOldSave = false;
-    this.setUpNewGame(playerCount);
+    this.setUpNewGame(playerCount, turnLength);
     this.save(true);
   }
 
@@ -147,6 +157,7 @@ export class GameService {
       this.activate(0);
     }
     this.turnPending$.next(true);
+    this.turnWeeks++;
 
     const player = this.player$.value;
 
@@ -154,6 +165,7 @@ export class GameService {
     player.turnsPlayed++;
     player.appraisal = null;
     this.increasePlayerAge(player);
+    this.planBuybacks(player);
 
     if (player.age.day === 1) {
       this.applyPayday(player);
@@ -225,7 +237,7 @@ export class GameService {
     this.settleStatus(player);
 
     // the card's effects and the hand-over to the next player are stored together
-    this.passTurn();
+    this.endWeek(player);
     this.save();
 
     return true;
@@ -367,16 +379,23 @@ export class GameService {
 
   /** Sells one item; its monthly income or upkeep ends. A loan taken to buy it stays. */
   sellAsset(assetId: number): boolean {
+    return this.sellAssets([assetId]);
+  }
+
+  /** Sells several items in one operation: all of them, or none when any of them cannot be sold. */
+  sellAssets(assetIds: number[]): boolean {
     const player = this.player$.value;
-    const asset = player.assets.find(a => a.assetId === assetId);
-    if (!this.canAct || !asset || asset.unsellable) {
+    const assets = [...new Set(assetIds)].map(id => player.assets.find(a => a.assetId === id && !a.unsellable));
+    if (!this.canAct || !assets.length || assets.some(asset => !asset)) {
       return false;
     }
 
-    const price = this.getSalePrice(asset);
-    player.totalCash += price;
-    this.removeAsset(player, assetId);
-    this.record(player, { kind: 'sale', label: asset.name, cashChange: price });
+    assets.forEach(asset => {
+      const price = this.getSalePrice(asset!);
+      player.totalCash += price;
+      this.removeAsset(player, asset!.assetId!);
+      this.record(player, { kind: 'sale', label: asset!.name, cashChange: price });
+    });
     this.afterMoneyOperation(player);
 
     return true;
@@ -624,16 +643,32 @@ export class GameService {
 
   private afterMoneyOperation(player: IPlayer) {
     this.settleStatus(player);
-    if (player.status === 'bankrupt') {
-      this.passTurn();
+    // a turn that ran out while something still had to be sold ends with that sale
+    if (player.status === 'bankrupt' || this.turnWeeks >= this.turnLength) {
+      this.endWeek(player);
     } else {
       this.publish(player);
     }
     this.save();
   }
 
+  /**
+   * After a week has been resolved. The device moves on when the turn has run out or the player is out of
+   * the game. In longer turns a player who has to sell something does that first; with weekly turns the
+   * sale waits for their next one, as before.
+   */
+  private endWeek(player: IPlayer) {
+    const ranOut = this.turnWeeks >= this.turnLength && !(this.turnLength > 1 && player.insolvent);
+    if (player.status === 'playing' && !ranOut) {
+      this.publish(player);
+    } else {
+      this.passTurn();
+    }
+  }
+
   /** Gives the turn to the next player still in the game; with more than one, the device changes hands. */
   private passTurn() {
+    this.turnWeeks = 0;
     const next = this.seats
       .map((_, offset) => (this.currentSeat + 1 + offset) % this.seats.length)
       .find(index => this.seats[index].player.status === 'playing');
@@ -682,7 +717,9 @@ export class GameService {
     });
   }
 
-  private setUpNewGame(playerCount = 1) {
+  private setUpNewGame(playerCount = 1, turnLength = this.settings.defaultTurnLength) {
+    this.turnLength = Math.max(1, Math.floor(turnLength) || 1);
+    this.turnWeeks = 0;
     this.seats = Array.from({ length: Math.max(1, Math.floor(playerCount) || 1) }, () => this.createSeat());
     this.activate(0);
     this.currentEvent$.next(new Event);
@@ -697,6 +734,8 @@ export class GameService {
 
   private restore(save: ISaveGame) {
     this.seats = save.seats;
+    this.turnLength = save.turnLength;
+    this.turnWeeks = save.turnWeeks;
     this.currentEvent$.next(save.currentEvent);
     this.turnPending$.next(save.turnPending);
     this.handover$.next(save.handover);
@@ -718,6 +757,8 @@ export class GameService {
       currentEvent: this.currentEvent$.value,
       turnPending: this.turnPending$.value,
       handover: this.handover$.value,
+      turnLength: this.turnLength,
+      turnWeeks: this.turnWeeks,
     }, replace);
 
     this.saveProblem$.next(result === 'saved' ? null : result);
@@ -756,13 +797,50 @@ export class GameService {
       return { ...ALL_EVENTS_LIST.find(e => e.id === SHORTFALL_EVENT_ID)! };
     }
 
-    return (player.age.month === 0 && player.age.day === 1) ? this.getBirthDayEvent() : this.drawEvent(player);
+    if (player.age.month === 0 && player.age.day === 1) {
+      return this.getBirthDayEvent();
+    }
+
+    return this.plannedOffer(player) ?? this.drawEvent(player);
   }
 
   private drawEvent(player: IPlayer): IEvent {
-    return drawCard(this.eventList, EVENT_TYPES_LIST, player, (from, to) => this.randomService.random(from, to),
-      { repeatGap: this.settings.cardRepeatGap, buyback: this.settings.buyback });
+    return drawCard(this.eventList, EVENT_TYPES_LIST, player, this.roll, this.settings.cardRepeatGap);
   }
+
+  /** 0 for the first week of a game year, 47 for the last. */
+  private weekOfYear(player: IPlayer): number {
+    return player.age.month * WEEKS_IN_MONTH + (player.age.day - 1) / this.settings.turnDurationInDays;
+  }
+
+  /** Once a year. A game taken up in the middle of a year gets only what would still be ahead of it. */
+  private planBuybacks(player: IPlayer): void {
+    if (player.buybackPlan?.year === player.age.year) {
+      return;
+    }
+    // the very first week of a party is already the second one of its year; nothing is lost for that
+    const from = player.turnsPlayed === 1 ? 0 : this.weekOfYear(player);
+    const weeks = drawOfferWeeks(this.settings.buyback, this.roll).filter(week => week >= from);
+
+    player.buybackPlan = { year: player.age.year, weeks };
+  }
+
+  /**
+   * The offer to buy planned for this week, instead of a drawn card. The planned week is used up even
+   * when the player has nothing to sell.
+   */
+  private plannedOffer(player: IPlayer): IEvent | null {
+    const plan = player.buybackPlan!;
+    const due = dueOffer(plan.weeks, this.weekOfYear(player));
+    if (due === undefined) {
+      return null;
+    }
+    plan.weeks = plan.weeks.filter(week => week !== due);
+
+    return drawBuyback(ALL_EVENTS_LIST, player, this.settings.buyback, this.roll);
+  }
+
+  private readonly roll = (from: number, to: number) => this.randomService.random(from, to);
 
   private getBirthDayEvent(): IEvent {
     const rate = this.settings.birthDayGiftRate;

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, 'release/**']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: JakZyc
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: JakZyc/.nvmrc
+          cache: npm
+          cache-dependency-path: JakZyc/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --watch=false
+      - run: npm run build
+
+      # the static files of a release, ready to be copied to the server
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v7
+        with:
+          name: jakzyc-${{ github.ref_name }}
+          path: JakZyc/dist/JakZyc/browser/
+          if-no-files-found: error

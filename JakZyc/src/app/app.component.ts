@@ -30,10 +30,21 @@ export class AppComponent {
     return this.gameService.loadedOldSave && !this.oldSaveNoticeClosed;
   }
 
-  /** Says whose turn it is when more than one person plays. */
-  turnOf$ = this.gameService.player$.pipe(map(player => this.gameService.players.length > 1 && !this.gameService.isOver
-    ? `Teraz gra: ${player.name} (${this.gameService.currentSeat + 1} z ${this.gameService.players.length})`
-    : null));
+  /** Says whose turn it is when more than one person plays, and how long it still lasts. */
+  turnOf$ = this.gameService.player$.pipe(map(player => {
+    const game = this.gameService;
+    if (game.players.length < 2 || game.isOver) {
+      return null;
+    }
+    const whose = `Teraz gra: ${player.name} (${game.currentSeat + 1} z ${game.players.length})`;
+    if (game.turnLength === 1) {
+      return whose;
+    }
+
+    return whose + (game.weeksLeftInTurn
+      ? ` · tygodni do przekazania: ${game.weeksLeftInTurn}`
+      : ' · sprzedaj coś, żeby przekazać turę');
+  }));
 
   constructor(
     private router: Router,

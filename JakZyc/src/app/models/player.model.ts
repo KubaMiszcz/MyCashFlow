@@ -10,6 +10,13 @@ export interface IAppraisal {
   value: number;
 }
 
+/** The weeks of one game year (0..47) in which somebody may come to buy. Never shown to the player. */
+export interface IBuybackPlan {
+  year: number;
+  /** Still to come. */
+  weeks: number[];
+}
+
 export type PlayerStatus = 'playing' | 'won' | 'bankrupt';
 
 export interface IPlayer {
@@ -42,6 +49,8 @@ export interface IPlayer {
   seenCards: { [id: number]: number };
   /** What the thing bought or received this week turned out to be worth; gone with the next week. */
   appraisal?: IAppraisal | null;
+  /** Made at the first turn of each year. */
+  buybackPlan?: IBuybackPlan;
 }
 
 

@@ -1,3 +1,4 @@
+import { SAVE_VERSION } from '../models/save-game.model';
 import saveFrom026 from '../testing/fixtures/save-v1-0.2.6.json';
 import { DialogResultEnum } from '../models/constants/dialog-result.enum';
 import { createGame, FakeRandom, MemoryStorage, playTurns } from '../testing/game-test-setup';
@@ -92,7 +93,7 @@ describe('saves written before the new economy', () => {
     game.finishTurn(DialogResultEnum.Reject);
 
     expect(storage.getItem(OLD_SAVE_BACKUP_KEY)).toBe(original);
-    expect(JSON.parse(storage.getItem(SAVE_KEY)!).version).toBe(3);
+    expect(JSON.parse(storage.getItem(SAVE_KEY)!).version).toBe(SAVE_VERSION);
     expect(open(storage, false).game.loadedOldSave).toBe(false);
   });
 });

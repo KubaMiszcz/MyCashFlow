@@ -84,10 +84,16 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     expect(banner()).toBeNull();
 
-    game.startNewGame(2);
+    game.startNewGame(2, 1);
     playTurns(game, 1);
     fixture.detectChanges();
 
     expect(banner()!.textContent).toContain('(2 z 2)');
+    expect(banner()!.textContent).not.toContain('do przekazania');
+
+    game.startNewGame(2);
+    playTurns(game, 1);
+    fixture.detectChanges();
+    expect(banner()!.textContent).toContain('(1 z 2) · tygodni do przekazania: 47');
   });
 });

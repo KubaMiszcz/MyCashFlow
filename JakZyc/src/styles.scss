@@ -57,6 +57,8 @@ body {
   }
 
   .card-footer {
+    background-color: #bedeff;
+    border-top: 1px solid #007bfb;
     border-radius: 0 0 8px 8px;
   }
 }
@@ -68,6 +70,17 @@ body {
 
 .text-red {
   color: red;
+}
+
+// money coming in and going out on a card; the label and the sign say the same without the colour
+.money-in {
+  color: #146c43;
+  font-weight: 700;
+}
+
+.money-out {
+  color: #b02a37;
+  font-weight: 700;
 }
 
 .text-green {

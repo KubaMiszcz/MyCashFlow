@@ -2,7 +2,7 @@
 
 Dokument opisuje reguły gry. Kod opisuje [ARCHITECTURE.md](ARCHITECTURE.md), pochodzenie kwot — [ECONOMY.md](ECONOMY.md). Będzie podstawą krótkiej instrukcji dla graczy.
 
-Punkty 1–9 są wdrożone w 0.2.7. Czego jeszcze nie ma, wymienia punkt 11. **Otwarte** = nierozstrzygnięte. Punkt 10 zbiera **decyzje robocze** przyjęte podczas wdrażania, które czekają na potwierdzenie.
+Punkty 1–9 są wdrożone w 0.2.8. Czego jeszcze nie ma, wymienia punkt 11. **Otwarte** = nierozstrzygnięte. Punkt 10 zbiera **decyzje robocze** przyjęte podczas wdrażania, które czekają na potwierdzenie.
 
 ## 1. Cel i odbiorcy
 Gra o zarządzaniu budżetem domowym w polskich realiach. Dla młodzieży około 10–15 lat i starszych graczy.
@@ -16,7 +16,7 @@ Zasady przewodnie:
 - Wszystko jest autorskie: nie kopiujemy kart, plansz ani elementów istniejących gier.
 
 ## 2. Czas
-- Tura to tydzień; cztery tury to umowny miesiąc (rok gry ma więc 48 tygodni).
+- Czas płynie tygodniami; cztery tygodnie to umowny miesiąc (rok gry ma więc 48 tygodni). W grze dla kilku osób tura gracza to miesiąc, kwartał albo rok takich tygodni (punkt 8).
 - Co miesiąc rozliczane są dochody, koszty stałe i kredyty.
 - Długość partii nie jest narzucona. Gra ma dawać informację zwrotną już po około 10 minutach.
 - Partię można przerwać i wznowić.
@@ -24,8 +24,8 @@ Zasady przewodnie:
 
 ### Klawiatura
 - **Spacja** — następny tydzień, gdy przycisk jest widoczny i aktywny i nie ma otwartego okna.
-- **Enter** — potwierdza to, co nie jest wyborem: kartę bez możliwości odmowy, „Przejmij turę” i zwykłe OK. Nigdy nie kupuje, nie przyjmuje oferty i nie pożycza.
-- **Escape** — odrzuca okazję albo zamyka okno, które można zamknąć. Nie omija karty obowiązkowej.
+- **Enter** — główny przycisk karty: „OK”, „Kup”, „Sprzedaję”, a także „Przejmij turę” i zwykłe OK. Nie bierze pożyczki: „Kup na kredyt” trzeba kliknąć. Gdy zakupu nie da się zrobić, Enter nic nie robi.
+- **Escape** — odrzuca okazję lub ofertę albo zamyka okno, które można zamknąć. Nie omija karty obowiązkowej.
 - Przytrzymany klawisz działa raz, w polach do pisania klawisze działają jak zwykle.
 
 ## 3. Gracz
@@ -64,7 +64,9 @@ Wynagrodzenie na starcie:
 - **Kredyt awaryjny:** jeśli po wypłacie i wszystkich opłatach saldo jest ujemne, bank sam pożycza 1/10 limitu, a gdy brakuje więcej — tyle, ile brakuje; nigdy ponad dostępny limit.
 
 ## 5. Tydzień i karty
-Na turę przypada jedno losowanie kategorii: **małe okazje 15%, duże okazje 10%, zdarzenia 35%, zakupy 15%, spokojny tydzień 25%**. Liczba kart w kategorii nie zmienia jej szansy. W spokojnym tygodniu czas płynie i można zarządzać pieniędzmi, ale nic dodatkowego się nie dzieje. Na początku roku gry zamiast losowania są urodziny.
+Na tydzień przypada jedno losowanie kategorii: **małe okazje 15%, duże okazje 10%, zdarzenia 35%, zakupy 15%, spokojny tydzień 25%**. Liczba kart w kategorii nie zmienia jej szansy. W spokojnym tygodniu czas płynie i można zarządzać pieniędzmi, ale nic dodatkowego się nie dzieje. Na początku roku gry zamiast losowania są urodziny, a w zaplanowanym tygodniu — oferta odkupu (niżej).
+
+Na kartach zdarzeń i zakupów pieniądze, które przychodzą, są zielone i pogrubione, a wydatki czerwone; słowo obok kwoty („Dostajesz”, „Wydatek”, „Cena”) mówi to samo bez koloru.
 
 ### Nieodmawialne
 Koszty z życia (awarie, utrata pracy, nieplanowane wydatki) oraz **zakupy bez korzyści ekonomicznej**: przyjemności, sprzęty, ubrania, subskrypcje i „okazje” z promocji. Także prezenty i dodatkowe pieniądze przychodzą bez pytania.
@@ -95,7 +97,16 @@ Gra rozróżnia trzy kwoty:
 
 Wszystkie procenty odnoszą się do wartości, nie do ceny nabycia. Obraz kupiony za 1000 zł, wart 2500 zł, można od razu sprzedać za 2000 zł.
 
-**Oferta odkupu** to karta w kategorii zdarzeń: gdy gracz ma rzeczy na sprzedaż, 5% zdarzeń to oferta (średnio raz na ok. 57 tygodni). Dotyczy jednej losowej rzeczy, także z prezentu, dochodowej lub kolekcjonerskiej. Cena to 90–140% wartości w krokach co 5 punktów, każda równie prawdopodobna. Można ją przyjąć albo odrzucić; przeładowanie gry nie losuje jej od nowa. Sprzedaż usuwa rzecz i jej dochód lub koszt, kredyt zostaje. Częstość i przedział są w `game-settings.service.ts`.
+**Oferta odkupu** to dobrowolna karta: ktoś chce kupić jedną z rzeczy gracza. Przychodzi według rocznego harmonogramu, osobnego dla każdego gracza:
+- na początku roku gry losowana jest liczba ofert: jedna pewna; druga z szansą 50%; trzecia z szansą 25%, jeśli druga wypadła, a 50%, jeśli nie (rozkład: 1 — 25%, 2 — 62,5%, 3 — 12,5%; średnio 1,875);
+- tyle losuje się różnych miesięcy i w każdym jeden z czterech tygodni; gracz nie zna terminów;
+- w zaplanowanym tygodniu oferta zastępuje zwykłe losowanie i dotyczy jednej losowej rzeczy na sprzedaż, także z prezentu, dochodowej lub kolekcjonerskiej. Cena to 90–140% wartości w krokach co 5 punktów, każda równie prawdopodobna;
+- bez rzeczy na sprzedaż oferta przepada; gdy tydzień zajmuje „Najpierw rachunki”, przechodzi na następny wolny tydzień tego samego miesiąca;
+- można ją przyjąć albo odrzucić; przeładowanie gry nie losuje od nowa ani terminów, ani karty. Sprzedaż usuwa rzecz i jej dochód lub koszt, kredyt zostaje.
+
+Partia zapisana w środku roku przed 0.2.8 dostaje tylko te terminy, które wypadają w pozostałej części roku. Liczby są w `game-settings.service.ts`.
+
+Rzeczy na sprzedaż mają na liście majątku ikonę; kliknięcie wiersza otwiera sprzedaż jednej, a przycisk „Sprzedaj majątek” pod listą — kilku naraz (po 80% wartości, wszystkie albo żadna).
 
 ## 6. Praca
 - Gracz może stracić pracę na 1–3 miesiące (każda długość równie prawdopodobna). Nie dostaje pensji, ale płaci koszty i raty; inne dochody płyną.
@@ -108,18 +119,23 @@ Opcjonalny ekran dostępny w dowolnej chwili, dla zainteresowanych graczy, stars
 
 ## 8. Wielu graczy (hot-seat)
 - Od 1 do 8 graczy na jednym urządzeniu (silnik nie ma twardego limitu); 1 oznacza tryb solo.
-- Po turze pojawia się ekran „Teraz gra…” z przyciskiem „Przejmij turę”; do potwierdzenia nic nie da się zrobić.
+- Przy tworzeniu partii wybiera się długość tury: miesiąc (4 tygodnie), kwartał (12) albo rok (48, domyślnie). Tygodnie w turze działają jak w grze dla jednej osoby, każdy gracz ma własny czas, a nieaktywni niczego nie płacą.
+- Ekran pokazuje, kto gra i ile tygodni zostało do przekazania. Urządzenie przechodzi dalej po rozstrzygnięciu ostatniego tygodnia; kto jest wtedy niewypłacalny, najpierw coś sprzedaje. Bankructwo i wygrana kończą turę od razu.
+- Przy przekazaniu pojawia się ekran „Teraz gra…” z przyciskiem „Przejmij turę”; do potwierdzenia nic nie da się zrobić.
+- Partie zapisane przed 0.2.8 zmieniają gracza co tydzień, jak dotąd.
 - Każdy ma własne finanse, zawód, cel, kalendarz i karty.
 - Kto zbankrutuje, odpada, a reszta gra dalej. Wygrywa pierwsza osoba, która osiągnie marzenie. Gdy zbankrutują wszyscy, nie ma zwycięzcy.
-- **Otwarte:** przekazywanie i sprzedaż okazji między graczami.
+- **Odłożone:** handel między graczami i gra sieciowa.
 
-## 9. Pozostałe wartości w 0.2.7
+## 9. Pozostałe wartości w 0.2.8
 | Element | Wartość |
 |---|---|
 | Wiek na starcie | 20–50 lat |
 | Urodziny | prezent 500 lub 2000 zł ±20%, w pierwszym tygodniu roku gry |
 | Marzenia w katalogu | 5 celów od 25 000 do 200 000 zł (punkt 3) |
-| Zapis | automatyczny, lokalny, jedna partia; przeładowanie nie pomija karty, nie powtarza wypłaty ani kredytu awaryjnego, nie losuje od nowa wartości ani oferty |
+| Oferty odkupu | 1–3 w roku gry, za 90–140% wartości (punkt 5) |
+| Tura w grze wieloosobowej | 4, 12 lub 48 tygodni |
+| Zapis | automatyczny, lokalny, jedna partia; przeładowanie nie pomija karty, nie powtarza wypłaty ani kredytu awaryjnego, nie losuje od nowa wartości, oferty ani terminów ofert |
 
 Zapisy sprzed nowej ekonomii wczytują się: dawne kredyty zachowują ratę i liczbę rat (bez dalszych odsetek), a przed pierwszym nadpisaniem powstaje kopia.
 
@@ -135,10 +151,13 @@ Do potwierdzenia pozostaje:
 6. **Tydzień niewypłacalności bez karty** (punkt 3) — wprowadzony, żeby sprzedaż ratunkowa zawsze była możliwa; skutek uboczny: przypadające wtedy urodziny przepadają.
 7. **Zlecenia i koszty na kilka miesięcy** nie liczą się do limitu kredytowego.
 8. **Przyjemności są obowiązkowe** (punkt 5) — do sprawdzenia w testach, czy nie odbiera to poczucia wyboru.
+9. **Enter nie bierze pożyczki** — także wtedy, gdy główny przycisk karty to „Kup na kredyt” (punkt 2).
+10. **Koniec długiej tury przy niewypłacalności:** gracz zatrzymuje urządzenie, dopóki nie sprzeda tyle, żeby pokryć brak (punkt 8).
+11. **Oferta odkupu a „Najpierw rachunki”:** przechodzi na następny tydzień tylko w obrębie tego samego miesiąca (punkt 5).
 
 ## 11. Nie wdrożone
 - Zmiana zawodu; rezygnacja z subskrypcji.
-- Handel między graczami — odłożony bezterminowo. Priorytetem jest gra dla jednej osoby; hot-seat działa bez zmian. Multiplayera sieciowego nie planujemy.
+- Handel między graczami i multiplayer sieciowy — odłożone. Hot-seat na jednym urządzeniu jest częścią gry i jest rozwijany.
 - Karty wymagające nowych zasad: pożyczanie pieniędzy znajomym, lokaty, mieszkania i domy z kredytem hipotecznym (usunięte z katalogu do czasu osobnych zasad), ubezpieczenia i przeglądy zależne od posiadanych rzeczy.
 - Inflacja, waloryzacja, zmienne stopy, podatki, zdolność kredytowa z historią, symulacja rynku — poza zakresem.
 

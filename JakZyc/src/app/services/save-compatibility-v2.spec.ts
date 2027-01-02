@@ -1,5 +1,6 @@
 import saveFrom026 from '../testing/fixtures/save-v2-0.2.6.json';
 import { availableCredit } from '../finance/balance';
+import { SAVE_VERSION } from '../models/save-game.model';
 import { buildReport } from '../report-page/financial-report';
 import { DialogResultEnum } from '../models/constants/dialog-result.enum';
 import { createGame, FakeRandom, MemoryStorage, playTurns } from '../testing/game-test-setup';
@@ -39,7 +40,7 @@ describe('a save from 0.2.6', () => {
     game.finishTurn(DialogResultEnum.Accept);
 
     expect(storage.getItem(V2_SAVE_BACKUP_KEY)).toBe(original);
-    expect(JSON.parse(storage.getItem(SAVE_KEY)!).version).toBe(3);
+    expect(JSON.parse(storage.getItem(SAVE_KEY)!).version).toBe(SAVE_VERSION);
     expect(open(storage, false).game.players[0].history.length).toBeGreaterThan(30);
   });
 

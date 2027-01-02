@@ -2,11 +2,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 import { EventCardComponent } from '../event-card/event-card.component';
-import { IEvent } from '../models/event.model';
+import { EventTypeEnum } from '../models/constants/event-type.enum';
+import { DialogResultEnum } from '../models/constants/dialog-result.enum';
+import { ALL_EVENTS_LIST, BUYBACK_EVENT_ID, IEvent } from '../models/event.model';
 import { PlnPipePipe } from '../pipes/pln.pipe';
 import { GameService } from '../services/game.service';
-import { createGame, FakeRandom, setSalary } from '../testing/game-test-setup';
-import { COINS, FEE, JOB_LOSS, OFFER, STREAMING, TV } from '../testing/test-cards';
+import { createGame, FakeRandom, loans, setSalary } from '../testing/game-test-setup';
+import { CAR, COINS, FEE, GIFT, JOB_LOSS, OFFER, STREAMING, TV } from '../testing/test-cards';
 import { NextTurnModalComponent } from './next-turn-modal.component';
 
 const ANIMATION_MS = 3000;
@@ -194,6 +196,59 @@ describe('next turn modal', () => {
     });
   });
 
+  describe('a card that cannot be avoided', () => {
+    // PT14: money that comes by itself is as inevitable as a cost
+    const care = { ...ALL_EVENTS_LIST.find(c => c.id === 543)!, monthlyProfit: 250 };
+    const bonus = ALL_EVENTS_LIST.find(c => c.id === 166)!;
+
+    [care, bonus, FEE, TV].forEach(card => {
+      it(`should have only OK and stay on Escape: ${card.name}`, () => {
+        startTurn(card);
+        render(ANIMATION_MS);
+        expect(buttons().map(b => b.textContent!.trim())).toEqual(['OK']);
+
+        press(dialog()!.querySelector('.modal-body') as HTMLElement, 'Escape');
+        expect(game.turnPending$.value).toBe(true);
+        expect(game.finishTurn(DialogResultEnum.Reject)).toBe(false);
+        finish();
+      });
+    });
+  });
+
+  describe('money on a card', () => {
+    // PT17: the colour follows what the card does with the money, not its wording
+    const cases: [string, IEvent, string, string, string][] = [
+      ['a cost', FEE, '.amount', 'money-out', 'Koszt: 50 PLN'],
+      ['money received', ALL_EVENTS_LIST.find(c => c.id === 171)!, '.amount', 'money-in', 'Dostajesz: 300 PLN'],
+      ['a present', GIFT, '.amount', 'money-in', 'Dostajesz rzecz o wartości: 1000 PLN'],
+      ['a mandatory purchase', TV, '.amount', 'money-out', 'Cena: 1000 PLN'],
+      ['a temporary income', ALL_EVENTS_LIST.find(c => c.id === 543)!, '.monthly', 'money-in', '+150 PLN przez 2 mies.'],
+      ['a subscription', STREAMING, '.monthly', 'money-out', '-50 PLN przez 3 mies.'],
+    ];
+
+    cases.forEach(([name, card, selector, tone, text]) => {
+      it(`should mark ${name}`, () => {
+        startTurn(card);
+        render(ANIMATION_MS);
+
+        const line = dialog()!.querySelector(selector)!;
+        expect(line.classList).toContain(tone);
+        expect(line.textContent!.replace(/\s+/g, ' ')).toContain(text);
+        finish();
+      });
+    });
+
+    it('should leave the price of a voluntary offer neutral', () => {
+      startTurn();
+      render(ANIMATION_MS);
+
+      const amount = dialog()!.querySelector('.amount')!;
+      expect(amount.classList).not.toContain('money-in');
+      expect(amount.classList).not.toContain('money-out');
+      finish();
+    });
+  });
+
   it('should leave no animation timer behind when destroyed', () => {
     startTurn();
 
@@ -269,13 +324,58 @@ describe('next turn modal', () => {
       finish();
     });
 
-    it('should never take an offer with Enter, but turn it down with Escape', () => {
+    it('should buy an offer that can be paid in cash with Enter, once', () => {
+      startTurn(OFFER);
+      render(ANIMATION_MS);
+
+      press(body(), ' ');
+      expect(pending()).toBe(true);
+      body().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      body().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      render(500);
+
+      expect(pending()).toBe(false);
+      expect(cash()).toBe(700);
+      expect(game.player$.value.assets.map(a => a.name)).toEqual([OFFER.name]);
+      finish();
+    });
+
+    it('should never take a loan on an offer with Enter', () => {
+      startTurn(CAR); // 5000 with 1600 on the account: the button says "Kup na kredyt"
+      render(ANIMATION_MS);
+      expect(button('Kup na kredyt').disabled).toBe(false);
+
+      press(body(), 'Enter');
+
+      expect(pending()).toBe(true);
+      expect(cash()).toBe(1600);
+      expect(loans(game)).toEqual([]);
+      finish();
+    });
+
+    it('should sell to a buyer with Enter', () => {
+      game.player$.value.assets.push({ name: 'rower', value: 1000, assetId: 1 });
+      startTurn({
+        id: BUYBACK_EVENT_ID, name: 'rower', description: '', type: EventTypeEnum.Event, value: 1200,
+        isRejectable: true, effect: 'buyback', assetId: 1, assetValue: 1000,
+      });
+      render(ANIMATION_MS);
+
+      press(body(), 'Enter');
+
+      expect(cash()).toBe(2800);
+      expect(game.player$.value.assets).toEqual([]);
+      finish();
+    });
+
+    it('should not borrow for a cash offer with Enter, but turn it down with Escape', () => {
       startTurn();
       render(ANIMATION_MS);
 
       press(body(), 'Enter');
       press(body(), ' ');
       expect(pending()).toBe(true);
+      expect(loans(game)).toEqual([]);
 
       press(body(), 'Escape');
 

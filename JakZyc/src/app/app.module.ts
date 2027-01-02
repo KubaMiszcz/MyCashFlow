@@ -20,6 +20,7 @@ import { PlnPipePipe } from './pipes/pln.pipe';
 import { PlayerCardComponent } from './player-card/player-card.component';
 import { PlayerInfoPageComponent } from './player-info-page/player-info-page.component';
 import { ReportPageComponent } from './report-page/report-page.component';
+import { SellAssetsModalComponent } from './sell-assets-modal/sell-assets-modal.component';
 
 @NgModule({
   declarations: [
@@ -39,6 +40,7 @@ import { ReportPageComponent } from './report-page/report-page.component';
     PlayerInfoPageComponent,
     PlnPipePipe,
     ReportPageComponent,
+    SellAssetsModalComponent,
   ],
   imports: [
     AppRoutingModule,

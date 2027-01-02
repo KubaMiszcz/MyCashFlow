@@ -82,6 +82,8 @@ describe('GameService', () => {
 
     it('should let a quiet week pass like any other turn', () => {
       const { game, random } = createGame();
+      // the yearly plan of offers is drawn first; this test is about the category roll only
+      player(game).buybackPlan = { year: player(game).age.year, weeks: [] };
       random.enqueue(100); // the last quarter of the category roll
 
       game.startNewTurn();

@@ -1,0 +1,59 @@
+// colours checked for contrast and colour blindness on white
+$series: #257de0;
+$negative: #ec4647;
+
+.chart {
+  max-width: 34rem;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: pan-y; // a finger still scrolls the page
+  }
+
+  .grid {
+    stroke: #e6e6e6;
+    stroke-width: 1;
+  }
+
+  .grid.zero {
+    stroke: #9a9a9a;
+  }
+
+  .tick {
+    fill: #666;
+    font-size: 11px;
+  }
+
+  .line {
+    fill: none;
+    stroke: $series;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .bar {
+    fill: $series;
+  }
+
+  .bar.negative {
+    fill: $negative;
+  }
+
+  .bar.selected {
+    filter: brightness(0.8);
+  }
+
+  .cursor {
+    stroke: #9a9a9a;
+    stroke-width: 1;
+  }
+
+  .dot {
+    fill: $series;
+    stroke: #fff;
+    stroke-width: 2;
+  }
+}

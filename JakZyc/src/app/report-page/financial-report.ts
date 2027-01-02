@@ -4,6 +4,7 @@ import {
 } from '../finance/balance';
 import { schedule } from '../finance/loan';
 import { biggestSpending, interestPaid, ISpending, WEEKS_PER_MONTH } from '../finance/summary';
+import { IChartPoint } from '../chart/chart';
 import { IHistoryEntry } from '../models/history.model';
 import { IPlayer } from '../models/player.model';
 import { ICreditRules } from '../services/game-settings.service';
@@ -36,6 +37,7 @@ export interface IFinancialReport {
   dream: { name: string, price: number, funds: number, missing: number } | null;
   /** Months of play, the oldest first. */
   months: IMonthSummary[];
+  series: IReportSeries;
   recent: IRecentChanges | null;
 }
 
@@ -52,6 +54,17 @@ export interface IMonthSummary {
   month: number;
   cashAtEnd: number;
   change: number;
+  /** Absent for months played before these were recorded. */
+  debtAtEnd?: number;
+  netWorthAtEnd?: number;
+}
+
+/** What the charts draw: one point per week of play, except the change, which is per month. */
+export interface IReportSeries {
+  cash: IChartPoint[];
+  monthlyChange: IChartPoint[];
+  netWorth: IChartPoint[];
+  debt: IChartPoint[];
 }
 
 export interface IRecentChanges {
@@ -69,10 +82,12 @@ export interface IRecentChanges {
 }
 
 const RECENT_MONTHS = 3;
-const SHOWN_MONTHS = 12;
+/** Bars of the monthly change that still can be told apart. */
+const CHARTED_MONTHS = 24;
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
-const monthOf = (entry: IHistoryEntry) => Math.ceil(entry.turn / WEEKS_PER_MONTH);
+// money moved before the first week belongs to the first month
+const monthOf = (entry: IHistoryEntry) => Math.max(1, Math.ceil(entry.turn / WEEKS_PER_MONTH));
 
 export function buildReport(player: IPlayer, rules: ICreditRules, saleShare: number): IFinancialReport {
   const incomes = monthlyIncome(player);
@@ -114,7 +129,13 @@ export function buildReport(player: IPlayer, rules: ICreditRules, saleShare: num
       funds: dreamFunds(player),
       missing: Math.max(0, player.goal.price - dreamFunds(player)),
     } : null,
-    months: summariseMonths(player.history).slice(-SHOWN_MONTHS),
+    months: summariseMonths(player.history),
+    series: {
+      cash: weekly(player.history, e => e.cashAfter),
+      monthlyChange: summariseMonths(player.history).slice(-CHARTED_MONTHS).map(m => ({ x: m.month, y: m.change })),
+      netWorth: weekly(player.history, e => e.netWorthAfter),
+      debt: weekly(player.history, e => e.debtAfter),
+    },
     recent: summariseRecent(player),
   };
 }
@@ -130,9 +151,31 @@ function summariseMonths(history: IHistoryEntry[]): IMonthSummary[] {
     }
     current.cashAtEnd = entry.cashAfter;
     current.change += entry.cashChange;
+    current.debtAtEnd = entry.debtAfter ?? current.debtAtEnd;
+    current.netWorthAtEnd = entry.netWorthAfter ?? current.netWorthAtEnd;
   });
 
   return months;
+}
+
+/** The state at the end of every week that has it; nothing is made up for weeks recorded without it. */
+function weekly(history: IHistoryEntry[], value: (entry: IHistoryEntry) => number | undefined): IChartPoint[] {
+  const points: IChartPoint[] = [];
+
+  history.forEach(entry => {
+    const y = value(entry);
+    if (y === undefined) {
+      return;
+    }
+    const last = points[points.length - 1];
+    if (last && last.x === entry.turn) {
+      last.y = y;
+    } else {
+      points.push({ x: entry.turn, y });
+    }
+  });
+
+  return points;
 }
 
 function summariseRecent(player: IPlayer): IRecentChanges | null {

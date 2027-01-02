@@ -7,6 +7,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { BankPageComponent } from './bank-page/bank-page.component';
 import { CashTableComponent } from './cash-table/cash-table.component';
+import { ChartComponent } from './chart/chart.component';
 import { EventCardComponent } from './event-card/event-card.component';
 import { FooterComponent } from './footer/footer.component';
 import { GameBoardComponent } from './game-board/game-board.component';
@@ -25,6 +26,7 @@ import { ReportPageComponent } from './report-page/report-page.component';
     AppComponent,
     BankPageComponent,
     CashTableComponent,
+    ChartComponent,
     EventCardComponent,
     FooterComponent,
     GameBoardComponent,

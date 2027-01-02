@@ -15,6 +15,17 @@
           </table>
         }
 
+        <h6>Wykresy</h6>
+        <div class="row row-cols-1 row-cols-md-2 g-3 mb-3 charts">
+          <div class="col"><app-chart title="Gotówka" [data]="report.series.cash"></app-chart></div>
+          <div class="col">
+            <app-chart title="Miesięczna zmiana gotówki (do 24 ostatnich miesięcy)" kind="bar" xName="Miesiąc"
+                       [data]="report.series.monthlyChange"></app-chart>
+          </div>
+          <div class="col"><app-chart title="Majątek netto" [data]="report.series.netWorth"></app-chart></div>
+          <div class="col"><app-chart title="Niespłacony kapitał kredytów" [data]="report.series.debt"></app-chart></div>
+        </div>
+
         <h6>Budżet miesięczny</h6>
         <table class="table table-sm summary">
           <tbody>
@@ -52,7 +63,7 @@
         @if (!report.loans.length) {
           <p>Brak kredytów.</p>
         } @else {
-          <div class="table-responsive">
+          <div class="table-responsive overflow-auto" style="max-height: 16em">
             <table class="table table-sm loans">
               <thead><tr><th>Kredyt</th><th class="text-align-right">Rata</th><th class="text-align-right">Pozostało rat</th><th class="text-align-right">Do spłaty</th></tr></thead>
               <tbody>
@@ -102,19 +113,26 @@
         }
 
         @if (report.months.length) {
-          <h6>Oszczędności w kolejnych miesiącach gry</h6>
-          <table class="table table-sm months">
-            <thead><tr><th>Miesiąc</th><th class="text-align-right">Zmiana</th><th class="text-align-right">Gotówka na koniec</th></tr></thead>
+          <details class="months-details">
+          <summary class="h6">Tabela miesiąc po miesiącu ({{report.months.length}})</summary>
+          <div class="table-responsive overflow-auto" style="max-height: 18em">
+          <table class="table table-sm months mb-0">
+            <thead><tr><th>Miesiąc</th><th class="text-align-right">Zmiana</th><th class="text-align-right">Gotówka na koniec</th>
+              <th class="text-align-right">Kredyty</th><th class="text-align-right">Majątek netto</th></tr></thead>
             <tbody>
               @for (month of report.months; track month.month) {
                 <tr>
                   <td>{{month.month}}</td>
                   <td class="text-align-right" [class.text-red]="month.change < 0">{{month.change | plnPipe}}</td>
                   <td class="text-align-right">{{month.cashAtEnd | plnPipe}}</td>
+                  <td class="text-align-right">{{month.debtAtEnd === undefined ? '—' : (month.debtAtEnd | plnPipe)}}</td>
+                  <td class="text-align-right">{{month.netWorthAtEnd === undefined ? '—' : (month.netWorthAtEnd | plnPipe)}}</td>
                 </tr>
               }
             </tbody>
           </table>
+          </div>
+          </details>
         }
       </div>
     </div>

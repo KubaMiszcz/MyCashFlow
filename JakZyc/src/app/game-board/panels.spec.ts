@@ -1,6 +1,6 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbConfig, NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 import { BoardSummaryComponent } from '../board-summary/board-summary.component';
 import { CashTableComponent } from '../cash-table/cash-table.component';
@@ -25,6 +25,9 @@ describe('the short board of a phone and the dialogs of its panels', () => {
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).game;
+    // neither animations nor frames of jsdom, which came late or not at all on the CI machine
+    TestBed.inject(NgbConfig).animation = false;
+    vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => setTimeout(() => frame(0)));
     setSalary(game, 2000);
     playCard(game, GIFT); // a bike worth 1000
     playCard(game, TV); // 1000 on a loan
@@ -32,7 +35,10 @@ describe('the short board of a phone and the dialogs of its panels', () => {
     render();
   });
 
-  afterEach(() => TestBed.inject(NgbModal).dismissAll());
+  afterEach(() => {
+    TestBed.inject(NgbModal).dismissAll();
+    vi.unstubAllGlobals();
+  });
 
   const render = () => {
     TestBed.tick();
@@ -41,7 +47,7 @@ describe('the short board of a phone and the dialogs of its panels', () => {
   /** A dialog goes away a moment later: Escape waits for a frame, which takes longer on a busy machine. */
   const leftOpen = (expected: () => HTMLElement[]) => vi.waitFor(() => {
     render();
-    expect(dialogs()).toEqual(expected());
+    expect(dialogs(), expect.getState().currentTestName).toEqual(expected());
   }, { timeout: 3000 });
   const flat = (element: Element) => element.textContent!.replace(/\s+/g, ' ').trim();
   const tile = (name: string) => (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.tile.' + name)!;

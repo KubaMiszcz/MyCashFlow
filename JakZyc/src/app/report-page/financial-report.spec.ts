@@ -131,6 +131,7 @@ describe('financial report', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent!;
     expect(text).toContain('Kredyt na zakupy: Telewizor na raty');
     expect(text).toContain('Co się zmieniło');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.missing-history')).toBeNull();
     const charts = (fixture.nativeElement as HTMLElement).querySelectorAll('app-chart svg');
     expect(charts.length).toBe(4);
     expect(text).toContain('Majątek netto');

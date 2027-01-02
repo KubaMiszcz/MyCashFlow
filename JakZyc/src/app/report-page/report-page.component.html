@@ -16,6 +16,11 @@
         }
 
         <h6>Wykresy</h6>
+        @if (report.series.netWorth.length < report.series.cash.length) {
+          <p class="small text-muted missing-history">
+            Majątek netto i kredyty gra zapisuje od wersji 0.2.7, więc dla wcześniejszych tygodni ich nie ma.
+          </p>
+        }
         <div class="row row-cols-1 row-cols-md-2 g-3 mb-3 charts">
           <div class="col"><app-chart title="Gotówka" [data]="report.series.cash"></app-chart></div>
           <div class="col">
@@ -63,7 +68,7 @@
         @if (!report.loans.length) {
           <p>Brak kredytów.</p>
         } @else {
-          <div class="table-responsive overflow-auto" style="max-height: 16em">
+          <div class="table-responsive overflow-auto mb-3" style="max-height: 16em">
             <table class="table table-sm loans">
               <thead><tr><th>Kredyt</th><th class="text-align-right">Rata</th><th class="text-align-right">Pozostało rat</th><th class="text-align-right">Do spłaty</th></tr></thead>
               <tbody>
@@ -116,7 +121,7 @@
           <details class="months-details">
           <summary class="h6">Tabela miesiąc po miesiącu ({{report.months.length}})</summary>
           <div class="table-responsive overflow-auto" style="max-height: 18em">
-          <table class="table table-sm months mb-0">
+          <table class="table table-sm months mb-0 small text-nowrap">
             <thead><tr><th>Miesiąc</th><th class="text-align-right">Zmiana</th><th class="text-align-right">Gotówka na koniec</th>
               <th class="text-align-right">Kredyty</th><th class="text-align-right">Majątek netto</th></tr></thead>
             <tbody>

@@ -1,0 +1,61 @@
+<ng-template #dialog>
+  <div class="modal-header">
+    <h5 class="modal-title" id="sell-assets-title">Sprzedaż majątku</h5>
+    <button type="button" class="btn-close ms-auto" aria-label="Zamknij" (click)="close()"></button>
+  </div>
+
+  <div class="modal-body">
+    <div class="form-check border-bottom pb-2 mb-2">
+      <input class="form-check-input select-all" type="checkbox" id="sell-all" [checked]="allSelected" (change)="toggleAll()">
+      <label class="form-check-label" for="sell-all">Zaznacz wszystkie</label>
+    </div>
+
+    @for (row of rows; track row.asset.assetId) {
+      <div class="item border-bottom py-1">
+        <div class="d-flex align-items-start gap-2">
+          <div class="form-check flex-grow-1">
+            <input class="form-check-input" type="checkbox" [id]="'sell-' + row.asset.assetId"
+                   [checked]="selected.has(row.asset.assetId!)" (change)="toggle(row.asset.assetId!)">
+            <label class="form-check-label d-block" [for]="'sell-' + row.asset.assetId">
+              {{row.asset.name}}
+              <small class="d-block text-muted">
+                Wartość: {{row.asset.value | plnPipe}} · za sprzedaż: <strong>{{row.price | plnPipe}}</strong>
+              </small>
+            </label>
+          </div>
+          <button type="button" class="btn btn-link btn-sm p-0 details"
+                  [attr.aria-expanded]="unfolded.has(row.asset.assetId!)" (click)="toggleDetails(row.asset.assetId!)">
+            Szczegóły
+          </button>
+        </div>
+        @if (unfolded.has(row.asset.assetId!)) {
+          <div class="small text-muted ps-4 item-details">
+            {{row.card.description}}
+            @if (row.asset.paid !== undefined) {
+              <div>{{row.asset.paid ? 'Kupione za ' + row.asset.paid + ' PLN' : 'Z prezentu'}}</div>
+            }
+            @if (row.card.monthlyProfit) {
+              <div>Znika razem ze sprzedażą: {{row.card.monthlyProfit | plnPipe}} co miesiąc</div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="modal-footer d-block p-2">
+    <div class="d-flex justify-content-between">
+      <span>Wartość zaznaczonych:</span><span class="selected-value">{{selectedValue | plnPipe}}</span>
+    </div>
+    <div class="d-flex justify-content-between">
+      <span>Dostaniesz:</span><strong class="selected-price">{{selectedPrice | plnPipe}}</strong>
+    </div>
+    <small class="d-block text-muted mb-2">Kredyty zostają do spłaty.</small>
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-outline-secondary cancel" ngbAutofocus (click)="close()">Anuluj</button>
+      <button type="button" class="btn btn-danger sell-selected" [disabled]="!selected.size" (click)="sell()">
+        Sprzedaj zaznaczone ({{selected.size}})
+      </button>
+    </div>
+  </div>
+</ng-template>

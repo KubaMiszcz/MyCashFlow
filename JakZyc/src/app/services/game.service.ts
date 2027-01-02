@@ -379,16 +379,23 @@ export class GameService {
 
   /** Sells one item; its monthly income or upkeep ends. A loan taken to buy it stays. */
   sellAsset(assetId: number): boolean {
+    return this.sellAssets([assetId]);
+  }
+
+  /** Sells several items in one operation: all of them, or none when any of them cannot be sold. */
+  sellAssets(assetIds: number[]): boolean {
     const player = this.player$.value;
-    const asset = player.assets.find(a => a.assetId === assetId);
-    if (!this.canAct || !asset || asset.unsellable) {
+    const assets = [...new Set(assetIds)].map(id => player.assets.find(a => a.assetId === id && !a.unsellable));
+    if (!this.canAct || !assets.length || assets.some(asset => !asset)) {
       return false;
     }
 
-    const price = this.getSalePrice(asset);
-    player.totalCash += price;
-    this.removeAsset(player, assetId);
-    this.record(player, { kind: 'sale', label: asset.name, cashChange: price });
+    assets.forEach(asset => {
+      const price = this.getSalePrice(asset!);
+      player.totalCash += price;
+      this.removeAsset(player, asset!.assetId!);
+      this.record(player, { kind: 'sale', label: asset!.name, cashChange: price });
+    });
     this.afterMoneyOperation(player);
 
     return true;

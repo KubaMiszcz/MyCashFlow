@@ -40,6 +40,10 @@ export class GameBoardComponent implements OnInit, OnDestroy {
       income.relatedEventId === SALARY_EVENT_ID ? { ...income, name: `${income.name} (wstrzymana)`, value: 0 } : income);
   }
 
+  get canSell(): boolean {
+    return this.gameService.canAct;
+  }
+
   onIncomeClick(value: IIncome) {
     this.gameService.showInfoCard(value);
   }

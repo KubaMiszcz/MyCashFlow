@@ -28,6 +28,9 @@
                         [title]="'Majątek'"
                         [list]="player.assets"
                         [totalAmount]="totalAssets"
+                        [forSale]="true"
+                        [canSell]="canSell"
+                        (sellMany)="sellAssetsModal.open()"
                         (rowClick)="onIncomeClick($event)"></app-cash-table>
       </div>
 
@@ -40,3 +43,4 @@
   </div>
 </div>
 
+<app-sell-assets-modal #sellAssetsModal></app-sell-assets-modal>

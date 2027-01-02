@@ -26,7 +26,7 @@
               @if (item.borrowed) { <li>Pożyczone: {{item.borrowed | plnPipe}}</li> }
               <li>Zostało do oddania (kapitał): {{item.principal! | plnPipe}}</li>
               <li>Rata: {{-item.value | plnPipe}} miesięcznie, pozostało rat: {{item.duration}}</li>
-              <li>Oprocentowanie: {{item.rate! * 100}}% rocznie</li>
+              <li>Oprocentowanie: {{item.rate! | percent:'1.0-2'}} rocznie</li>
             </ul>
           } @else {
             @if (eventInfo?.monthlyProfit) {

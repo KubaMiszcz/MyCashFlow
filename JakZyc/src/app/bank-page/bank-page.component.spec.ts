@@ -57,6 +57,18 @@ describe('bank page', () => {
     expect(loans(game)).toEqual([]);
   });
 
+  it('should print the interest rate without floating point noise', () => {
+    fixture.componentInstance.amount = 5000;
+    fixture.detectChanges();
+    click('.borrow');
+    click('.borrow');
+    loans(game)[0].rate = 0.14; // 0.14 * 100 is 14.000000000000002
+    fixture.detectChanges();
+
+    expect(page().textContent).toContain('14% rocznie');
+    expect(page().textContent).not.toContain('14.0000');
+  });
+
   it('should offer no loan beyond the limit', () => {
     fixture.componentInstance.amount = 20001;
     fixture.detectChanges();

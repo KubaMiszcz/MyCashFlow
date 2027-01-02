@@ -56,7 +56,7 @@
                   <p class="alert alert-warning py-1 mb-0">
                     @if (plan.fromCash > 0) { Z konta: {{plan.fromCash | plnPipe}}. }
                     Kredyt {{quote.borrowed | plnPipe}}, liczba rat: {{quote.months}}, po {{quote.instalment | plnPipe}}
-                    ({{quote.rate * 100}}% rocznie). Razem oddasz {{quote.total | plnPipe}}.
+                    ({{quote.rate | percent:'1.0-2'}} rocznie). Razem oddasz {{quote.total | plnPipe}}.
                   </p>
                 }
                 @if (cardLoan; as offer) {
@@ -74,7 +74,7 @@
                       @if (quoteCardLoan(amount); as terms) {
                         <p class="small mb-1 card-loan-terms">
                           Liczba rat: {{terms.months}}, po {{terms.instalment | plnPipe}} miesięcznie,
-                          {{terms.rate * 100}}% rocznie. Razem oddasz <strong>{{terms.total | plnPipe}}</strong>.
+                          {{terms.rate | percent:'1.0-2'}} rocznie. Razem oddasz <strong>{{terms.total | plnPipe}}</strong>.
                           Pożyczka zostaje, nawet jeśli odrzucisz okazję.
                         </p>
                         <button type="button" class="btn btn-sm btn-danger me-2 take-loan" [disabled]="disabled"

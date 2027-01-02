@@ -45,7 +45,7 @@
             </div>
             @if (quote; as terms) {
               <p class="quote mb-2">
-                Liczba rat: {{terms.months}}, po {{terms.instalment | plnPipe}} miesięcznie, oprocentowanie {{terms.rate * 100}}% rocznie.
+                Liczba rat: {{terms.months}}, po {{terms.instalment | plnPipe}} miesięcznie, oprocentowanie {{terms.rate | percent:'1.0-2'}} rocznie.
                 Razem oddasz <strong>{{terms.total | plnPipe}}</strong>, czyli o {{terms.total - terms.borrowed | plnPipe}} więcej.
               </p>
               <button type="button" class="btn borrow" [class.btn-outline-success]="confirmingLoan === null"
@@ -66,7 +66,7 @@
                 <div class="text-bold">{{loan.name}}</div>
                 <div class="small">
                   Zostało {{loan.principal! | plnPipe}} kapitału · rata {{-loan.value | plnPipe}} ·
-                  pozostało rat: {{loan.duration}} · {{loan.rate! * 100}}% rocznie
+                  pozostało rat: {{loan.duration}} · {{loan.rate! | percent:'1.0-2'}} rocznie
                 </div>
                 @if (prepayOptions(loan); as options) {
                   @if (options.length) {

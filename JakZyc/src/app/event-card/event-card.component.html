@@ -3,7 +3,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">{{event.type}}</h5>
-        @if (!event.isRejectable && event.value !== 0) {
+        @if (!event.isRejectable && (event.value !== 0 || event.effect === 'jobLoss' || (event.monthlyProfit ?? 0) < 0)) {
           <span class="badge bg-secondary ms-auto">bez możliwości odmowy</span>
         }
       </div>

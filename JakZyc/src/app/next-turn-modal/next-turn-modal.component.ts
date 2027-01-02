@@ -28,6 +28,8 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
   quote: ILoanQuote | null = null;
   cash = 0;
   emergencyLoan = 0;
+  /** What is still missing after the payday when the bank lends no more; something has to be sold. */
+  shortfall = 0;
 
 
   @ViewChild('infoCardModal') infoCardModal: any;
@@ -122,6 +124,7 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
     this.quote = this.plan.loan ? this.gameService.quotePurchaseLoan(this.plan.loan) : null;
     this.cash = player.totalCash;
     this.emergencyLoan = emergencyLoanThisTurn(player);
+    this.shortfall = player.insolvent ? -player.totalCash : 0;
   }
 
   private stopAnimation(): void {

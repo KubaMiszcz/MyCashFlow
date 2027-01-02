@@ -14,6 +14,12 @@
         </div>
       }
 
+      @if (shortfall) {
+        <div class="alert alert-danger py-1 my-2 insolvent" role="alert">
+          Brakuje {{shortfall | plnPipe}}, a bank nie pożyczy więcej. Przed następnym tygodniem sprzedaj coś w zakładce „Bank”.
+        </div>
+      }
+
       <div class="row m-0 mt-3 mb-4 p-0 events">
         @for (item of eventTypes; track item.type) {
           <div class="event-type-tile card col" [ngClass]="{ 'active-tile' : item.name === activeTypeName } ">

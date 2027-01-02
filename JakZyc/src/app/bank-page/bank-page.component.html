@@ -9,6 +9,13 @@
           </div>
         }
 
+        @if (player.insolvent) {
+          <div class="alert alert-danger py-2 shortfall" role="alert">
+            Brakuje {{-player.totalCash | plnPipe}}, a bank nie pożyczy więcej. Wybierz, co sprzedać (niżej, „Twoje rzeczy”) —
+            za wszystkie rzeczy dostaniesz {{bank.saleOfAll | plnPipe}}.
+          </div>
+        }
+
         <div class="card mb-3">
           <h5 class="card-header p-2">Twoja zdolność kredytowa</h5>
           <div class="card-body">

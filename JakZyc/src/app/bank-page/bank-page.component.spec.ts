@@ -76,6 +76,23 @@ describe('bank page', () => {
     expect(game.player$.value.totalCash).toBe(2800);
   });
 
+  it('should say how much is missing and what selling everything would bring', () => {
+    playCard(game, GIFT); // worth 1000
+    const player = game.player$.value;
+    player.totalCash = -500;
+    player.insolvent = true;
+    fixture.detectChanges();
+
+    expect(text('.shortfall')).toContain('Brakuje 500 PLN');
+    expect(text('.shortfall')).toContain('800 PLN');
+
+    click('.sell');
+    click('.sell');
+
+    expect(player.insolvent).toBe(false);
+    expect(page().querySelector('.shortfall')).toBeNull();
+  });
+
   it('should be closed while a card is open', async () => {
     openCard(game, FEE);
     fixture.detectChanges();

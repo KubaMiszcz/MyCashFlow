@@ -6,7 +6,7 @@ import { IEvent } from '../models/event.model';
 import { PlnPipePipe } from '../pipes/pln.pipe';
 import { GameService } from '../services/game.service';
 import { createGame, FakeRandom, setSalary } from '../testing/game-test-setup';
-import { FEE, TV } from '../testing/test-cards';
+import { FEE, JOB_LOSS, STREAMING, TV } from '../testing/test-cards';
 import { NextTurnModalComponent } from './next-turn-modal.component';
 
 const ANIMATION_MS = 3000;
@@ -169,6 +169,29 @@ describe('next turn modal', () => {
 
     expect(dialog()!.querySelector('.emergency')!.textContent).toContain('kredytu awaryjnego: 1600 PLN');
     finish();
+  });
+
+  it('should say that something has to be sold when the bank lends no more', () => {
+    const player = game.player$.value;
+    player.assets.push({ name: 'rower', value: 1000, assetId: 1 }); // limit 16800, sells for 800
+    player.totalCash = -18100;
+    player.age.day = 22; // the next week is a payday
+
+    startTurn(FEE);
+    render(ANIMATION_MS);
+
+    expect(dialog()!.querySelector('.insolvent')!.textContent).toContain('Brakuje 500 PLN');
+    finish();
+  });
+
+  [JOB_LOSS, STREAMING].forEach(card => {
+    it(`should mark a card that cannot be refused even when it takes nothing today: ${card.name}`, () => {
+      startTurn(card);
+      render(ANIMATION_MS);
+
+      expect(dialog()!.textContent).toContain('bez możliwości odmowy');
+      finish();
+    });
   });
 
   it('should leave no animation timer behind when destroyed', () => {

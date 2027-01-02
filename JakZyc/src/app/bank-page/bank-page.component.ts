@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, DoCheck, inject } from '@angular/core';
 
-import { assetsValue, loansOf, netWorth, outstandingPrincipal, regularIncome } from '../finance/balance';
+import { assetsValue, loansOf, netWorth, outstandingPrincipal, regularIncome, saleValueOfAll } from '../finance/balance';
 import { ILoanQuote } from '../finance/loan';
 import { IIncome } from '../models/income.model';
 import { IPlayer } from '../models/player.model';
@@ -54,6 +54,7 @@ export class BankPageComponent implements DoCheck {
       assets: assetsValue(player),
       debt: outstandingPrincipal(player),
       netWorth: netWorth(player),
+      saleOfAll: saleValueOfAll(player, this.gameService.settings.saleShare),
       limit: this.gameService.creditLimit(player),
       available: this.gameService.availableCredit(player),
     };

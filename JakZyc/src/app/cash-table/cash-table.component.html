@@ -6,17 +6,17 @@
 
   <div class="card-body p-0 m-0 incomes-table">
 
-    <table class="table table-striped table-hover">
+    <table class="table table-striped table-hover mb-0">
       <thead>
         <tr class="py-0">
           <th scope="col" class="py-0 text-align-left">Nazwa</th>
-          <th scope="col" class="py-0 text-align-right">Wartość</th>
+          <th scope="col" class="py-0 text-align-right amount">Wartość</th>
         </tr>
       </thead>
       <tbody>
         @for (item of list; track item) {
 <tr (click)="onRowClick(item)">
-          <td class="col-8 py-0 px-1">
+          <td class="py-0 px-1">
             <div class="income-row  rodw dd-flex jdustify-content-between">
               @if (isSellable(item)) {
                 <!-- ticking is not a click on the row: the card of the thing stays closed -->
@@ -28,7 +28,7 @@
               } @else if (forSale) {
                 <span class="pick" aria-hidden="true"></span>
               }
-              <span class="cdol flex-grow-1">{{item.name}}@if (item.duration) { <small class="text-muted"> ({{item.duration}} mies.)</small> }</span>
+              <span class="flex-grow-1 name">{{item.name}}@if (item.duration) { <small class="text-muted"> ({{item.duration}} mies.)</small> }</span>
 
               <div class="d-fdlex income-icons-panel">
                 <div class="d-fdlex income-icons">
@@ -51,7 +51,7 @@
 
             </div>
           </td>
-          <td class="col-4 py-0 text-align-right">{{item.value  | plnPipe}}</td>
+          <td class="py-0 px-2 text-align-right align-middle amount">{{item.value  | plnPipe}}</td>
         </tr>
 }
       </tbody>
@@ -63,7 +63,7 @@
     <div class="card-footer p-2">
       <button type="button" class="btn btn-sm btn-outline-primary w-100 sell-assets"
               [disabled]="!canSell" (click)="sellSelected.emit()">
-        Sprzedaj składniki majątku@if (selected.size) { za {{selectedPrice}} zł}
+        Wyprzedaj majątek@if (selected.size) { za {{selectedPrice}} zł}
       </button>
     </div>
   }

@@ -1,49 +1,67 @@
-<div class="csard container-fluid p-0 pxb-3">
-  <div class="card-body py-3">
+<div class="d-md-none mb-3">
+  <app-board-summary [player]="player" [totalIncomes]="totalIncomes" [totalExpenses]="totalExpenses"
+                     [totalAssets]="totalAssets" (open)="openPanel($event)"></app-board-summary>
+</div>
 
-    <div class="row">
+<!-- one template for each panel: the board and the dialog of a phone show the same component -->
+<ng-template #playerPanel>
+  <app-player-card [player]="player"></app-player-card>
+</ng-template>
+<ng-template #expensesPanel>
+  <app-cash-table [title]="'Razem Wydatki'" [list]="player.expenses" [totalAmount]="totalExpenses"
+                  (rowClick)="onIncomeClick($event)"></app-cash-table>
+</ng-template>
+<ng-template #incomesPanel>
+  <app-cash-table [title]="'Razem Przychody'" [list]="incomes" [totalAmount]="totalIncomes"
+                  (rowClick)="onIncomeClick($event)"></app-cash-table>
+</ng-template>
+<ng-template #assetsPanel>
+  <app-cash-table [title]="'Majątek'" [list]="player.assets" [totalAmount]="totalAssets" [forSale]="true"
+                  [canSell]="canSell" [selected]="selected" [selectedPrice]="selectedPrice" (pick)="onPick($event)"
+                  (sellSelected)="sellSelected()" (rowClick)="onIncomeClick($event)"></app-cash-table>
+</ng-template>
 
-      <div class="col-12 col-md-6 col-xl-3 m-0 px-3 mb-3 px-xl-2">
-        <app-player-card [player]="player"></app-player-card>
-      </div>
-
-      <div class="col-12 col-md-6 col-xl-3 m-0 px-3 mb-3 px-xl-2">
-        <app-cash-table
-                        [title]="'Razem Wydatki'"
-                        [list]="player.expenses"
-                        [totalAmount]="totalExpenses"
-                        (rowClick)="onIncomeClick($event)"></app-cash-table>
-      </div>
-
-      <div class="col-12 col-md-6 col-xl-3 m-0 px-3 mb-3 px-xl-2">
-        <app-cash-table
-                        [title]="'Razem Przychody'"
-                        [list]="incomes"
-                        [totalAmount]="totalIncomes"
-                        (rowClick)="onIncomeClick($event)"></app-cash-table>
-      </div>
-
-      <div class="col-12 col-md-6 col-xl-3 m-0 px-3 mb-3 px-xl-2">
-        <app-cash-table
-                        [title]="'Majątek'"
-                        [list]="player.assets"
-                        [totalAmount]="totalAssets"
-                        [forSale]="true"
-                        [canSell]="canSell"
-                        [selected]="selected"
-                        [selectedPrice]="selectedPrice"
-                        (pick)="onPick($event)"
-                        (sellSelected)="sellSelected()"
-                        (rowClick)="onIncomeClick($event)"></app-cash-table>
-      </div>
-
-    </div>
-
-
-
-    
-    
+<div class="row g-3 panels">
+  <div class="col-12 col-md-6 col-xl-3">
+    <ng-container [ngTemplateOutlet]="playerPanel"></ng-container>
+  </div>
+  <div class="col-12 col-md-6 col-xl-3">
+    <ng-container [ngTemplateOutlet]="expensesPanel"></ng-container>
+  </div>
+  <div class="col-12 col-md-6 col-xl-3">
+    <ng-container [ngTemplateOutlet]="incomesPanel"></ng-container>
+  </div>
+  <div class="col-12 col-md-6 col-xl-3">
+    <ng-container [ngTemplateOutlet]="assetsPanel"></ng-container>
   </div>
 </div>
+
+<app-next-week></app-next-week>
+
+<ng-template #panelDialog let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title" id="panel-title">{{panelTitle}}</h5>
+    <button type="button" class="btn-close ms-auto" aria-label="Zamknij" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body p-2">
+    @switch (shownPanel) {
+      @case ('player') {
+        <ng-container [ngTemplateOutlet]="playerPanel"></ng-container>
+      }
+      @case ('expenses') {
+        <ng-container [ngTemplateOutlet]="expensesPanel"></ng-container>
+      }
+      @case ('incomes') {
+        <ng-container [ngTemplateOutlet]="incomesPanel"></ng-container>
+      }
+      @case ('assets') {
+        <ng-container [ngTemplateOutlet]="assetsPanel"></ng-container>
+      }
+    }
+  </div>
+  <div class="modal-footer p-2">
+    <button type="button" class="btn btn-outline-success ok" ngbAutofocus (click)="modal.close()">OK</button>
+  </div>
+</ng-template>
 
 <app-sale-notice-modal #saleNotice></app-sale-notice-modal>

@@ -3,9 +3,19 @@
 /* Importing Bootstrap SCSS file. */
 @import 'bootstrap/scss/bootstrap';
 
+:root {
+  // the fixed footer, with the bar of a phone under it
+  --footer-height: calc(1.35rem + env(safe-area-inset-bottom, 0px));
+}
+
 html,
 body {
   height: 100%;
+}
+
+// what gets the focus is not left under the week button and the footer
+html {
+  scroll-padding-bottom: 6rem;
 }
 
 .modal-dialog {
@@ -127,7 +137,51 @@ body {
   justify-content: flex-end;
 }
 
-// keeps the end of a page above the fixed footer
+// keeps the end of a page above the fixed footer, and a notched phone turned sideways clear of its edges
 app-root > .container-fluid {
-  padding-bottom: 1.5rem !important;
+  padding-bottom: var(--footer-height) !important;
+  padding-left: env(safe-area-inset-left, 0px) !important;
+  padding-right: env(safe-area-inset-right, 0px) !important;
+}
+
+// a panel of the board in a dialog: the header and OK stay, the middle scrolls
+.panel-modal {
+  .modal-body {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 9rem);
+    max-height: calc(100dvh - 9rem);
+    overflow: auto;
+  }
+
+  app-cash-table {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+
+    > .card {
+      flex: 0 1 auto;
+      min-height: 0;
+      max-height: 100%;
+    }
+  }
+
+  .card {
+    filter: none;
+  }
+}
+
+// one column on a phone: the page scrolls, not the lists inside it
+@include media-breakpoint-down(md) {
+  .panels app-cash-table > .card {
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+// four side by side: the long lists scroll so that all of them stay in sight
+@include media-breakpoint-up(xl) {
+  .panels app-cash-table > .card {
+    max-height: max(20em, calc(100vh - 13rem));
+  }
 }

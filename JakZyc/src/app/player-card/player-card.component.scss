@@ -35,8 +35,44 @@
     background-color: red;
   }
 
-  img {
+  .photo {
+    width: 5.5em;
+    height: 8em;
+    object-fit: cover;
+    border: 1px solid lightgray;
     border-radius: 8px;
+  }
+
+  .facts {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  // name and value share a line; a long value wraps beside or below its name
+  .fact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 0.5rem;
+    padding: 0.1rem 0.35rem;
+    border: 1px solid lightgray;
+    border-radius: 6px;
+    font-weight: bold;
+
+    .fact-value {
+      flex: 1 1 auto;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .payday {
+    flex-shrink: 0;
+    height: 2.2em;
   }
 
   // the balance may wrap onto two lines; the coloured box has to grow with it

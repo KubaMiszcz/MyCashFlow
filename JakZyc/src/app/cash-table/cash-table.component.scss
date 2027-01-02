@@ -58,4 +58,19 @@
   td {
     border: 1px solid lightgray;
   }
+
+  .name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .income-icons-panel {
+    flex-shrink: 0;
+  }
+
+  // as narrow as the longest amount; the names take the rest
+  .amount {
+    width: 1%;
+    white-space: nowrap;
+  }
 }

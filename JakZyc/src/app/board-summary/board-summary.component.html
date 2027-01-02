@@ -1,0 +1,41 @@
+<div class="tiles">
+  <button type="button" class="tile player" (click)="open.emit('player')">
+    <span class="tile-title">Gracz</span>
+    <span class="tile-main" [class.text-red]="player.totalCash < 0">{{player.totalCash | plnPipe}}</span>
+    <span>Bilans: <strong [class.text-red]="balance < 0" [class.text-green]="balance >= 0">{{balance | plnPipe}}</strong></span>
+    <span>Cel: <strong>{{goal}}%</strong></span>
+    <span>{{payday}}</span>
+    @if (warning) {
+      <span class="tile-warning" [class.text-red]="warning.level === 'danger'">
+        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+        {{player.unemployedPaydays ? 'Bez pracy' : player.totalCash < 0 ? 'Konto na minusie' : 'Wydatki za duże'}}
+      </span>
+    }
+  </button>
+
+  <button type="button" class="tile expenses" (click)="open.emit('expenses')">
+    <span class="tile-title">Wydatki</span>
+    <span class="tile-main text-red">{{totalExpenses | plnPipe}}</span>
+    <span>miesięcznie</span>
+    @if (instalments) {
+      <span>w tym raty: <strong>{{instalments | plnPipe}}</strong></span>
+    }
+  </button>
+
+  <button type="button" class="tile incomes" (click)="open.emit('incomes')">
+    <span class="tile-title">Przychody</span>
+    <span class="tile-main text-green">{{totalIncomes | plnPipe}}</span>
+    <span>miesięcznie</span>
+    @if (player.unemployedPaydays) {
+      <span class="text-red">wypłata wstrzymana</span>
+    } @else {
+      <span>w tym wypłata: <strong>{{salary | plnPipe}}</strong></span>
+    }
+  </button>
+
+  <button type="button" class="tile assets" (click)="open.emit('assets')">
+    <span class="tile-title">Majątek</span>
+    <span class="tile-main">{{totalAssets | plnPipe}}</span>
+    <span>do sprzedania za: <strong>{{forSale | plnPipe}}</strong></span>
+  </button>
+</div>

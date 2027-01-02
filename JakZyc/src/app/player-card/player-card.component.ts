@@ -2,13 +2,9 @@ import { GameService } from './../services/game.service';
 import { IPlayer } from '../models/player.model';
 import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { dreamFunds, monthlyInstalments, outstandingPrincipal } from '../finance/balance';
+import { dreamFunds, outstandingPrincipal } from '../finance/balance';
+import { goalProgress, IWarning, monthProgress, paydayMessage, warningsOf } from '../finance/progress';
 import { GameSettingsService } from '../services/game-settings.service';
-
-export interface IWarning {
-  level: 'danger' | 'warning';
-  text: string;
-}
 
 @Component({
   standalone: false,
@@ -26,15 +22,11 @@ export class PlayerCardComponent implements OnInit, OnDestroy {
   totalExpenses = 0;
 
   get salaryMessage() {
-    // days of the month are 1, 8, 15 and 22; the next payday is day 1 of the next month
-    return this.player.age.day === 1 ?
-      'WYPŁATA!'
-      : 'wypłata za ' + (this.paydayInterval - this.player.age.day + 1) + ' dni';
+    return paydayMessage(this.player.age.day, this.paydayInterval);
   }
 
-  /** How much of the month has passed since the last payday, in percent. */
   get monthProgress() {
-    return (this.player.age.day - 1) / this.paydayInterval * 100;
+    return monthProgress(this.player.age.day, this.paydayInterval);
   }
 
   get isBalanceNegative() {
@@ -50,46 +42,16 @@ export class PlayerCardComponent implements OnInit, OnDestroy {
     return outstandingPrincipal(this.player);
   }
 
-  /** How much of the dream's price is already there, in percent. */
   get goalProgress(): number {
-    const price = this.player.goal?.price ?? 0;
-
-    return price > 0 ? Math.min(100, Math.max(0, Math.floor(100 * this.dreamFunds / price))) : 0;
+    return goalProgress(this.player);
   }
 
   quickSale(value: number) {
     return Math.round(value * this.gameSettingsService.saleShare);
   }
 
-  /** What the player should know before going on; nothing here blocks a legal move by itself. */
   get warnings(): IWarning[] {
-    const player = this.player;
-    const warnings: IWarning[] = [];
-
-    if (player.status === 'bankrupt') {
-      return [{ level: 'danger', text: 'Bankructwo: ta postać nie gra już dalej.' }];
-    }
-    if (player.insolvent) {
-      warnings.push({
-        level: 'danger',
-        text: `Brakuje ${-player.totalCash} PLN i bank nie pożyczy więcej. Sprzedaj coś (zakładka „Bank”), żeby grać dalej.`,
-      });
-    } else if (player.totalCash < 0) {
-      warnings.push({
-        level: 'danger',
-        text: 'Konto jest na minusie. Rozliczy to wypłata; jeśli nie wystarczy, bank udzieli kredytu awaryjnego.',
-      });
-    }
-    if (player.unemployedPaydays > 0) {
-      warnings.push({ level: 'danger', text: `Bez pracy: wypłat bez pensji przed Tobą: ${player.unemployedPaydays}.` });
-    }
-    if (monthlyInstalments(player) > player.job.salary) {
-      warnings.push({ level: 'warning', text: 'Same raty są większe niż Twoja pensja.' });
-    } else if (this.isBalanceNegative) {
-      warnings.push({ level: 'warning', text: 'Miesięczne wydatki są większe niż dochody.' });
-    }
-
-    return warnings;
+    return warningsOf(this.player, this.isBalanceNegative);
   }
 
   constructor(

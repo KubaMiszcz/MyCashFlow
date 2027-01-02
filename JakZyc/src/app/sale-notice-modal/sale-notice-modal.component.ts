@@ -20,6 +20,8 @@ export class SaleNoticeModalComponent {
   @ViewChild('summary') summary!: TemplateRef<unknown>;
 
   sold: ISoldThing[] = [];
+  /** True while one of the two dialogs is shown. */
+  isOpen = false;
 
   get total(): number {
     return this.sold.reduce((sum, thing) => sum + thing.price, 0);
@@ -37,6 +39,8 @@ export class SaleNoticeModalComponent {
 
   /** Static: the second click of a double click must not close what the first one has opened. */
   private open(content: TemplateRef<unknown>, options: NgbModalOptions) {
-    this.modalService.open(content, { ...options, backdrop: 'static' });
+    const closed = () => this.isOpen = false;
+    this.isOpen = true;
+    this.modalService.open(content, { ...options, backdrop: 'static' }).result.then(closed, closed);
   }
 }

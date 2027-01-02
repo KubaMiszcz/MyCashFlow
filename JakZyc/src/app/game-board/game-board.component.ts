@@ -2,10 +2,15 @@ import { IIncome } from './../models/income.model';
 import { IPlayer } from './../models/player.model';
 import { SALARY_EVENT_ID } from './../models/event.model';
 import { GameService } from './../services/game.service';
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject, ViewChild } from '@angular/core';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject, TemplateRef, ViewChild } from '@angular/core';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { Subscription } from 'rxjs';
+import { Panel } from '../board-summary/board-summary.component';
 import { SaleNoticeModalComponent } from '../sale-notice-modal/sale-notice-modal.component';
+
+const PANEL_TITLES: Record<Panel, string> = {
+  player: 'Gracz', expenses: 'Wydatki', incomes: 'Przychody', assets: 'Majątek',
+};
 
 @Component({
   standalone: false,
@@ -24,8 +29,12 @@ export class GameBoardComponent implements OnInit, OnDestroy {
   readonly selected = new Set<number>();
   private selectionOwner?: IPlayer;
   private modalService = inject(NgbModal);
+  /** The panel shown in a dialog, opened from the summary of a phone. */
+  shownPanel?: Panel;
+  private panelRef?: NgbModalRef;
 
   @ViewChild('saleNotice') saleNotice!: SaleNoticeModalComponent;
+  @ViewChild('panelDialog') panelDialog!: TemplateRef<unknown>;
 
   constructor(
     private gameService: GameService,
@@ -36,12 +45,19 @@ export class GameBoardComponent implements OnInit, OnDestroy {
       this.player = e;
       this.tidySelection(e);
     }));
+    // nothing of one player stays on the screen for the next one
+    this.subscriptions.add(this.gameService.handover$.subscribe(handover => {
+      if (handover) {
+        this.closePanel();
+      }
+    }));
     this.subscriptions.add(this.gameService.totalIncomes$.subscribe(e => this.totalIncomes = e));
     this.subscriptions.add(this.gameService.totalExpenses$.subscribe(e => this.totalExpenses = e));
     this.subscriptions.add(this.gameService.totalAssets$.subscribe(e => this.totalAssets = e));
   }
 
   ngOnDestroy(): void {
+    this.closePanel();
     this.subscriptions.unsubscribe();
   }
 
@@ -59,6 +75,30 @@ export class GameBoardComponent implements OnInit, OnDestroy {
     return this.selectedThings.reduce((total, asset) => total + this.gameService.getSalePrice(asset), 0);
   }
 
+  get panelTitle(): string {
+    return this.shownPanel ? PANEL_TITLES[this.shownPanel] : '';
+  }
+
+  openPanel(panel: Panel) {
+    if (this.panelRef) {
+      return;
+    }
+    this.shownPanel = panel;
+    const ref = this.modalService.open(this.panelDialog, { ariaLabelledBy: 'panel-title', windowClass: 'panel-modal' });
+    const forget = () => {
+      if (this.panelRef === ref) {
+        this.panelRef = undefined;
+      }
+    };
+    this.panelRef = ref;
+    ref.result.then(forget, forget);
+  }
+
+  private closePanel() {
+    this.panelRef?.dismiss();
+    this.panelRef = undefined;
+  }
+
   onPick(assetId: number) {
     if (!this.selected.delete(assetId)) {
       this.selected.add(assetId);
@@ -67,8 +107,8 @@ export class GameBoardComponent implements OnInit, OnDestroy {
 
   /** Sells what is ticked, without asking again, and says what was sold. */
   sellSelected() {
-    // a dialog that is already open means a second press of the same button
-    if (!this.gameService.canAct || this.modalService.hasOpenModals()) {
+    // the dialog about a sale is still there: this is a second press of the same button
+    if (!this.gameService.canAct || this.saleNotice.isOpen) {
       return;
     }
     const things = this.selectedThings;

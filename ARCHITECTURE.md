@@ -2,7 +2,7 @@
 
 Reguły gry opisuje [CONCEPTS.md](CONCEPTS.md). Tu jest implementacja.
 
-## A. Stan obecny (0.2.9)
+## A. Stan obecny (0.2.10)
 
 ### Technologia
 Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `Eager`), TypeScript 6.0, RxJS 7.8, Bootstrap 5.3 i `ng-bootstrap` 21, Font Awesome 7 — wszystko z npm, bez CDN. Build: `@angular/build:application`. Testy: Vitest + jsdom. Lint: ESLint z `angular-eslint`. Aplikacja czysto przeglądarkowa: bez backendu i kont; zapis lokalny w przeglądarce.
@@ -13,9 +13,11 @@ Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `E
 | `app.module.ts`, `app-routing.module.ts` | jeden moduł; trasy `game`, `player-info`, `bank`, `report`, `help` |
 | `app.component` | układ: pasek, komunikaty o zapisie i turze, widok, stopka, modale i nakładki |
 | `finance/` | **reguły finansowe w czystym TypeScripcie** (bez Angulara) |
-| `nav-bar` | nawigacja, data gry, „Następny tydzień”; osadza modal tury |
+| `nav-bar` | zwarta nawigacja (imię gracza prowadzi do jego danych), data gry; osadza modal tury |
+| `next-week` | „Następny tydzień” pod planszą (przyklejony do dołu) i skrót spacji |
+| `board-summary` | cztery kafelki 2×2 na telefonie; tylko pokazują i zgłaszają, który panel otworzyć |
 | `next-turn-modal`, `event-card` | losowanie kategorii, karta z warunkami płatności i decyzja |
-| `game-board`, `player-card`, `cash-table` | plansza: stan gracza, ostrzeżenia, postęp do marzenia, tabele |
+| `game-board`, `player-card`, `cash-table` | plansza: stan gracza, ostrzeżenia, postęp do marzenia, tabele. Każdy panel ma jeden szablon w `game-board`, używany na planszy i w oknie panelu na telefonie |
 | `info-card-modal` | szczegóły pozycji; z karty kredytu spłata części lub całości, z karty rzeczy sprzedaż |
 | `chart` | wykresy raportu: geometria w `chart.ts` (czyste liczby), SVG w komponencie; bez biblioteki |
 | `keyboard/shortcuts.ts` | które naciśnięcie klawisza wolno potraktować jako skrót |
@@ -35,6 +37,7 @@ Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `E
 | `settlement.ts` | rozliczenie miesiąca |
 | `deck.ts` | losowanie kategorii i karty, przerwy między powtórkami, losowanie kwot karty |
 | `buyback.ts` | roczny harmonogram ofert odkupu, cena, opis dopasowany do rodzaju rzeczy |
+| `progress.ts` | postęp do marzenia i do wypłaty, ostrzeżenia — wspólne dla panelu gracza i kafelka |
 | `summary.ts` | fakty na ekrany końca gry i do raportu |
 
 ### Usługi

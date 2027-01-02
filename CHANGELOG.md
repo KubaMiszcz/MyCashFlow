@@ -2,6 +2,10 @@
 
 ## [Niewydane]
 
+Brak zmian.
+
+## [0.2.7] — 2027-01-02
+
 Poprawki po playtestach, iteracja I [6832], [7391].
 
 ### Nowe

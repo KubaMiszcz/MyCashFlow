@@ -52,7 +52,7 @@ GitHub Actions wykonuje te same kroki dla pull requestów i gałęzi `develop` o
 
 Strona to same pliki statyczne: zawartość `JakZyc/dist/JakZyc/browser/` (albo artefaktu z tagu) kopiuje się ręcznie do katalogu strony na serwerze.
 
-Żeby po aktualizacji przeglądarka nie trzymała starej wersji, `index.html` musi być za każdym razem sprawdzany na serwerze, a pliki z hashem w nazwie mogą być trzymane długo. Brakujący plik ma dawać 404, a nie stronę gry. Przykład dla Nginx (nagłówki `add_header` z poziomu `server` trzeba powtórzyć w obu blokach):
+Żeby po aktualizacji przeglądarka nie trzymała starej wersji, `index.html` musi być za każdym razem sprawdzany na serwerze, a pliki z hashem w nazwie mogą być trzymane długo. Brakujący plik ma dawać 404, a nie stronę gry. Przykład dla Nginx (nagłówki `add_header` z poziomu `server` trzeba powtórzyć w każdym z tych bloków):
 
 ```nginx
 location ~ "-[A-Z0-9]{8}\.(js|css|woff2|ttf)$" {

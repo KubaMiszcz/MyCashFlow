@@ -1,0 +1,467 @@
+{
+ "seats": [
+  {
+   "player": {
+    "name": "Wincenty Kadłubek",
+    "job": {
+     "id": 1,
+     "name": "Dozorca",
+     "salary": 1600
+    },
+    "totalCash": 2308,
+    "age": {
+     "year": 20,
+     "month": 1,
+     "day": 8
+    },
+    "incomes": [
+     {
+      "name": "Wypłata",
+      "value": 1600,
+      "isNew": false,
+      "relatedEventId": -1
+     }
+    ],
+    "expenses": [
+     {
+      "name": "Wydatki domowe",
+      "value": -800,
+      "isNew": false,
+      "relatedEventId": -2
+     },
+     {
+      "name": "Kredyt na 1100 za Tv (11mcy)",
+      "type": "Kredyt",
+      "loanId": 1,
+      "value": -92,
+      "isNew": false,
+      "duration": 11,
+      "relatedEventId": 51
+     }
+    ],
+    "assets": [
+     {
+      "name": "Tv",
+      "value": 1000,
+      "isNew": false,
+      "relatedEventId": 51
+     }
+    ],
+    "loansTaken": 1,
+    "birthYear": 2007,
+    "turnsPlayed": 5,
+    "history": [
+     {
+      "kind": "card",
+      "label": "Tv",
+      "accepted": true,
+      "cashChange": 0,
+      "instalment": -92,
+      "turn": 1,
+      "cashAfter": 1600
+     },
+     {
+      "kind": "card",
+      "label": "Szkolenie1",
+      "accepted": false,
+      "cashChange": 0,
+      "turn": 2,
+      "cashAfter": 1600
+     },
+     {
+      "kind": "card",
+      "label": "Szkolenie1",
+      "accepted": false,
+      "cashChange": 0,
+      "turn": 3,
+      "cashAfter": 1600
+     },
+     {
+      "kind": "payday",
+      "label": "Wypłata i opłaty",
+      "incomes": 1600,
+      "expenses": -892,
+      "cashChange": 708,
+      "turn": 4,
+      "cashAfter": 2308
+     },
+     {
+      "kind": "card",
+      "label": "Szkolenie1",
+      "accepted": false,
+      "cashChange": 0,
+      "turn": 4,
+      "cashAfter": 2308
+     }
+    ],
+    "goal": {
+     "id": 1,
+     "name": "kanapka z hajsem",
+     "description": "plywanie w hajsie jak skrudz McKwacz",
+     "price": 1000000
+    }
+   },
+   "jobOffers": [
+    {
+     "id": 1,
+     "name": "Dozorca",
+     "salary": 1600
+    },
+    {
+     "id": 2,
+     "name": "Architekt",
+     "salary": 6000
+    },
+    {
+     "id": 3,
+     "name": "Nauczyciel",
+     "salary": 4000
+    },
+    {
+     "id": 4,
+     "name": "Kasjer",
+     "salary": 2500
+    },
+    {
+     "id": 5,
+     "name": "Dyrektor",
+     "salary": 10000
+    },
+    {
+     "id": 6,
+     "name": "Kierowca",
+     "salary": 5000
+    },
+    {
+     "id": 7,
+     "name": "Magazynier",
+     "salary": 5000
+    },
+    {
+     "id": 8,
+     "name": "Sprzedawca",
+     "salary": 6000
+    },
+    {
+     "id": 9,
+     "name": "Inżynier",
+     "salary": 7000
+    },
+    {
+     "id": 10,
+     "name": "Lekarz",
+     "salary": 7000
+    }
+   ]
+  },
+  {
+   "player": {
+    "name": "Wincenty Kadłubek",
+    "job": {
+     "id": 5,
+     "name": "Dyrektor",
+     "salary": 10000
+    },
+    "totalCash": 15083,
+    "age": {
+     "year": 20,
+     "month": 1,
+     "day": 1
+    },
+    "incomes": [
+     {
+      "name": "Wypłata",
+      "value": 10000,
+      "isNew": false,
+      "relatedEventId": -1
+     },
+     {
+      "name": "wynajem Dzialka RODOS",
+      "value": 1000,
+      "isNew": false,
+      "relatedEventId": 1
+     }
+    ],
+    "expenses": [
+     {
+      "name": "Wydatki domowe",
+      "value": -5000,
+      "isNew": false,
+      "relatedEventId": -2
+     },
+     {
+      "name": "Kredyt na 11000 za Dzialka RODOS (11mcy)",
+      "type": "Kredyt",
+      "loanId": 1,
+      "value": -917,
+      "isNew": false,
+      "duration": 11,
+      "relatedEventId": 1
+     }
+    ],
+    "assets": [
+     {
+      "name": "Dzialka RODOS",
+      "value": 10000,
+      "isNew": false,
+      "relatedEventId": 1
+     }
+    ],
+    "loansTaken": 1,
+    "birthYear": 2007,
+    "turnsPlayed": 4,
+    "history": [
+     {
+      "kind": "card",
+      "label": "Dzialka RODOS",
+      "accepted": true,
+      "cashChange": 0,
+      "instalment": -917,
+      "turn": 1,
+      "cashAfter": 10000
+     },
+     {
+      "kind": "card",
+      "label": "Szkolenie1",
+      "accepted": false,
+      "cashChange": 0,
+      "turn": 2,
+      "cashAfter": 10000
+     },
+     {
+      "kind": "card",
+      "label": "Szkolenie1",
+      "accepted": false,
+      "cashChange": 0,
+      "turn": 3,
+      "cashAfter": 10000
+     },
+     {
+      "kind": "payday",
+      "label": "Wypłata i opłaty",
+      "incomes": 11000,
+      "expenses": -5917,
+      "cashChange": 5083,
+      "turn": 4,
+      "cashAfter": 15083
+     },
+     {
+      "kind": "card",
+      "label": "Szkolenie1",
+      "accepted": false,
+      "cashChange": 0,
+      "turn": 4,
+      "cashAfter": 15083
+     }
+    ],
+    "goal": {
+     "id": 1,
+     "name": "kanapka z hajsem",
+     "description": "plywanie w hajsie jak skrudz McKwacz",
+     "price": 1000000
+    }
+   },
+   "jobOffers": [
+    {
+     "id": 1,
+     "name": "Dozorca",
+     "salary": 1600
+    },
+    {
+     "id": 2,
+     "name": "Architekt",
+     "salary": 6000
+    },
+    {
+     "id": 3,
+     "name": "Nauczyciel",
+     "salary": 4000
+    },
+    {
+     "id": 4,
+     "name": "Kasjer",
+     "salary": 2500
+    },
+    {
+     "id": 5,
+     "name": "Dyrektor",
+     "salary": 10000
+    },
+    {
+     "id": 6,
+     "name": "Kierowca",
+     "salary": 5000
+    },
+    {
+     "id": 7,
+     "name": "Magazynier",
+     "salary": 5000
+    },
+    {
+     "id": 8,
+     "name": "Sprzedawca",
+     "salary": 6000
+    },
+    {
+     "id": 9,
+     "name": "Inżynier",
+     "salary": 7000
+    },
+    {
+     "id": 10,
+     "name": "Lekarz",
+     "salary": 7000
+    }
+   ]
+  },
+  {
+   "player": {
+    "name": "Wincenty Kadłubek",
+    "job": {
+     "id": 1,
+     "name": "Dozorca",
+     "salary": 1600
+    },
+    "totalCash": 2350,
+    "age": {
+     "year": 20,
+     "month": 1,
+     "day": 1
+    },
+    "incomes": [
+     {
+      "name": "Wypłata",
+      "value": 1600,
+      "isNew": false,
+      "relatedEventId": -1
+     }
+    ],
+    "expenses": [
+     {
+      "name": "Wydatki domowe",
+      "value": -800,
+      "isNew": false,
+      "relatedEventId": -2
+     }
+    ],
+    "assets": [],
+    "loansTaken": 0,
+    "birthYear": 2007,
+    "turnsPlayed": 4,
+    "history": [
+     {
+      "kind": "card",
+      "label": "Basen",
+      "accepted": true,
+      "cashChange": -50,
+      "turn": 1,
+      "cashAfter": 1550
+     },
+     {
+      "kind": "card",
+      "label": "Szkolenie1",
+      "accepted": false,
+      "cashChange": 0,
+      "turn": 2,
+      "cashAfter": 1550
+     },
+     {
+      "kind": "card",
+      "label": "Szkolenie1",
+      "accepted": false,
+      "cashChange": 0,
+      "turn": 3,
+      "cashAfter": 1550
+     },
+     {
+      "kind": "payday",
+      "label": "Wypłata i opłaty",
+      "incomes": 1600,
+      "expenses": -800,
+      "cashChange": 800,
+      "turn": 4,
+      "cashAfter": 2350
+     },
+     {
+      "kind": "card",
+      "label": "Szkolenie1",
+      "accepted": false,
+      "cashChange": 0,
+      "turn": 4,
+      "cashAfter": 2350
+     }
+    ],
+    "goal": {
+     "id": 1,
+     "name": "kanapka z hajsem",
+     "description": "plywanie w hajsie jak skrudz McKwacz",
+     "price": 1000000
+    }
+   },
+   "jobOffers": [
+    {
+     "id": 1,
+     "name": "Dozorca",
+     "salary": 1600
+    },
+    {
+     "id": 2,
+     "name": "Architekt",
+     "salary": 6000
+    },
+    {
+     "id": 3,
+     "name": "Nauczyciel",
+     "salary": 4000
+    },
+    {
+     "id": 4,
+     "name": "Kasjer",
+     "salary": 2500
+    },
+    {
+     "id": 5,
+     "name": "Dyrektor",
+     "salary": 10000
+    },
+    {
+     "id": 6,
+     "name": "Kierowca",
+     "salary": 5000
+    },
+    {
+     "id": 7,
+     "name": "Magazynier",
+     "salary": 5000
+    },
+    {
+     "id": 8,
+     "name": "Sprzedawca",
+     "salary": 6000
+    },
+    {
+     "id": 9,
+     "name": "Inżynier",
+     "salary": 7000
+    },
+    {
+     "id": 10,
+     "name": "Lekarz",
+     "salary": 7000
+    }
+   ]
+  }
+ ],
+ "currentSeat": 0,
+ "currentEvent": {
+  "id": 70,
+  "name": "Kolekcja monet",
+  "description": "Kolekcja monet",
+  "type": "Mały Hajs",
+  "value": 5000,
+  "isRejectable": true
+ },
+ "turnPending": true,
+ "version": 1,
+ "revision": 31
+}

@@ -1,7 +1,11 @@
 import { IAge } from './age.model';
-import { IGameGoal, GAME_GOALS_LIST } from './goal.model';
+import { IGameGoal } from './goal.model';
+import { IHistoryEntry } from './history.model';
 import { IIncome } from './income.model';
 import { IJob } from './job.model';
+
+export type PlayerStatus = 'playing' | 'won' | 'bankrupt';
+
 export interface IPlayer {
   name: string;
   job: IJob;
@@ -9,31 +13,46 @@ export interface IPlayer {
   age: IAge;
   image?: string;
   incomes: IIncome[];
+  /** Living costs, upkeep, subscriptions and loan instalments; all negative. */
   expenses: IIncome[];
   assets: IIncome[];
   goal?: IGameGoal;
+  /** Number of loan contracts signed so far; the last one has this id. */
+  loansTaken: number;
+  /** Number of items acquired so far; the last one has this id. */
+  assetsAcquired: number;
+  /** Fixes the calendar: the displayed year is `birthYear + age.year`. */
+  birthYear: number;
+  turnsPlayed: number;
+  history: IHistoryEntry[];
+  status: PlayerStatus;
+  /** Paydays still to pass without a salary. */
+  unemployedPaydays: number;
+  /** A settlement left the account below zero; something has to be sold before the next week. */
+  insolvent: boolean;
+  /** Turn in which each card last took effect, by card id. */
+  takenCards: { [id: number]: number };
 }
 
 
-export class Player implements IPlayer {
-  name: '';
-  job: { id: 1, name: '', salary: 0 };
-  age: { year: 20, month: 1, day: 1 };
-  salary: 0;
-  totalCash: 0;
-  incomes: [];
-  expenses: [];
-  assets: [];
-}
-
-
-export const INITIAL_PLAYER: IPlayer = {
-  name: '',
-  job: { id: 1, name: '', salary: 0, },
-  goal: GAME_GOALS_LIST[2],
-  totalCash: 0,
-  age: { year: 20, month: 1, day: 1 },
-  incomes: [],
-  expenses: [],
-  assets: [],
+/** A blank player. Every call returns new objects, so players never share state. */
+export function createEmptyPlayer(): IPlayer {
+  return {
+    name: '',
+    job: { id: 0, name: '', salary: 0 },
+    totalCash: 0,
+    age: { year: 20, month: 0, day: 1 },
+    incomes: [],
+    expenses: [],
+    assets: [],
+    loansTaken: 0,
+    assetsAcquired: 0,
+    birthYear: 0,
+    turnsPlayed: 0,
+    history: [],
+    status: 'playing',
+    unemployedPaydays: 0,
+    insolvent: false,
+    takenCards: {},
+  };
 }

@@ -1,48 +1,91 @@
 import { GameService } from './../services/game.service';
-import { GameGoal, GAME_GOALS_LIST, IGameGoal } from './../models/goal.model';
-import { INITIAL_PLAYER, IPlayer } from './../models/player.model';
-import { IJob, Job, JOBS_LIST } from './../models/job.model';
-import { Component, OnInit } from '@angular/core';
+import { GameGoal, GAME_GOALS_LIST } from './../models/goal.model';
+import { IPlayer } from './../models/player.model';
+import { IJob } from './../models/job.model';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-player-info-page',
   templateUrl: './player-info-page.component.html',
   styleUrls: ['./player-info-page.component.scss']
 })
-export class PlayerInfoPageComponent implements OnInit {
+export class PlayerInfoPageComponent implements OnInit, OnDestroy {
   player: IPlayer;
+  private subscription?: Subscription;
 
-  jobList = JOBS_LIST;
+  get jobList(): IJob[] {
+    return this.gameService.jobOffers;
+  }
 
   goalList = GAME_GOALS_LIST;
+
+  /** A dream saved before the catalog changed is still the player's, so the list has to show it. */
+  get hasFormerGoal(): boolean {
+    const id = this.player.goal?.id;
+
+    return !!id && !this.goalList.some(goal => goal.id === id);
+  }
+
+  /** The screen offers a table of up to eight; the engine has no such limit. */
+  readonly playerCounts = [1, 2, 3, 4, 5, 6, 7, 8];
+  newPlayerCount = 1;
 
   constructor(
     private gameService: GameService,
     private router: Router,
-  ) {
-    let player = INITIAL_PLAYER;
+  ) { }
+
+  get players(): IPlayer[] {
+    return this.gameService.players;
+  }
+
+  get currentSeat(): number {
+    return this.gameService.currentSeat;
   }
 
   ngOnInit(): void {
-    this.gameService.player$.subscribe(p => {
+    this.newPlayerCount = Math.min(this.players.length, this.playerCounts.length);
+    this.subscription = this.gameService.player$.subscribe(p => {
       this.player = p
-      this.player.job = this.player.job;
       this.player.goal = this.player.goal ?? new GameGoal();
     });
+  }
 
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
   }
 
   selectJob(event: any) {
-    this.player.job = this.jobList?.find(j => j.id === Number(event.target.value)) ?? new Job();
+    this.gameService.chooseStartingJob(Number(event.target.value));
   }
 
   selectGoal(event: any) {
-    this.player.goal = this.goalList?.find(g => g.id === Number(event.target.value)) ?? new GameGoal();
+    const goal = this.goalList.find(g => g.id === Number(event.target.value));
+    this.player.goal = goal ? { ...goal } : new GameGoal();
+    this.gameService.updatePlayerInfo(this.player);
+  }
+
+  selectPlayerCount(event: any) {
+    this.newPlayerCount = Number(event.target.value);
+  }
+
+  selectPlayer(index: number) {
+    this.gameService.selectSeat(index);
+  }
+
+  onNewGame() {
+    if (window.confirm('Rozpocząć nową grę? Obecna partia i jej zapis zostaną utracone.')) {
+      this.gameService.startNewGame(this.newPlayerCount);
+    }
   }
 
   onSavePlayerInfo() {
     this.gameService.updatePlayerInfo(this.player);
+    this.gameService.selectSeat(0); // before the first turn the first player begins; later this does nothing
     this.router.navigate(['/game']);
   }
 

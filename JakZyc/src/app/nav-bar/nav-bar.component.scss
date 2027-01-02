@@ -5,7 +5,7 @@
 
 .nav-item {
   width: -webkit-fill-available;
-  height: 3.5em;
+  min-height: 3.5em;
 }
 
 .navbar-item {
@@ -24,7 +24,7 @@
 
 .next-turn-btn {
   font-weight: bold;
-  height: 3.5em;
+  min-height: 3.5em; // grows when the label wraps in the narrow menu
   display: flex;
   justify-content: center;
   align-items: center;

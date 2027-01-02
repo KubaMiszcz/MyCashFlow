@@ -1,3 +1,4 @@
 export enum IncomeTypeEnum {
-  Loan = "Kredyt",
+  Loan = 'Kredyt',
+  Subscription = 'Subskrypcja',
 }

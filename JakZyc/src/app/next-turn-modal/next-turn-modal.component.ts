@@ -1,26 +1,42 @@
 import { DialogResultEnum } from './../models/constants/dialog-result.enum';
 import { IEvent } from './../models/event.model';
 import { GameService } from './../services/game.service';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { EVENT_TYPES_LIST, IEventType } from './../models/event-type.model';
+import { ICardPlan } from '../finance/card-payment';
+import { ILoanQuote } from '../finance/loan';
+import { emergencyLoanThisTurn } from '../finance/summary';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-next-turn-modal',
   templateUrl: './next-turn-modal.component.html',
   styleUrls: ['./next-turn-modal.component.scss']
 })
-export class NextTurnModalComponent implements OnInit {
+export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy {
   currentEvent: IEvent;
-  eventTypes: IEventType[] = [];
+  eventTypes: ReadonlyArray<IEventType> = [];
 
   activeTypeName = '';
 
   eventPickingFinished = false;
+  /** How the card would be paid for, fixed when it is shown. */
+  plan: ICardPlan | null = null;
+  quote: ILoanQuote | null = null;
+  cash = 0;
+  emergencyLoan = 0;
+  /** What is still missing after the payday when the bank lends no more; something has to be sold. */
+  shortfall = 0;
 
 
   @ViewChild('infoCardModal') infoCardModal: any;
-  private modalRef: NgbModalRef;
+  private modalRef?: NgbModalRef;
+  private animation?: ReturnType<typeof setInterval>;
+  private reopening?: ReturnType<typeof setTimeout>;
+  private subscriptions = new Subscription();
 
   private minHitCount = 1;
   private hitInterval = 150;
@@ -34,62 +50,87 @@ export class NextTurnModalComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.gameService.showNextTurnModalE$.subscribe(v => {
-      if (v) {
-        this.showModal()
+    this.subscriptions.add(this.gameService.currentEvent$.subscribe(e => this.currentEvent = e));
+    this.subscriptions.add(this.gameService.showNextTurnModalE$.subscribe(show => {
+      if (show) {
+        this.showModal();
       } else {
-        this.closeModal()
+        this.closeModal();
       }
-    });
+    }));
+  }
 
-    this.gameService.currentEvent$.subscribe(e => this.currentEvent = e);
+  /** A resumed game may have a card still waiting for a decision. */
+  ngAfterViewInit(): void {
+    if (this.gameService.turnPending$.value) {
+      // opened after the current change detection pass, which must not see the state change
+      this.reopening = setTimeout(() => this.showModal());
+    }
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.reopening!);
+    this.stopAnimation();
+    this.subscriptions.unsubscribe();
   }
 
   closeModal(): void {
-    this.modalRef.close();
+    this.stopAnimation();
+    this.modalRef?.close();
+    this.modalRef = undefined;
   }
 
+  /** The card cannot be dismissed: it closes only after an explicit decision. */
   showModal() {
+    this.stopAnimation();
     this.eventPickingFinished = false;
-    this.modalRef = this.modalService.open(this.infoCardModal, { ariaLabelledBy: 'modal-basic-title', size: 'lg' });
+    this.describePayment();
+    this.modalRef = this.modalService.open(this.infoCardModal, {
+      ariaLabelledBy: 'modal-basic-title',
+      size: 'lg',
+      backdrop: 'static',
+      keyboard: false,
+    });
 
     let idx = 0;
     let cnt = 0;
-    let handle = setInterval(() => {
+    this.animation = setInterval(() => {
       this.activeTypeName = this.eventTypes[idx].name;
       if (cnt > this.minHitCount && this.eventTypes[idx].type === this.currentEvent.type) {
-        clearInterval(handle);
+        this.stopAnimation();
         this.eventPickingFinished = true;
       }
 
-      idx++;
+      idx = (idx + 1) % this.eventTypes.length;
       cnt++;
-
-      if (idx >= this.eventTypes.length) {
-        idx = 0;
-      }
-
     }, this.hitInterval);
   }
 
-  onDialogClose(value: DialogResultEnum) {
-    this.gameService.finishTurn(value);
-    this.closeModal();
+  get title(): string {
+    const name = this.gameService.players.length > 1 ? this.gameService.player$.value.name : '';
+
+    return name ? 'Nowy tydzień — ' + name : 'Nowy tydzień';
   }
 
-  onKeyPressed(event: KeyboardEvent) {
-    if (
-      !this.currentEvent.isRejectable
-      || event.code === "Enter"
-      || event.code === "Space"
-    ) {
-      this.onDialogClose(DialogResultEnum.Accept);
-    }else{
-    // if (event.code === "Escape" && this.currentEvent.isRejectable) {
-    this.onDialogClose(DialogResultEnum.Reject);
+  onDialogClose(value: DialogResultEnum) {
+    if (this.eventPickingFinished && this.gameService.finishTurn(value)) {
+      this.closeModal();
     }
+  }
 
-    
-    this.closeModal();
+  private describePayment(): void {
+    const player = this.gameService.player$.value;
+    this.plan = this.gameService.cardPlan();
+    this.quote = this.plan.loan ? this.gameService.quotePurchaseLoan(this.plan.loan) : null;
+    this.cash = player.totalCash;
+    this.emergencyLoan = emergencyLoanThisTurn(player);
+    this.shortfall = player.insolvent ? -player.totalCash : 0;
+  }
+
+  private stopAnimation(): void {
+    if (this.animation !== undefined) {
+      clearInterval(this.animation);
+      this.animation = undefined;
+    }
   }
 }

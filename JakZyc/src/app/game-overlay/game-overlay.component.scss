@@ -1,0 +1,16 @@
+.game-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1080; // above the dialogs: nothing of the previous player stays usable
+  display: flex;
+  overflow: auto;
+  padding: 1em;
+  background: #eef6ff;
+}
+
+.overlay-card {
+  width: 100%;
+  max-width: 34em;
+  height: fit-content;
+  margin: auto;
+}

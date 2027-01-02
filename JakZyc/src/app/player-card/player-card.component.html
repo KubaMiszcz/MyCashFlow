@@ -11,9 +11,9 @@
 
         <div class="row m-0 p-0">
 
-          <div class="col-5 m-0 p-0 mr-3">
+          <div class="col-5 m-0 p-0 me-3">
             <div class="card">
-              <img src="http://placekitten.com/200/300" class="card-img-top" style="height: 9em;" alt="http://placekitten.com/200/300">
+              <img src="assets/placeholder.svg" class="card-img-top" style="height: 9em;" alt="">
             </div>
           </div>
 
@@ -47,12 +47,16 @@
                     'indicator-danger' : player.totalCash < 0,
                     'text-green' : player.totalCash > 0
                 }">
-                  <span *ngIf="isBalanceNegative">
+                  @if (isBalanceNegative) {
+<span>
                     <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
                   </span>
-                  <span *ngIf="!isBalanceNegative">
+}
+                  @if (!isBalanceNegative) {
+<span>
                     <i class="fa fa-check-circle" aria-hidden="true"></i>
                   </span>
+}
                   <span class="mx-0 px-0">{{player.totalCash | plnPipe}}</span>
                 </div>
 
@@ -63,8 +67,8 @@
               <div class="progress" style="height: 2.4em;">
                 <div class="label">{{salaryMessage}}</div>
                 <div class="progress-bar progress-bar-striped progress-bar-animated"
-                     role="progressbar" aria-valuenow="player.age.day" aria-valuemin="0" aria-valuemax="28"
-                     style="width: {{(player.age.day/28)*100}}%">
+                     role="progressbar" [attr.aria-valuenow]="monthProgress" aria-valuemin="0" aria-valuemax="100"
+                     [style.width.%]="monthProgress">
                 </div>
               </div>
 
@@ -95,12 +99,16 @@
              disabled>
 
           <div class="d-flex justify-content-between">
-            <span *ngIf="isBalanceNegative">
+            @if (isBalanceNegative) {
+<span>
               <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
             </span>
-            <span *ngIf="!isBalanceNegative">
+}
+            @if (!isBalanceNegative) {
+<span>
               <i class="fa fa-check-circle" aria-hidden="true"></i>
             </span>
+}
 
             <span class="paax-1">
               <span class="text-green">{{totalIncomes}}</span>
@@ -115,6 +123,27 @@
 
       </div>
     </div>
+
+    @if (player.goal) {
+      <div class="goal mt-2">
+        <div class="d-flex justify-content-between small">
+          <span>Cel: {{player.goal.name}}</span>
+          <span class="goal-amounts">{{dreamFunds | plnPipe}} z {{player.goal.price | plnPipe}}</span>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Postęp do celu" [attr.aria-valuenow]="goalProgress"
+             aria-valuemin="0" aria-valuemax="100" style="height: 0.6em;">
+          <div class="progress-bar bg-success" [style.width.%]="goalProgress"></div>
+        </div>
+        @if (debt) {
+          <div class="small text-muted goal-debt">Liczy się gotówka minus niespłacone kredyty ({{debt | plnPipe}}).</div>
+        }
+      </div>
+    }
+
+    @for (warning of warnings; track warning.text) {
+      <div class="alert py-1 px-2 mt-2 mb-0 small warning" [class.alert-danger]="warning.level === 'danger'"
+           [class.alert-warning]="warning.level === 'warning'" role="alert">{{warning.text}}</div>
+    }
 
   </div>
 </div>

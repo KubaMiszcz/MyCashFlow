@@ -2,53 +2,67 @@
 
   <div class="modal-content">
 
-    <div class="card-headesr modal-header">
-      <h4 class="modal-title" id="modal-basic-title">{{eventInfo?.type}}</h4>
-      <button type="button" class="close" aria-label="Close" (click)="closeModal('Cross click')">
-        <span aria-hidden="true">&times;</span>
-      </button>
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">{{eventInfo?.type || 'Stała pozycja'}}</h4>
+      <button type="button" class="btn-close ms-auto" aria-label="Zamknij" (click)="closeModal()"></button>
     </div>
 
-    <div class="card-bosdy modal-body">
+    <div class="modal-body">
 
       <div class="row m-0">
-        <div class="col-3 m-0 p-0 pt-2">
-          <img src="http://placekitten.com/200/300" class="card-img-top" style="height: 9em;" alt="http://placekitten.com/200/300">
+        <div class="col-3 m-0 p-0 pt-2 d-none d-sm-block">
+          <img src="assets/placeholder.svg" class="card-img-top" style="height: 9em;" alt="">
         </div>
 
         <div class="col m-0 p-0">
           <div class="col">
-            <div class="event-value">{{eventInfo.name}}</div>
+            <div class="event-value px-3">{{eventInfo.name}}</div>
           </div>
           <div class="col event-description my-2">
-            <p class="mx-4">{{eventInfo.description}}</p>
+            <p class="mx-3">{{eventInfo.description}}</p>
           </div>
-          <div *ngIf="eventInfo?.monthlyProfit" class="col d-flex justify-content-end">
-            <p class="event-description">Miesieczny {{( eventInfo?.monthlyProfit ?? 0) >=0 ? ' dochod' : 'wydatek'}} :
-              {{eventInfo?.monthlyProfit | plnPipe}}</p>
-          </div>
-          <div class="col d-flex justify-content-end">
-            <p class="event-value">Wartosc: {{eventInfo?.value | plnPipe}}</p>
-          </div>
+          @if (hasEventLoan && item) {
+            <ul class="loan-details">
+              @if (item.borrowed) { <li>Pożyczone: {{item.borrowed | plnPipe}}</li> }
+              <li>Zostało do oddania (kapitał): {{item.principal! | plnPipe}}</li>
+              <li>Rata: {{-item.value | plnPipe}} miesięcznie, pozostało rat: {{item.duration}}</li>
+              <li>Oprocentowanie: {{item.rate! * 100}}% rocznie</li>
+            </ul>
+          } @else {
+            @if (eventInfo?.monthlyProfit) {
+              <div class="col d-flex justify-content-end">
+                <p class="event-description">Miesięczny {{(eventInfo?.monthlyProfit ?? 0) >= 0 ? 'dochód' : 'wydatek'}}:
+                  {{eventInfo?.monthlyProfit | plnPipe}}</p>
+              </div>
+            }
+            @if (item?.duration) {
+              <p class="text-end">Potrwa jeszcze {{item?.duration}} mies.</p>
+            }
+            <div class="col d-flex justify-content-end">
+              <p class="event-value">Wartość: {{eventInfo?.value | plnPipe}}</p>
+            </div>
+          }
         </div>
       </div>
 
     </div>
 
 
-    <div class="card-footer modal-footer p-2">
-      <button *ngIf="hasEventLoan" type="button" name="" id=""
-              class="col btn btn-md btn-blxock"
-              [ngClass]="{ 
-                'btn-outline-secondary' : !isLoanPayable,
-                'btn-outline-success' : isLoanPayable
-               } "
-              (click)="onPayLoan()" [disabled]="!isLoanPayable">
-              {{payLoanButtonLabel}}
-      </button>
-      <button type="button" name="" id=""
-              class="col-4 btn btn-outline-success btn-md btn-blxock"
-              (click)="closeModal('OK')">
+    <div class="modal-footer p-2">
+      @if (hasEventLoan) {
+        <button type="button" class="col btn btn-md pay-loan"
+                [ngClass]="{'btn-outline-secondary': !isLoanPayable, 'btn-outline-success': isLoanPayable}"
+                (click)="onPayLoan()" [disabled]="!isLoanPayable">
+          {{payLoanButtonLabel}}
+        </button>
+      }
+      @if (salePrice !== null) {
+        <button type="button" class="col btn btn-md sell"
+                [ngClass]="confirmingSale ? 'btn-danger' : 'btn-outline-primary'" (click)="onSell()">
+          {{confirmingSale ? 'Potwierdź sprzedaż za ' : 'Sprzedaj za '}}{{salePrice | plnPipe}}
+        </button>
+      }
+      <button type="button" class="col-4 btn btn-outline-success btn-md" (click)="closeModal()">
         OK
       </button>
     </div>

@@ -3,11 +3,11 @@
 
     <div class="row">
 
-      <div class="col-3 m-0 p-0 pl-3 pr-3">
+      <div class="col-12 col-md-6 col-xl-3 m-0 px-3 mb-3 px-xl-2">
         <app-player-card [player]="player"></app-player-card>
       </div>
 
-      <div class="col-3 m-0 p-0 pr-3">
+      <div class="col-12 col-md-6 col-xl-3 m-0 px-3 mb-3 px-xl-2">
         <app-cash-table
                         [title]="'Razem Wydatki'"
                         [list]="player.expenses"
@@ -15,17 +15,17 @@
                         (rowClick)="onIncomeClick($event)"></app-cash-table>
       </div>
 
-      <div class="col-3 m-0 p-0 pr-3">
+      <div class="col-12 col-md-6 col-xl-3 m-0 px-3 mb-3 px-xl-2">
         <app-cash-table
                         [title]="'Razem Przychody'"
-                        [list]="player.incomes"
+                        [list]="incomes"
                         [totalAmount]="totalIncomes"
                         (rowClick)="onIncomeClick($event)"></app-cash-table>
       </div>
 
-      <div class="col-3 m-0 p-0 pr-3">
+      <div class="col-12 col-md-6 col-xl-3 m-0 px-3 mb-3 px-xl-2">
         <app-cash-table
-                        [title]="'Majatek'"
+                        [title]="'Majątek'"
                         [list]="player.assets"
                         [totalAmount]="totalAssets"
                         (rowClick)="onIncomeClick($event)"></app-cash-table>
@@ -39,6 +39,4 @@
     
   </div>
 </div>
-
-<!-- <app-info-card-modal (payLoan)="onPayLoan($event)"></app-info-card-modal> -->
 

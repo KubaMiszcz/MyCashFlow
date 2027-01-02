@@ -4,6 +4,24 @@
     <app-nav-bar></app-nav-bar>
   </div>
 
+  @if (showOldSaveNotice) {
+    <div class="alert alert-info m-2 d-flex justify-content-between align-items-start old-save" role="status">
+      <span>Wczytano zapis ze starszej wersji. Dotychczasowe kredyty spłacasz na starych warunkach;
+        nowe zasady kredytów, losowania i końca gry obowiązują od teraz.</span>
+      <button type="button" class="btn-close ms-2" aria-label="Zamknij" (click)="oldSaveNoticeClosed = true"></button>
+    </div>
+  }
+
+  @if (saveProblem$ | async; as problem) {
+<div class="alert alert-warning m-2" role="alert">
+    {{saveMessages[problem]}}
+  </div>
+}
+
+  @if (turnOf$ | async; as turnOf) {
+<div class="alert alert-info m-2 py-1 text-center turn-of">{{turnOf}}</div>
+}
+
   <div class="col p-4">
     <router-outlet></router-outlet>
   </div>
@@ -14,4 +32,5 @@
 
 </div>
 
-<app-info-card-modal ></app-info-card-modal>
+<app-info-card-modal></app-info-card-modal>
+<app-game-overlay></app-game-overlay>

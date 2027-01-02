@@ -9,7 +9,7 @@ export const MONTHS_LIST: string[] = [
   "Lip",
   "Sie",
   "Wrz",
-  "Paz",
+  "Paź",
   "Lis",
   "Gru",
 ]

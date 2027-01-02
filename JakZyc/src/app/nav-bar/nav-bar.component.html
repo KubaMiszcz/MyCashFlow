@@ -1,30 +1,30 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
   <div class="container-fluid">
-    <a class="navbar-brand" href="#">Jak Życ</a>
+    <a class="navbar-brand" href="#">Jak żyć?</a>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <button class="navbar-toggler" type="button" aria-controls="navbarSupportedContent" aria-label="Pokaż menu"
+            [attr.aria-expanded]="menuOpen" (click)="menuOpen = !menuOpen">
       <span class="navbar-toggler-icon"></span>
     </button>
 
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+    <div class="collapse navbar-collapse" id="navbarSupportedContent" [class.show]="menuOpen" (click)="menuOpen = false">
       <div class="col navbar-nav me-auto mb-2 mb-lg-0">
 
         <div class="col-3">
           <div class="row nav-items d-flex justify-content-start">
 
             <div class="nav-item col-4 p-1 center ">
-              <a class="nav-link d-flex active center" aria-current="page" [routerLink]="['/game']"><span class="navbar-item">Gra</span></a>
+              <a class="nav-link d-flex center" routerLinkActive="active" [routerLink]="['/game']"><span class="navbar-item">Gra</span></a>
             </div>
 
             <div class="nav-item col-4 p-1 center">
-              <a class="nav-link d-flex center" aria-current="page" [routerLink]="['/player-info']">
+              <a class="nav-link d-flex center" routerLinkActive="active" [routerLink]="['/player-info']">
                 <span class="navbar-item">Dane Gracza</span>
               </a>
             </div>
 
             <div class="nav-item col-4 p-1 center  ">
-              <span class="navbar-item">Date: </span>
+              <span class="navbar-item">Data: </span>
               <span class="navbar-item">{{currentDate.year}} {{monthsList[currentDate.month]}} {{currentDate.day}}</span>
             </div>
           </div>
@@ -33,8 +33,9 @@
         <div class="col-6 my-auto">
           <div class="nav-item">
             <button type="button" name="" id=""
-                    class="btn btn-light btn-outline-dark btn-mdd btn-block msb-4 next-turn-btn"
-                    (click)="nextTurn()"><span style="font-size: 2em;">Nastepny tydzien</span>
+                    class="btn btn-light btn-outline-dark w-100 next-turn-btn"
+                    [disabled]="!canStartWeek"
+                    (click)="nextTurn()"><span class="fs-2">Następny tydzień</span>
             </button>
           </div>
 
@@ -44,13 +45,19 @@
           <div class="row nav-items d-flex justify-content-end">
 
             <div class="nav-item col-4 p-1 center ">
-              <a class="nav-link d-flex center" [routerLink]="['/top-100']" aria-current="page">
-                <span class="navbar-item">Top 100</span>
+              <a class="nav-link d-flex center" [routerLink]="['/bank']" routerLinkActive="active">
+                <span class="navbar-item">Bank</span>
               </a>
             </div>
 
             <div class="nav-item col-4 p-1 center ">
-              <a class="nav-link d-flex center" [routerLink]="['/help']" aria-current="page">
+              <a class="nav-link d-flex center" [routerLink]="['/report']" routerLinkActive="active">
+                <span class="navbar-item">Raport</span>
+              </a>
+            </div>
+
+            <div class="nav-item col-4 p-1 center ">
+              <a class="nav-link d-flex center" [routerLink]="['/help']" routerLinkActive="active">
                 <span class="navbar-item">Pomoc</span>
               </a>
             </div>
@@ -64,19 +71,5 @@
     </div>
   </div>
 </nav>
-
-
-
-
-
-
-<!-- Modal -->
-<!-- <div class="modal fade" id="eventCardModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <app-event-card [event]="currentEvent"></app-event-card>
-</div> -->
-
-<!-- <div class="modal fade" id="nextTurnModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <app-next-turn-modal></app-next-turn-modal>
-</div> -->
 
 <app-next-turn-modal></app-next-turn-modal>

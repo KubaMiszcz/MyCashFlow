@@ -1,56 +1,57 @@
-import { IIncome } from './../models/income.model';
-import { IPlayer } from './../models/player.model';
-import { DialogResultEnum } from './../models/constants/dialog-result.enum';
-import { EventTypeEnum } from './../models/constants/event-type.enum';
-import { IEvent, Event, ALL_EVENTS_LIST } from '../models/event.model';
-import { Component, OnInit, Output, ViewChild, EventEmitter, Input, OnDestroy } from '@angular/core';
-import { ModalDismissReasons, NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
-import { GameService } from '../services/game.service';
-import { GameSettingsService } from '../services/game-settings.service';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+
 import { IncomeTypeEnum } from '../models/constants/income-type.enum';
+import { IEvent, Event } from '../models/event.model';
+import { IIncome } from '../models/income.model';
+import { GameService } from '../services/game.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-info-card-modal',
   templateUrl: './info-card-modal.component.html',
   styleUrls: ['./info-card-modal.component.scss']
 })
 export class InfoCardModalComponent implements OnInit {
   eventInfo: IEvent = new Event();
+  /** The position that was clicked. */
+  item?: IIncome;
 
   @ViewChild('infoCardModal') infoCardModal: any;
 
   hasEventLoan = false;
   isLoanPayable = false;
   payLoanButtonLabel = '';
+  /** What selling the item brings, or null when the position is not something that can be sold now. */
+  salePrice: number | null = null;
+  confirmingSale = false;
 
 
-  private player: IPlayer;
+  private loanId?: number;
   private modalRef: NgbModalRef;
 
 
   constructor(
     private gameService: GameService,
     private modalService: NgbModal,
-    private gameSettingsService: GameSettingsService,
-
   ) { }
 
   ngOnInit(): void {
     this.gameService.showInfoCardE$.subscribe(income => {
-      this.eventInfo = ALL_EVENTS_LIST.find(e => e.id === income.relatedEventId)!;// ?? new Event();
-      console.log(this.eventInfo);
-
+      this.item = income;
+      this.eventInfo = this.gameService.describeItem(income);
       this.hasEventLoan = income?.type === IncomeTypeEnum.Loan;
+      this.loanId = income?.loanId;
       if (this.hasEventLoan) {
-        this.isLoanPayable = this.getIsLoanPayable(income);
+        this.isLoanPayable = this.gameService.canPayOffLoan(income.loanId!);
         this.payLoanButtonLabel = this.getPayLoanButtonLabel(income);
       }
+      const owned = this.gameService.player$.value.assets.includes(income) && !income.unsellable;
+      this.salePrice = owned && this.gameService.canAct ? this.gameService.getSalePrice(income) : null;
+      this.confirmingSale = false;
       this.showModal();
     })
-
-    console.log('InfoCardModalComponent');
-
-    this.gameService.player$.subscribe(p => this.player = p);
   }
 
   showModal() {
@@ -58,29 +59,32 @@ export class InfoCardModalComponent implements OnInit {
   }
 
   onPayLoan() {
-    this.gameService.payLoanForEvent(this.eventInfo);
+    if (this.loanId !== undefined) {
+      this.gameService.payOffLoan(this.loanId);
+    }
     this.modalRef.close();
   }
 
-  closeModal(value: any) {
+  /** The first click asks, the second sells. */
+  onSell() {
+    if (!this.confirmingSale) {
+      this.confirmingSale = true;
+
+      return;
+    }
+    this.gameService.sellAsset(this.item!.assetId!);
     this.modalRef.close();
   }
 
-
-
-  private getIsLoanPayable(income: IIncome): boolean {
-    let loanValue = Math.abs(income?.value! * income.duration!);
-    let availableCash = this.player.totalCash * (1 - this.gameSettingsService.personalExpensesRate);
-    // let relatedIncome = this.player.expenses.find(e => e.relatedEventId === this.eventInfo.id)
-    return availableCash > loanValue;
+  closeModal() {
+    this.modalRef.close();
   }
 
   private getPayLoanButtonLabel(income: IIncome): string {
-    // let relatedIncome = this.player.expenses.find(e => e.relatedEventId === this.eventInfo.id)
+    if (this.isLoanPayable) {
+      return 'Spłać pozostałe ' + this.gameService.getLoanPayoffAmount(income) + ' PLN kredytu';
+    }
 
-    return this.getIsLoanPayable(income) ?
-      'Spłac pozostale ' + Math.round(income?.value! * income?.duration!) + 'PLN kredytu'
-      : 'Za malo kasy zeby splacic kredyt';
+    return this.gameService.canAct ? 'Za mało kasy, żeby spłacić kredyt' : 'Teraz nie można spłacać';
   }
-
 }

@@ -1,0 +1,206 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
+
+import { EventCardComponent } from '../event-card/event-card.component';
+import { IEvent } from '../models/event.model';
+import { PlnPipePipe } from '../pipes/pln.pipe';
+import { GameService } from '../services/game.service';
+import { createGame, FakeRandom, setSalary } from '../testing/game-test-setup';
+import { FEE, JOB_LOSS, STREAMING, TV } from '../testing/test-cards';
+import { NextTurnModalComponent } from './next-turn-modal.component';
+
+const ANIMATION_MS = 3000;
+
+describe('next turn modal', () => {
+  let game: GameService;
+  let fixture: ComponentFixture<NextTurnModalComponent>;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    game = createGame(new FakeRandom(), {
+      imports: [NgbModule],
+      declarations: [NextTurnModalComponent, EventCardComponent, PlnPipePipe],
+    }).game;
+    setSalary(game, 1600);
+    fixture = TestBed.createComponent(NextTurnModalComponent);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    TestBed.inject(NgbModal).dismissAll();
+    vi.useRealTimers();
+  });
+
+  const dialog = () => document.querySelector('ngb-modal-window') as HTMLElement | null;
+  const buttons = () => Array.from(dialog()!.querySelectorAll('button')) as HTMLButtonElement[];
+  const button = (label: string) => buttons().find(b => b.textContent!.trim() === label)!;
+  const cash = () => game.player$.value.totalCash;
+
+  const render = (ms = 0) => {
+    vi.advanceTimersByTime(ms);
+    TestBed.tick(); // checks the views attached outside the fixture, like the modal window
+    fixture.detectChanges();
+  };
+
+  const startTurn = (card?: IEvent) => {
+    if (card) {
+      // the card has to be on the table before the dialog describes it
+      const emit = game.showNextTurnModalE$.emit.bind(game.showNextTurnModalE$);
+      vi.spyOn(game.showNextTurnModalE$, 'emit').mockImplementationOnce(show => {
+        game.currentEvent$.next({ ...card });
+        emit(show);
+      });
+    }
+    game.startNewTurn();
+    render();
+  };
+
+  const finish = () => {
+    TestBed.inject(NgbModal).dismissAll();
+    vi.clearAllTimers();
+  };
+
+  const press = (target: HTMLElement, key: string) => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true }));
+    render(500);
+  };
+
+  it('should stay open and unresolved on Escape, other keys and backdrop clicks', () => {
+    startTurn(FEE);
+    render(ANIMATION_MS);
+
+    press(button('OK'), 'Escape');
+    press(button('OK'), 'KeyA');
+    dialog()!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    dialog()!.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    dialog()!.click();
+    render(500);
+
+    expect(dialog()).not.toBeNull();
+    expect(cash()).toBe(1600);
+    finish();
+  });
+
+  it('should offer only explicit decision buttons, with no close cross', () => {
+    startTurn();
+    render(ANIMATION_MS);
+
+    expect(buttons().map(b => b.textContent!.trim())).toEqual(['Odrzuć', 'Kup']);
+    finish();
+  });
+
+  it('should not put the keyboard focus on a decision button', () => {
+    startTurn();
+    render(ANIMATION_MS);
+
+    expect(document.activeElement?.tagName).not.toBe('BUTTON');
+    finish();
+  });
+
+  it('should not accept a decision before the card is revealed', () => {
+    startTurn(FEE);
+
+    button('OK').click();
+    render(100);
+
+    expect(button('OK').disabled).toBe(true);
+    expect(cash()).toBe(1600);
+    render(ANIMATION_MS);
+    expect(button('OK').disabled).toBe(false);
+    finish();
+  });
+
+  it('should resolve a card once on a double click and close', () => {
+    startTurn(FEE);
+    render(ANIMATION_MS);
+
+    const ok = button('OK');
+    ok.click();
+    ok.click();
+    render(1000);
+
+    expect(cash()).toBe(1550);
+    expect(dialog()).toBeNull();
+    vi.clearAllTimers();
+  });
+
+  it('should show the same card again after a reload', () => {
+    startTurn(FEE);
+    render(ANIMATION_MS);
+    TestBed.inject(NgbModal).dismissAll();
+    render(1000);
+    fixture.destroy();
+    game.updatePlayerInfo(game.player$.value); // stores the card set up above
+
+    fixture = TestBed.createComponent(NextTurnModalComponent);
+    fixture.detectChanges();
+    render();
+    render(ANIMATION_MS);
+
+    expect(dialog()!.textContent).toContain('Opłata');
+    finish();
+  });
+
+  it('should show the terms of the loan before a purchase on credit', () => {
+    startTurn(TV);
+    render(ANIMATION_MS);
+
+    const text = dialog()!.textContent!.replace(/\s+/g, ' ');
+    expect(text).toContain('Kredyt 1000 PLN, liczba rat: 3, po 339 PLN');
+    expect(text).toContain('Razem oddasz 1017 PLN');
+    finish();
+  });
+
+  it('should not allow an offer that cannot be paid for', () => {
+    startTurn(); // the drawn card is a coin for 5000, only for cash
+    render(ANIMATION_MS);
+
+    expect(button('Kup').disabled).toBe(true);
+    expect(dialog()!.textContent).toContain('tylko za gotówkę');
+    finish();
+  });
+
+  it('should say that the bank has granted an emergency loan', () => {
+    game.player$.value.totalCash = -1000;
+    game.player$.value.age.day = 22; // the next week is a payday
+
+    startTurn();
+    render(ANIMATION_MS);
+
+    expect(dialog()!.querySelector('.emergency')!.textContent).toContain('kredytu awaryjnego: 1600 PLN');
+    finish();
+  });
+
+  it('should say that something has to be sold when the bank lends no more', () => {
+    const player = game.player$.value;
+    player.assets.push({ name: 'rower', value: 1000, assetId: 1 }); // limit 16800, sells for 800
+    player.totalCash = -18100;
+    player.age.day = 22; // the next week is a payday
+
+    startTurn(FEE);
+    render(ANIMATION_MS);
+
+    expect(dialog()!.querySelector('.insolvent')!.textContent).toContain('Brakuje 500 PLN');
+    finish();
+  });
+
+  [JOB_LOSS, STREAMING].forEach(card => {
+    it(`should mark a card that cannot be refused even when it takes nothing today: ${card.name}`, () => {
+      startTurn(card);
+      render(ANIMATION_MS);
+
+      expect(dialog()!.textContent).toContain('bez możliwości odmowy');
+      finish();
+    });
+  });
+
+  it('should leave no animation timer behind when destroyed', () => {
+    startTurn();
+
+    fixture.destroy();
+    TestBed.inject(NgbModal).dismissAll();
+    vi.advanceTimersByTime(1000); // lets the window's own closing transition finish
+
+    expect(vi.getTimerCount()).toBe(0); // the drawing animation interval is gone
+  });
+});

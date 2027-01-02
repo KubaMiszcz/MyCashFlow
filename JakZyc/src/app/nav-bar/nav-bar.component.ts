@@ -1,33 +1,33 @@
 import { MONTHS_LIST } from '../models/constants/monthsList';
-import { Component, OnInit } from '@angular/core';
-import { IAge, Age } from '../models/age.model';
-import { IEvent } from '../models/event.model';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Age } from '../models/age.model';
 import { GameService } from '../services/game.service';
 import { IPlayer } from '../models/player.model';
-import { GameSettingsService } from '../services/game-settings.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-nav-bar',
   templateUrl: './nav-bar.component.html',
   styleUrls: ['./nav-bar.component.scss']
 })
 export class NavBarComponent implements OnInit {
-  currentEvent: IEvent;
   currentDate = new Age();
   currentPlayer: IPlayer;
 
   monthsList = MONTHS_LIST;
+  /** The menu collapses on narrow screens. */
+  menuOpen = false;
+  private gameService = inject(GameService);
 
-  constructor(
-    private gameService: GameService,
-    private gameSettingsService: GameSettingsService,
-  ) { }
+  get canStartWeek(): boolean {
+    return this.gameService.canAct && !this.currentPlayer?.insolvent;
+  }
 
   ngOnInit(): void {
-    this.gameService.currentEvent$.subscribe(e => this.currentEvent = e);
     this.gameService.player$.subscribe(p => {
-      this.currentDate = { ...p.age };
-      this.currentDate.year += this.gameSettingsService.dateYearToPlayerAgeInterval;
+      this.currentPlayer = p;
+      this.currentDate = { ...p.age, year: p.birthYear + p.age.year };
     });
 
   }

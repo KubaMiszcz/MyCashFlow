@@ -2,7 +2,7 @@
   min-height: 16.5em;
 
   .player-header {
-    height: 3.5em;
+    min-height: 3.5em;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -10,8 +10,13 @@
     border-radius: 8px 8px 0 0;
   }
 
+  .progress {
+    position: relative;
+  }
+
   .label {
     position: absolute;
+    left: 0;
     width: 100%;
     height: 100%;
     z-index: 10;
@@ -29,5 +34,26 @@
 
   img {
     border-radius: 8px;
+  }
+
+  // the balance may wrap onto two lines; the coloured box has to grow with it
+  .form-control {
+    height: auto;
+  }
+
+  // labels keep their full width, values take the rest of the line
+  .input-group {
+    flex-wrap: nowrap;
+
+    > .input-group-text:first-child {
+      flex: 0 0 auto;
+      width: auto;
+    }
+
+    > :not(:first-child) {
+      flex: 1 1 0;
+      width: 1%;
+      min-width: 0;
+    }
   }
 }

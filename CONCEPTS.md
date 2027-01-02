@@ -2,7 +2,7 @@
 
 Dokument opisuje reguły gry. Kod opisuje [ARCHITECTURE.md](ARCHITECTURE.md), pochodzenie kwot — [ECONOMY.md](ECONOMY.md). Będzie podstawą krótkiej instrukcji dla graczy.
 
-Punkty 1–9 są wdrożone w 0.2.8. Czego jeszcze nie ma, wymienia punkt 11. **Otwarte** = nierozstrzygnięte. Punkt 10 zbiera **decyzje robocze** przyjęte podczas wdrażania, które czekają na potwierdzenie.
+Punkty 1–9 są wdrożone w 0.2.9. Czego jeszcze nie ma, wymienia punkt 11. **Otwarte** = nierozstrzygnięte. Punkt 10 zbiera **decyzje robocze** przyjęte podczas wdrażania, które czekają na potwierdzenie.
 
 ## 1. Cel i odbiorcy
 Gra o zarządzaniu budżetem domowym w polskich realiach. Dla młodzieży około 10–15 lat i starszych graczy.
@@ -59,7 +59,9 @@ Wynagrodzenie na starcie:
 - Spadek limitu poniżej długu niczego nie przyspiesza — po prostu nie można pożyczać.
 - Rodzaje: na zakupy (10% rocznie), gotówkowy na dowolny cel, brany w zakładce „Bank” (12%), awaryjny (14%).
 - Stałe oprocentowanie od pozostałego kapitału, równe raty; liczba rat zależy od kwoty (3–48, tabela w [ECONOMY.md](ECONOMY.md)). Przed wzięciem kredytu gra pokazuje kwotę, stopę, liczbę rat, ratę i sumę do oddania.
-- **Nadpłata** zmniejsza kapitał i ratę; liczba pozostałych rat się nie zmienia. Gra proponuje 20, 40, 60, 80 i 100% niespłaconego kapitału (poniżej 1000 zł kapitału — tylko całość), można też wpisać własną kwotę. Przed potwierdzeniem widać nową ratę. Spłacony kapitał od razu zwalnia limit; spłata całości nie kosztuje przyszłych odsetek.
+- **Nadpłata** zmniejsza kapitał i ratę; liczba pozostałych rat się nie zmienia. Gra proponuje 20, 40, 60, 80 i 100% niespłaconego kapitału (poniżej 1000 zł kapitału — tylko całość). Na koncie musi być tylko spłacana kwota, nie cały dług. Spłacony kapitał od razu zwalnia limit; spłata całości nie kosztuje przyszłych odsetek.
+  - Karta kredytu (kliknięcie na liście wydatków) spłaca od razu po kliknięciu wariantu, bez potwierdzenia; przy każdym widać nową ratę i to, co zostanie. „Wróć” i Escape niczego nie zmieniają, a Enter niczego nie spłaca.
+  - W zakładce „Bank” można też wpisać własną kwotę; tam spłatę zatwierdza osobny przycisk.
 - **Pożyczka na karcie:** przy okazji tylko za gotówkę, na którą brakuje pieniędzy, można dobrać pożyczkę gotówkową bez zamykania karty. Domyślnie tyle, ile brakuje (co najmniej 100 zł), na tych samych zasadach i w tym samym limicie co w Banku. Warunki widać przed potwierdzeniem. Karta zostaje otwarta; pożyczka zostaje także po odrzuceniu okazji.
 - **Kredyt awaryjny:** jeśli po wypłacie i wszystkich opłatach saldo jest ujemne, bank sam pożycza 1/10 limitu, a gdy brakuje więcej — tyle, ile brakuje; nigdy ponad dostępny limit.
 
@@ -76,7 +78,14 @@ Przymusowe, nieprzemyślane zakupy to **świadoma mechanika edukacyjna**. Udają
 Nieodmawialnego zdarzenia nie da się ominąć: ani zamykając okno, ani klawiszem Escape, ani kliknięciem obok, ani przeładowaniem gry.
 
 ### Dobrowolne
-Tylko to, co może przynieść pieniądze: małe okazje (także rzeczy na handel i kolekcjonerskie), kursy, duże inwestycje i oferty odkupu. Okazja nie gwarantuje zysku.
+Poważne zakupy, okazje i inwestycje: małe okazje (także rzeczy na handel i kolekcjonerskie), kursy, duże zakupy i inwestycje oraz oferty odkupu. Okazja nie gwarantuje zysku.
+
+Rozróżniamy więc trzy rodzaje kart:
+- **nieuchronne zdarzenia**, dobre i złe;
+- **impulsywne wydatki konsumpcyjne** — także bez możliwości odmowy;
+- **dobrowolne poważne zakupy, okazje i inwestycje**.
+
+Duży zakup, np. samochód, jest zawsze decyzją gracza: można go odrzucić albo kupić, także na kredyt, licząc na przyszłą ofertę odkupu. Potwierdzone dla 0.2.9 bez zmian: szybka sprzedaż za 80% wartości, oferty odkupu za 90–140% co 5 punktów, 1–3 oferty w roku.
 
 ### Jak się płaci
 | Karta | Gdy brakuje gotówki |
@@ -106,7 +115,7 @@ Wszystkie procenty odnoszą się do wartości, nie do ceny nabycia. Obraz kupion
 
 Partia zapisana w środku roku przed 0.2.8 dostaje tylko te terminy, które wypadają w pozostałej części roku. Liczby są w `game-settings.service.ts`.
 
-Rzeczy na sprzedaż mają na liście majątku ikonę; kliknięcie wiersza otwiera sprzedaż jednej, a przycisk „Sprzedaj majątek” pod listą — kilku naraz (po 80% wartości, wszystkie albo żadna).
+Rzeczy na sprzedaż mają na liście majątku pole wyboru. Przycisk pod listą sprzedaje zaznaczone (po 80% wartości, wszystkie albo żadną) od razu, bez potwierdzenia, i pokazuje, co i za ile poszło; napis na nim mówi, ile to będzie. Zaznaczenie należy do jednego gracza. Pojedynczą rzecz można też sprzedać z jej karty albo w Banku (tam po potwierdzeniu).
 
 ## 6. Praca
 - Gracz może stracić pracę na 1–3 miesiące (każda długość równie prawdopodobna). Nie dostaje pensji, ale płaci koszty i raty; inne dochody płyną.
@@ -127,7 +136,7 @@ Opcjonalny ekran dostępny w dowolnej chwili, dla zainteresowanych graczy, stars
 - Kto zbankrutuje, odpada, a reszta gra dalej. Wygrywa pierwsza osoba, która osiągnie marzenie. Gdy zbankrutują wszyscy, nie ma zwycięzcy.
 - **Odłożone:** handel między graczami i gra sieciowa.
 
-## 9. Pozostałe wartości w 0.2.8
+## 9. Pozostałe wartości w 0.2.9
 | Element | Wartość |
 |---|---|
 | Wiek na starcie | 20–50 lat |

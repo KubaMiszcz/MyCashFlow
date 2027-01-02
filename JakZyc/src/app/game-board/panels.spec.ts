@@ -81,8 +81,13 @@ describe('the short board of a phone and the dialogs of its panels', () => {
 
   it('should close the dialog with Escape and open it again', async () => {
     click(tile('assets'));
+    // a dialog listens to keys from its first rendering on, and takes the focus right after
+    await vi.waitFor(() => {
+      render();
+      expect(document.activeElement).toBe(panel().querySelector('.ok'));
+    }, { timeout: 3000 });
 
-    panel().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    panel().querySelector('.ok')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await leftOpen(() => []);
 
     click(tile('assets'));

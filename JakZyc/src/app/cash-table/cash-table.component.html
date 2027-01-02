@@ -63,7 +63,7 @@
     <div class="card-footer p-2">
       <button type="button" class="btn btn-sm btn-outline-primary w-100 sell-assets"
               [disabled]="!canSell" (click)="sellSelected.emit()">
-        Sprzedaj składniki majątku@if (selected.size) { za {{selectedPrice}} zł}
+        Wyprzedaj majątek@if (selected.size) { za {{selectedPrice}} zł}
       </button>
     </div>
   }

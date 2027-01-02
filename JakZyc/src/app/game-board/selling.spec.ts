@@ -59,18 +59,18 @@ describe('selling from the list of things', () => {
     expect(boxes().map(b => b.getAttribute('aria-label')))
       .toEqual(player().assets.slice(0, 3).map(a => 'Zaznacz do sprzedaży: ' + a.name));
     expect(board().querySelector('.sell-icon')).toBeNull();
-    expect(flat(button())).toBe('Sprzedaj składniki majątku');
+    expect(flat(button())).toBe('Wyprzedaj majątek');
   });
 
   it('should say on the button what the ticked things bring', () => {
     click(boxes()[0]);
-    expect(flat(button())).toBe('Sprzedaj składniki majątku za 800 zł');
+    expect(flat(button())).toBe('Wyprzedaj majątek za 800 zł');
     click(boxes()[2]);
-    expect(flat(button())).toBe('Sprzedaj składniki majątku za 120800 zł');
+    expect(flat(button())).toBe('Wyprzedaj majątek za 120800 zł');
     click(boxes()[0]);
     click(boxes()[2]);
 
-    expect(flat(button())).toBe('Sprzedaj składniki majątku');
+    expect(flat(button())).toBe('Wyprzedaj majątek');
   });
 
   it('should tick without opening the card of the thing, which a click on the row still does', () => {
@@ -110,7 +110,7 @@ describe('selling from the list of things', () => {
     expect(Array.from(dialogs()[0].querySelectorAll('.sold li')).map(flat))
       .toEqual([`${bike}800 PLN`, `${flatName}120000 PLN`]);
     expect(flat(dialogs()[0].querySelector('.total')!)).toBe('Otrzymujesz120800 PLN');
-    expect(flat(button())).toBe('Sprzedaj składniki majątku');
+    expect(flat(button())).toBe('Wyprzedaj majątek');
   });
 
   it('should sell once and keep the list when the button is clicked twice', () => {
@@ -143,7 +143,7 @@ describe('selling from the list of things', () => {
     game.sellAsset(player().assets[0].assetId!);
     render();
 
-    expect(flat(button())).toBe('Sprzedaj składniki majątku za 800 zł');
+    expect(flat(button())).toBe('Wyprzedaj majątek za 800 zł');
     expect(boxes().map(b => b.checked)).toEqual([true, false]);
   });
 
@@ -183,7 +183,7 @@ describe('selling from the list of things', () => {
 
     expect(game.currentSeat).toBe(1);
     expect(boxes().map(b => b.checked)).toEqual([false]);
-    expect(flat(button())).toBe('Sprzedaj składniki majątku');
+    expect(flat(button())).toBe('Wyprzedaj majątek');
   });
 
   it('should keep the list on top when a sale lets the device go on', () => {

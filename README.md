@@ -4,7 +4,7 @@ Autorska edukacyjna gra ekonomiczna o zarządzaniu budżetem domowym w polskich 
 
 Gracz ma zawód i marzenie, co miesiąc dostaje pensję i ponosi koszty, a co tydzień coś się dzieje: okazja, zakup albo niespodziewane zdarzenie. Celem nie jest maksymalizacja bogactwa, lecz świadome gospodarowanie pieniędzmi.
 
-**Stan:** wczesna wersja desktopowa **0.2.7**, w testach rozgrywki. Działa pełna partia: tura z kartą, kredyty z jednym limitem, bank, sprzedaż rzeczy i oferty odkupu, wykresy, bankructwo i realizacja marzenia, zapis i wznowienie, raport, gra na zmianę do 8 osób. Balans czeka na decyzje — zob. [audyt 0.2.6](AUDIT-MILESTONE-0.2.6.md) i [CHANGELOG.md](CHANGELOG.md).
+**Stan:** wczesna wersja desktopowa **0.2.8**, w testach rozgrywki. Działa pełna partia: tydzień z kartą, kredyty z jednym limitem, bank, sprzedaż rzeczy i oferty odkupu, wykresy, bankructwo i realizacja marzenia, zapis i wznowienie, raport, gra na zmianę do 8 osób z turą na miesiąc, kwartał albo rok. Balans czeka na decyzje — zob. [audyt 0.2.6](AUDIT-MILESTONE-0.2.6.md) i [CHANGELOG.md](CHANGELOG.md).
 
 ## Wymagania
 
@@ -45,6 +45,31 @@ npm run lint
 ```
 
 Testy działają w Vitest i jsdom (przeglądarka nie jest potrzebna). Wynik builda trafia do `JakZyc/dist/JakZyc/browser/`.
+
+GitHub Actions wykonuje te same kroki dla pull requestów i gałęzi `develop` oraz `release/**`, a dla tagów `v*` zostawia gotowe pliki jako artefakt `jakzyc-<tag>`.
+
+## Publikacja
+
+Strona to same pliki statyczne: zawartość `JakZyc/dist/JakZyc/browser/` (albo artefaktu z tagu) kopiuje się ręcznie do katalogu strony na serwerze.
+
+Żeby po aktualizacji przeglądarka nie trzymała starej wersji, `index.html` musi być za każdym razem sprawdzany na serwerze, a pliki z hashem w nazwie mogą być trzymane długo. Brakujący plik ma dawać 404, a nie stronę gry. Przykład dla Nginx (nagłówki `add_header` z poziomu `server` trzeba powtórzyć w obu blokach):
+
+```nginx
+location ~ "-[A-Z0-9]{8}\.(js|css|woff2|ttf)$" {
+    try_files $uri =404;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+}
+location ~ "\.(ico|svg|js|css)$" {
+    try_files $uri =404;
+    add_header Cache-Control "no-cache";
+}
+location / {
+    try_files $uri $uri/ /index.html;
+    add_header Cache-Control "no-cache";
+}
+```
+
+Jeżeli przed serwerem stoi Cloudflare, „Browser Cache TTL” powinno mieć wartość „Respect Existing Headers”.
 
 ## Dokumentacja
 

@@ -2,7 +2,7 @@
 
 Reguły gry opisuje [CONCEPTS.md](CONCEPTS.md). Tu jest implementacja.
 
-## A. Stan obecny (0.2.7)
+## A. Stan obecny (0.2.8)
 
 ### Technologia
 Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `Eager`), TypeScript 6.0, RxJS 7.8, Bootstrap 5.3 i `ng-bootstrap` 21, Font Awesome 7 — wszystko z npm, bez CDN. Build: `@angular/build:application`. Testy: Vitest + jsdom. Lint: ESLint z `angular-eslint`. Aplikacja czysto przeglądarkowa: bez backendu i kont; zapis lokalny w przeglądarce.
@@ -20,6 +20,7 @@ Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `E
 | `chart` | wykresy raportu: geometria w `chart.ts` (czyste liczby), SVG w komponencie; bez biblioteki |
 | `keyboard/shortcuts.ts` | które naciśnięcie klawisza wolno potraktować jako skrót |
 | `bank-page` | limit, pożyczka gotówkowa, nadpłaty, sprzedaż |
+| `sell-assets-modal` | sprzedaż kilku rzeczy naraz, otwierana spod listy majątku |
 | `game-overlay` | przekazanie tury i koniec gry |
 | `player-info-page` | dane gracza, zawód, marzenie, nowa gra |
 | `report-page` | opcjonalny raport; liczy go `buildReport()` z `financial-report.ts` |
@@ -33,12 +34,12 @@ Angular 22.3 (`NgModule`, wykrywanie zmian przez zone.js, komponenty w trybie `E
 | `card-payment.ts` | z czego zostanie opłacona karta |
 | `settlement.ts` | rozliczenie miesiąca |
 | `deck.ts` | losowanie kategorii i karty, przerwy między powtórkami, losowanie kwot karty |
-| `buyback.ts` | oferta odkupu rzeczy: częstość, cena, opis dopasowany do rodzaju rzeczy |
+| `buyback.ts` | roczny harmonogram ofert odkupu, cena, opis dopasowany do rodzaju rzeczy |
 | `summary.ts` | fakty na ekrany końca gry i do raportu |
 
 ### Usługi
-- **`GameService`** — stan partii i kolejność zdarzeń; liczy przez `finance/`. Strumienie `player$`, `currentEvent$`, `turnPending$`, `handover$`, `saveProblem$`, sumy; operacje `startNewTurn`, `finishTurn`, `borrow`, `borrowForCard` (pożyczka na otwartej karcie), `prepay`, `payOffLoan`, `sellAsset`, `confirmHandover`. Poza `borrowForCard` operacje pieniężne są odrzucane przy otwartej karcie, przekazaniu tury, po końcu gry i dla gracza, który odpadł (`canAct`).
-- **`GameSettingsService`** — wszystkie parametry: limit, stawki, terminy, udział kredytu awaryjnego, cena odsprzedaży, oferty odkupu (częstość i ceny), przerwa między powtórkami kart, koszty domowe, minimalna pensja, kalendarz.
+- **`GameService`** — stan partii i kolejność zdarzeń; liczy przez `finance/`. Strumienie `player$`, `currentEvent$`, `turnPending$`, `handover$`, `saveProblem$`, sumy; operacje `startNewTurn`, `finishTurn`, `borrow`, `borrowForCard` (pożyczka na otwartej karcie), `prepay`, `payOffLoan`, `sellAsset`, `sellAssets` (wszystkie albo żadna), `confirmHandover`. Liczy też tygodnie tury w hot-seat (`turnLength`, `weeksLeftInTurn`) i planuje oferty odkupu na rok każdego gracza. Poza `borrowForCard` operacje pieniężne są odrzucane przy otwartej karcie, przekazaniu tury, po końcu gry i dla gracza, który odpadł (`canAct`).
+- **`GameSettingsService`** — wszystkie parametry: limit, stawki, terminy, udział kredytu awaryjnego, cena odsprzedaży, oferty odkupu (szanse dodatkowych ofert i ceny), długości tury w hot-seat, przerwa między powtórkami kart, koszty domowe, minimalna pensja, kalendarz.
 - **`HelperService`**, **`RandomService`** (jedyne źródło losowości; podmieniane w testach), **`SaveService`**.
 
 ### Testy
@@ -66,15 +67,15 @@ Katalogi: `JOBS_LIST`, `GAME_GOALS_LIST`, `ALL_EVENTS_LIST`, `EVENT_TYPES_LIST`,
 ### Przepływ tury
 1. `startNewTurn()` odmawia przy otwartej karcie, nieprzejętej turze, po końcu gry i gdy gracz musi najpierw coś sprzedać.
 2. Przesuwa datę o tydzień; w pierwszym tygodniu miesiąca rozlicza miesiąc, w razie potrzeby przyznaje kredyt awaryjny i sprawdza bankructwo.
-3. Wybiera kartę: gdy po wypłacie trzeba coś sprzedać — stałą „Najpierw rachunki”; inaczej urodzinową w pierwszym tygodniu roku albo losuje najpierw kategorię, potem kartę.
+3. Wybiera kartę: gdy po wypłacie trzeba coś sprzedać — stałą „Najpierw rachunki”; inaczej urodzinową w pierwszym tygodniu roku, zaplanowaną ofertę odkupu albo losuje najpierw kategorię, potem kartę.
 4. Zapisuje całość jednym zapisem i otwiera modal, którego nie da się zamknąć bez decyzji.
-5. `finishTurn(wynik)` działa raz; odrzucić można tylko kartę `isRejectable`, przyjąć tylko opłacalną (`cardPlan().possible`). Stosuje skutki, sprawdza wygraną i bankructwo, przekazuje turę, zapisuje.
+5. `finishTurn(wynik)` działa raz; odrzucić można tylko kartę `isRejectable`, przyjąć tylko opłacalną (`cardPlan().possible`). Stosuje skutki, sprawdza wygraną i bankructwo, po ostatnim tygodniu tury przekazuje urządzenie, zapisuje.
 
 ### Zapis
 - `SaveService` trzyma jedną partię w `localStorage` pod kluczem `jakzyc.save`; dostęp przez token `GAME_STORAGE` (w testach `MemoryStorage`).
 - Zapis zawiera całą historię; przed nadpisaniem własnego, niezmienionego tekstu nie jest on ponownie parsowany.
-- Schemat w wersji 3 (`models/save-game.model.ts`): `version`, `revision`, `seats[] {player, jobOffers}`, `currentSeat`, `currentEvent`, `turnPending`, `handover`. Historia jest częścią gracza.
-- Wersje 1 i 2 czyta `models/save-migration.ts`; przed pierwszym nadpisaniem oryginał trafia pod `jakzyc.save.v1` lub `jakzyc.save.v2`. Tygodnie zapisane przed 0.2.7 nie mają `debtAfter` ani `netWorthAfter` i gra ich nie zgaduje.
+- Schemat w wersji 4 (`models/save-game.model.ts`): `version`, `revision`, `seats[] {player, jobOffers}`, `currentSeat`, `currentEvent`, `turnPending`, `handover`, `turnLength`, `turnWeeks`. Historia i `buybackPlan` (rok i pozostałe tygodnie z ofertą) są częścią gracza.
+- Wersje 1–3 czyta `models/save-migration.ts`; przed pierwszym nadpisaniem oryginał trafia pod `jakzyc.save.v1`, `.v2` lub `.v3`. Zapis 0.2.7 dostaje tury tygodniowe. Wersja 0.2.7 zapisu w wersji 4 nie wczyta (i go nie nadpisze). Tygodnie zapisane przed 0.2.7 nie mają `debtAfter` ani `netWorthAfter` i gra ich nie zgaduje.
 - Zapisu uszkodzonego, z nowszej wersji lub zmienionego w innym oknie gra nie nadpisuje; robi to dopiero „Nowa gra”.
 - Zmiana kształtu zapisu wymaga podniesienia `SAVE_VERSION` i migracji.
 
@@ -82,6 +83,11 @@ Katalogi: `JOBS_LIST`, `GAME_GOALS_LIST`, `ALL_EVENTS_LIST`, `EVENT_TYPES_LIST`,
 - Edycja imienia trafia do zapisu dopiero po „Aktualizuj” albo przy następnej operacji.
 - Wejście z adresu na dowolny ekran przekierowuje przy starcie na planszę lub dane gracza.
 - Pozostałe problemy architektoniczne: [AUDIT-MILESTONE-0.2.6.md](AUDIT-MILESTONE-0.2.6.md), punkt 6.
+
+### CI i publikacja
+`.github/workflows/ci.yml`: `npm ci`, lint, testy i build produkcyjny dla pull requestów oraz gałęzi `develop` i `release/**`; dla tagów `v*` dodatkowo artefakt z plikami statycznymi. Publikacja na hosting jest ręczna ([README.md](README.md)).
+
+Build produkcyjny dodaje hash zawartości do nazw plików JS, CSS i fontów (`outputHashing: "all"`). Bez hasha są `index.html`, `favicon.*` i `assets/`; o ich odświeżaniu decydują nagłówki serwera. Aplikacja nie ma service workera.
 
 Uwaga do audytu E1.1: brak możliwości odmowy zakupów jest **zamierzoną** mechaniką, nie błędem.
 
@@ -96,8 +102,8 @@ Uwaga do audytu E1.1: brak możliwości odmowy zakupów jest **zamierzoną** mec
 ### Po modernizacji
 Pomysł z notatek: `IDeal` jako osobny typ okazji.
 
-### Handel w hot-seat (E1.6)
-Odłożony bezterminowo. Bez multiplayera sieciowego.
+### Handel w hot-seat i gra sieciowa
+Odłożone.
 
 ### Dystrybucja (E1.7–E1.9)
 Najpierw desktop, potem redesign i mobile. Android przez Capacitor: [MODERNIZATION.md](MODERNIZATION.md), punkt 3.

@@ -4,6 +4,27 @@
 
 Brak zmian.
 
+## [0.2.8] — 2027-01-02
+
+Poprawki po playtestach, iteracja II [8164], [6274].
+
+### Nowe
+- Tura w hot-seat do wyboru: miesiąc, kwartał albo rok (domyślnie); widać, kto gra i ile tygodni zostało (PT16).
+- Ikona sprzedaży na liście majątku i sprzedaż kilku rzeczy naraz („Sprzedaj majątek”) (PT18, PT20).
+- Favicona: moneta ze znakiem zapytania, SVG i zapasowe ICO (PT13).
+- GitHub Actions: lint, testy i build; dla tagów `v*` artefakt z plikami (PT22).
+
+### Zmienione
+- **Oferty odkupu** przychodzą według rocznego harmonogramu (1–3 w roku, średnio 1,875) zamiast 5% zdarzeń (PT19).
+- **Enter** wykonuje główny przycisk karty, także zakup i sprzedaż; nadal nie bierze pożyczki (PT15).
+- Kwoty na kartach zdarzeń i zakupów: przychód zielony, wydatek czerwony, pogrubione (PT17).
+- Pomoc z wyróżnionymi nagłówkami i aktualnymi zasadami (PT21).
+- Zapis w wersji 4; zapisy 0.2.7 wczytują się (hot-seat zostaje przy turach tygodniowych), a oryginał zostaje pod `jakzyc.save.v3`.
+
+### Sprawdzone
+- Zdarzenia i przymusowe zakupy są w całym katalogu nieodmawialne; odrzucić można tylko okazje i oferty (PT14).
+- Odświeżanie po aktualizacji: pliki builda mają hash w nazwie, `index.html` jest sprawdzany na serwerze; aplikacja nie wymagała zmian. Zalecane nagłówki dla serwera — [README.md](README.md) (PT12).
+
 ## [0.2.7] — 2027-01-02
 
 Poprawki po playtestach, iteracja I [6832], [7391].
@@ -99,7 +120,7 @@ Gałąź `archive/pre-revival-0.2.5`, commit `a36aa11` (2022-02-05). Po nim na `
 
 Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu E1.1.
 
-**Priorytety (2027-01-02):** najpierw gra dla jednej osoby; istniejący hot-seat ma działać. Handel między graczami odłożony bezterminowo, multiplayer sieciowy poza planem. Pełny redesign, Capacitor i Google Play to osobne etapy.
+**Priorytety (2027-01-02, po 0.2.8):** gra dla jednej osoby i hot-seat na jednym urządzeniu — oba są częścią gry. Handel między graczami i multiplayer sieciowy odłożone. Pełny redesign, Capacitor i Google Play to osobne etapy.
 
 | Etap | Zakres | Status |
 |---|---|---|
@@ -109,21 +130,22 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu E1.1
 | E1.2 | Dokumentacja | zakończony |
 | E1.3 | Naprawa silnika ekonomicznego i testy regresji | zakończony (8 z 8) |
 | E1.3a | Modernizacja Angulara, Bootstrapa i zależności | zakończony |
-| E1.4 | Zawody, zdarzenia, kredyty, marzenia i balans | wdrożone w 0.2.6 i 0.2.7; otwarte decyzje D1–D10, D15–D17 |
+| E1.4 | Zawody, zdarzenia, kredyty, marzenia i balans | wdrożone w 0.2.6–0.2.8; otwarte decyzje D1–D10, D15–D17 |
 | E1.5 | Rozgrywka solo do końca, zapis i historia operacji | zakończony |
 | E1.5a | Raport strategii finansowej | gotowy z wykresami; porównania — ewentualnie później |
-| E1.6 | Hot-seat i handel | hot-seat gotowy; handel odłożony bezterminowo |
+| E1.6 | Hot-seat i handel | hot-seat z wyborem długości tury (0.2.8); handel i gra sieciowa odłożone |
 | E1.7 | Redesign | do zrobienia |
 | E1.8 | Responsywność mobilna | poprawione usterki; pełne dopracowanie pozostaje |
 | E1.9 | Dystrybucja Android / Google Play | wykonalność oceniona ([MODERNIZATION.md](MODERNIZATION.md)) |
 | Epic II | Dodatkowy tryb i zdarzenia dla młodszych dzieci | odłożony |
 
 ## Następne kroki
-1. Kolejne playtesty właściciela (poprawki 0.2.7), potem próbna gra z młodzieżą.
-2. Ręczne wgranie builda na hosting — robi właściciel.
+1. Kolejne playtesty właściciela (poprawki 0.2.8), potem próbna gra z młodzieżą.
+2. Ręczne wgranie builda na hosting i ustawienie nagłówków cache na serwerze ([README.md](README.md)) — robi właściciel.
 3. Decyzje D1–D10 i D15–D17.
 4. E1.7 redesign razem z E1.8; warto wcześniej rozstrzygnąć D10.
 5. E1.9 dystrybucja.
+6. Automatyczne wdrażanie: wymaga runnera albo innego bezpiecznego dostępu do serwera w sieci prywatnej; dziś w repozytorium nic takiego nie ma.
 
 ## Otwarte decyzje właściciela
 Szczegóły D1–D10 w [audytu 0.2.6](AUDIT-MILESTONE-0.2.6.md), punkty 5 i 7, oraz w [CONCEPTS.md](CONCEPTS.md), punkt 10; D15–D17 w [ECONOMY.md](ECONOMY.md). Do czasu decyzji obowiązuje obecne zachowanie.
@@ -141,8 +163,8 @@ Szczegóły D1–D10 w [audytu 0.2.6](AUDIT-MILESTONE-0.2.6.md), punkty 5 i 7, o
 | D9 | Płace: grupy Magazyniera i Dozorcy, szacunek Listonosza, mediany niepotwierdzone w GUS | sprawdzić u źródła i poprawić ([ECONOMY.md](ECONOMY.md)) |
 | D10 | Opłacalność inwestowania: dochody poniżej 2% ceny przy kredycie 0,83% miesięcznie | zdecydować: dźwignia ma się opłacać czy być ryzykiem |
 | D15 | Starsze okazje spekulacyjne (karty 301–306) dają dodatni średni zysk nawet przy natychmiastowej sprzedaży | obniżyć wyniki do poziomu nowych kart (114–120% ceny) |
-| D16 | Ostrożna gra przy niskich pensjach jest 5–15% szybsza niż w 0.2.6 | ocenić w playtestach |
-| D17 | Gra impulsywna: częstsze bankructwa przy niskich pensjach (Dozorca 50% w 10 lat), rzadsze u Dyrektora (5%) | ocenić w playtestach |
+| D16 | Ostrożna gra przy niskich pensjach przyspieszyła: o 5–15% w 0.2.7 i o kolejne 5–10% w 0.2.8 (częstsze oferty odkupu) | ocenić w playtestach |
+| D17 | Gra impulsywna: w 10 lat bankrutuje Dozorca 37%, Dyrektor 3% (w 0.2.7: 50% i 5%) | ocenić w playtestach |
 
 ## Redesign (E1.7) — ergonomia ekranu głównego (PT08)
 Odłożone z 0.2.7; na razie rozwiązaniem są skróty klawiaturowe.
@@ -176,6 +198,8 @@ Odłożone z 0.2.7; na razie rozwiązaniem są skróty klawiaturowe.
 - Sumowanie list powtórzone w trzech miejscach.
 
 ## Do sprawdzenia
+- Czy 1–3 oferty odkupu w roku to dobre tempo (ponad dwa razy więcej niż w 0.2.7).
+- Czy rok jako domyślna tura w hot-seat nie każe pozostałym czekać za długo.
 - Czy obowiązkowe przyjemności nie odbierają poczucia wyboru.
 - Prawdziwy telefon i obsługa dotykiem, czytnik ekranu.
 - Kalibracja częstotliwości kart i kwot po grze z prawdziwymi graczami.

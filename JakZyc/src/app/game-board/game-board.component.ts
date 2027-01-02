@@ -1,5 +1,6 @@
 import { IIncome } from './../models/income.model';
 import { IPlayer } from './../models/player.model';
+import { SALARY_EVENT_ID } from './../models/event.model';
 import { GameService } from './../services/game.service';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
@@ -31,6 +32,12 @@ export class GameBoardComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
+  }
+
+  /** The incomes as they will be paid: a suspended salary is listed with nothing, like in the total. */
+  get incomes(): IIncome[] {
+    return !this.player.unemployedPaydays ? this.player.incomes : this.player.incomes.map(income =>
+      income.relatedEventId === SALARY_EVENT_ID ? { ...income, name: `${income.name} (wstrzymana)`, value: 0 } : income);
   }
 
   onIncomeClick(value: IIncome) {

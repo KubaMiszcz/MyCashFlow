@@ -23,6 +23,8 @@
 - Karta obowiązkowa ma znaczek „bez możliwości odmowy” także wtedy, gdy kosztuje dopiero później (subskrypcje, utrata pracy).
 - Marzenie wybrane z listy przetrwa przeładowanie, postać nie zostaje bez imienia, a opuszczone ekrany przestają śledzić stan gry.
 - Bank pokazuje przy każdej rzeczy, ile co miesiąc przynosi albo kosztuje, zanim się ją sprzeda.
+- Telefon: przycisk „Zapisz i zacznij grę” mieści się na ekranie, a „Następny tydzień” w menu nie zasłania „Banku”.
+- W czasie bez pracy tabela przychodów pokazuje wypłatę jako wstrzymaną (0 zł), zgodnie z sumą.
 
 ### Naprawione
 - Napis o wypłacie mieści się na pasku, nagłówki okien zawijają długie tytuły, pola własnego celu nie są ucięte na telefonie.

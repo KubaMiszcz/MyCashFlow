@@ -1,7 +1,8 @@
 import { DialogResultEnum } from './../models/constants/dialog-result.enum';
 import { IEvent } from './../models/event.model';
 import { GameService } from './../services/game.service';
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { shortcutOf } from '../keyboard/shortcuts';
 import { Subscription } from 'rxjs';
 import { EVENT_TYPES_LIST, IEventType } from './../models/event-type.model';
 import { ICardPlan } from '../finance/card-payment';
@@ -110,6 +111,27 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
     const name = this.gameService.players.length > 1 ? this.gameService.player$.value.name : '';
 
     return name ? 'Nowy tydzień — ' + name : 'Nowy tydzień';
+  }
+
+  /**
+   * Enter accepts only a card with no choice to make; an offer is never taken, and nothing is ever
+   * borrowed, by a key. Escape turns down what may be turned down.
+   */
+  @HostListener('document:keydown', ['$event'])
+  onKey(event: KeyboardEvent): void {
+    const shortcut = shortcutOf(event);
+    if (!this.modalRef || !shortcut || shortcut === 'next' || !this.eventPickingFinished) {
+      return;
+    }
+
+    const rejectable = !!this.currentEvent.isRejectable;
+    if (shortcut === 'confirm' && !rejectable) {
+      event.preventDefault();
+      this.onDialogClose(DialogResultEnum.Accept);
+    } else if (shortcut === 'cancel' && rejectable) {
+      event.preventDefault();
+      this.onDialogClose(DialogResultEnum.Reject);
+    }
   }
 
   onDialogClose(value: DialogResultEnum) {

@@ -203,4 +203,58 @@ describe('next turn modal', () => {
 
     expect(vi.getTimerCount()).toBe(0); // the drawing animation interval is gone
   });
+  describe('keyboard shortcuts', () => {
+    const body = () => dialog()!.querySelector('.modal-body') as HTMLElement;
+    const pending = () => game.turnPending$.value;
+
+    it('should accept a mandatory card with Enter, once it is revealed', () => {
+      startTurn(FEE);
+
+      press(body(), 'Enter');
+      expect(cash()).toBe(1600);
+
+      render(ANIMATION_MS);
+      press(body(), 'Enter');
+
+      expect(cash()).toBe(1550);
+      expect(pending()).toBe(false);
+      finish();
+    });
+
+    it('should never take an offer with Enter, but turn it down with Escape', () => {
+      startTurn();
+      render(ANIMATION_MS);
+
+      press(body(), 'Enter');
+      press(body(), ' ');
+      expect(pending()).toBe(true);
+
+      press(body(), 'Escape');
+
+      expect(pending()).toBe(false);
+      expect(cash()).toBe(1600);
+      expect(game.player$.value.assets).toEqual([]);
+      finish();
+    });
+
+    it('should not turn down a mandatory card with Escape', () => {
+      startTurn(FEE);
+      render(ANIMATION_MS);
+
+      press(body(), 'Escape');
+
+      expect(pending()).toBe(true);
+      finish();
+    });
+
+    it('should ignore a held key', () => {
+      startTurn(FEE);
+      render(ANIMATION_MS);
+
+      body().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true }));
+
+      expect(pending()).toBe(true);
+      finish();
+    });
+  });
 });

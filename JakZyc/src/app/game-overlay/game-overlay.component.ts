@@ -1,7 +1,8 @@
-import { Component, ChangeDetectionStrategy, DoCheck, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DoCheck, HostListener, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { IOutcome, summariseOutcome } from '../finance/summary';
+import { shortcutOf } from '../keyboard/shortcuts';
 import { GameService } from '../services/game.service';
 
 /** The screens that cover the game: handing the device over, and the end of the party. */
@@ -54,6 +55,19 @@ export class GameOverlayComponent implements DoCheck {
     const player = this.gameService.players[seat];
 
     return player?.status === 'bankrupt' ? summariseOutcome(player) : null;
+  }
+
+  /** Enter takes the turn over; Escape puts the result aside. A new game is never started by a key. */
+  @HostListener('document:keydown', ['$event'])
+  onKey(event: KeyboardEvent): void {
+    const shortcut = shortcutOf(event);
+    if (shortcut === 'confirm' && !this.isOver && this.handover$.value) {
+      event.preventDefault();
+      this.takeOver();
+    } else if (shortcut === 'cancel' && this.isOver && !this.resultHidden) {
+      event.preventDefault();
+      this.resultHidden = true;
+    }
   }
 
   takeOver() {

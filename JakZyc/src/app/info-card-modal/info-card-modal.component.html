@@ -62,7 +62,8 @@
           {{confirmingSale ? 'Potwierdź sprzedaż za ' : 'Sprzedaj za '}}{{salePrice | plnPipe}}
         </button>
       }
-      <button type="button" class="col-4 btn btn-outline-success btn-md" (click)="closeModal()">
+      <!-- takes the initial focus: Enter closes the card and never pays or sells -->
+      <button type="button" class="col-4 btn btn-outline-success btn-md ok" ngbAutofocus (click)="closeModal()">
         OK
       </button>
     </div>

@@ -9,6 +9,7 @@
  * first week in which selling every thing at that moment would get there.
  */
 import { dreamFunds, loansOf, monthlyInstalments, netWorth, outstandingPrincipal, saleValueOfAll } from './finance/balance';
+import { drawOfferWeeks } from './finance/buyback';
 import { costOf } from './finance/card-payment';
 import { DialogResultEnum } from './models/constants/dialog-result.enum';
 import { ALL_EVENTS_LIST, IEvent } from './models/event.model';
@@ -167,6 +168,8 @@ interface IResult {
   interest: number;
   offers: number;
   offersTaken: number;
+  /** Offers shown in each month of the year. */
+  offerMonths: number[];
   /** What the taken offers brought above a quick sale. */
   offerGain: number;
   /** Purchases nobody may refuse, per month of play. */
@@ -178,7 +181,7 @@ const play = (name: string, strategy: IStrategy, jobId: number, seed: number): I
   const player = game.player$.value;
   const result: IResult = {
     bankruptTurn: 0, money: GOALS.map(() => 0), selling: GOALS.map(() => 0), at5: null, early: null,
-    emergencies: 0, jobLosses: 0, insolventWeeks: 0, interest: 0, offers: 0, offersTaken: 0, offerGain: 0, impulsePerMonth: 0,
+    emergencies: 0, jobLosses: 0, insolventWeeks: 0, interest: 0, offers: 0, offersTaken: 0, offerMonths: Array(12).fill(0), offerGain: 0, impulsePerMonth: 0,
   };
   let impulses = 0;
   const measure = (turn: number) => {
@@ -217,6 +220,7 @@ const play = (name: string, strategy: IStrategy, jobId: number, seed: number): I
       }
       if (offer) {
         result.offers++;
+        result.offerMonths[player.age.month]++;
         if (accept) {
           result.offersTaken++;
           result.offerGain += card.value - 0.8 * card.assetValue!;
@@ -254,6 +258,30 @@ const months = (turns: number[]) => median(turns.map(turn => Math.ceil(turn / MO
 
 describe('balance simulation', () => {
 
+  it('schedule of offers', () => {
+    const random = new SeededRandom(2027);
+    const rules = new GameSettingsService().buyback;
+    const years = 1000000;
+    const count = [0, 0, 0, 0];
+    const months = Array(12).fill(0);
+    const weeks = Array(4).fill(0);
+    for (let year = 0; year < years; year++) {
+      const planned = drawOfferWeeks(rules, (a, b) => random.random(a, b));
+      count[planned.length]++;
+      planned.forEach(week => {
+        months[Math.floor(week / 4)]++;
+        weeks[week % 4]++;
+      });
+    }
+    const all = months.reduce((a, b) => a + b, 0);
+    const share = (n: number, of: number) => (100 * n / of).toFixed(2) + '%';
+
+    print(['SIM', 'schedule', `1: ${share(count[1], years)}`, `2: ${share(count[2], years)}`, `3: ${share(count[3], years)}`,
+      `mean ${(all / years).toFixed(3)}`, `months ${months.map(m => share(m, all)).join(' ')}`,
+      `weeks ${weeks.map(w => share(w, all)).join(' ')}`]);
+    expect(count[0]).toBe(0);
+  });
+
   Object.entries(STRATEGIES).forEach(([name, strategy]) => {
     JOBS.forEach(jobId => {
       it(`${name} ${jobId}`, () => {
@@ -281,7 +309,8 @@ describe('balance simulation', () => {
           `interest mean ${Math.round(mean(games.map(g => g.interest)))}`,
         ]);
         print(['SIM', 'offers', name, job.name, `offered ${mean(games.map(g => g.offers)).toFixed(1)}`,
-          `taken ${mean(games.map(g => g.offersTaken)).toFixed(1)}`, `gain ${Math.round(mean(games.map(g => g.offerGain)))}`,
+          `taken ${mean(games.map(g => g.offersTaken)).toFixed(1)}`,
+          `by month ${games[0].offerMonths.map((_, m) => games.reduce((sum, g) => sum + g.offerMonths[m], 0)).join(' ')}`, `gain ${Math.round(mean(games.map(g => g.offerGain)))}`,
           `impulse/month ${Math.round(mean(games.map(g => g.impulsePerMonth)))}`]);
         print(['SIM', 'goals', name, job.name, `money ${reached('money')}`, `selling ${reached('selling')}`]);
         print(['SIM', 'early', name, job.name,

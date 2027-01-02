@@ -1,5 +1,5 @@
 import {
-  assetsValue, availableCredit, creditLimit, liquidationValue, loansOf, monthlyExpenses, monthlyIncome,
+  assetsValue, availableCredit, creditLimit, dreamFunds, liquidationValue, loansOf, monthlyExpenses, monthlyIncome,
   monthlyInstalments, netWorth, outstandingPrincipal,
 } from '../finance/balance';
 import { schedule } from '../finance/loan';
@@ -32,6 +32,8 @@ export interface IFinancialReport {
   liquidationValue: number;
   creditLimit: number;
   availableCredit: number;
+  /** The dream and how far it is; null without one. */
+  dream: { name: string, price: number, funds: number, missing: number } | null;
   /** Months of play, the oldest first. */
   months: IMonthSummary[];
   recent: IRecentChanges | null;
@@ -106,6 +108,12 @@ export function buildReport(player: IPlayer, rules: ICreditRules, saleShare: num
     liquidationValue: liquidationValue(player, saleShare),
     creditLimit: creditLimit(player, rules),
     availableCredit: availableCredit(player, rules),
+    dream: player.goal ? {
+      name: player.goal.name,
+      price: player.goal.price,
+      funds: dreamFunds(player),
+      missing: Math.max(0, player.goal.price - dreamFunds(player)),
+    } : null,
     months: summariseMonths(player.history).slice(-SHOWN_MONTHS),
     recent: summariseRecent(player),
   };

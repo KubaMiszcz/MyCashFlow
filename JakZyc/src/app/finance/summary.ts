@@ -1,6 +1,8 @@
 import { IHistoryEntry } from '../models/history.model';
 import { IPlayer } from '../models/player.model';
-import { loansOf, monthlyExpenses, monthlyInstalments, regularIncome, assetsValue, outstandingPrincipal } from './balance';
+import {
+  assetsValue, dreamFunds, loansOf, monthlyExpenses, monthlyInstalments, outstandingPrincipal, regularIncome,
+} from './balance';
 import { SALARY_EVENT_ID, LIVING_COSTS_EVENT_ID } from '../models/event.model';
 import { IncomeTypeEnum } from '../models/constants/income-type.enum';
 
@@ -37,6 +39,8 @@ export interface IOutcome {
   months: number;
   cash: number;
   debt: number;
+  /** Cash less the capital owed, which is what the dream is compared with. */
+  dreamFunds: number;
   assets: number;
   interestPaid: number;
   /** What weighed on the budget; only facts that actually occurred. */
@@ -78,6 +82,7 @@ export function summariseOutcome(player: IPlayer): IOutcome {
     months: Math.ceil(player.turnsPlayed / WEEKS_PER_MONTH),
     cash: player.totalCash,
     debt: outstandingPrincipal(player),
+    dreamFunds: dreamFunds(player),
     assets: assetsValue(player),
     interestPaid: interestPaid(player),
     factors,

@@ -14,11 +14,24 @@ describe('financial report', () => {
   it('should describe a new game without any history', () => {
     const game = createGameWith(1600);
 
+    game.player$.value.goal = { ...game.player$.value.goal!, name: 'Rower', price: 5000 };
+
     expect(report(game)).toEqual({
+      dream: { name: 'Rower', price: 5000, funds: 1600, missing: 3400 },
       cash: 1600, monthlyIncomes: 1600, monthlyExpenses: -800, monthlyBalance: 800,
       loans: [], debt: 0, leftToPay: 0, monthlyInstalments: 0, instalmentShare: 0, interestPaid: 0, interestAhead: 0, emergencyLoans: { count: 0, total: 0 },
       assets: 0, netWorth: 1600, liquidationValue: 1600, creditLimit: 16000, availableCredit: 16000, months: [], recent: null,
     });
+  });
+
+  it('should leave borrowed money out of the way to the dream', () => {
+    const game = createGameWith(1600);
+    game.player$.value.goal = { ...game.player$.value.goal!, price: 5000 };
+
+    game.borrow(10000);
+
+    expect(report(game).cash).toBe(11600);
+    expect(report(game).dream).toEqual(expect.objectContaining({ funds: 1600, missing: 3400 }));
   });
 
   it('should sum up loans, months and recent changes from what happened', () => {

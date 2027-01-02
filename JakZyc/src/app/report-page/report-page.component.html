@@ -4,6 +4,17 @@
       <h5 class="card-header p-2">Raport finansowy</h5>
       <div class="card-body">
 
+        @if (report.dream; as dream) {
+          <h6>Marzenie: {{dream.name}}</h6>
+          <table class="table table-sm dream">
+            <tbody>
+              <tr><th>Cena</th><td class="text-align-right">{{dream.price | plnPipe}}</td></tr>
+              <tr><th>Na marzenie (gotówka − niespłacone kredyty)</th><td class="text-align-right" [class.text-red]="dream.funds < 0">{{dream.funds | plnPipe}}</td></tr>
+              <tr><th>Brakuje</th><td class="text-align-right">{{dream.missing | plnPipe}}</td></tr>
+            </tbody>
+          </table>
+        }
+
         <h6>Budżet miesięczny</h6>
         <table class="table table-sm summary">
           <tbody>

@@ -128,12 +128,15 @@
       <div class="goal mt-2">
         <div class="d-flex justify-content-between small">
           <span>Cel: {{player.goal.name}}</span>
-          <span>{{player.totalCash | plnPipe}} z {{player.goal.price | plnPipe}}</span>
+          <span class="goal-amounts">{{dreamFunds | plnPipe}} z {{player.goal.price | plnPipe}}</span>
         </div>
         <div class="progress" role="progressbar" aria-label="Postęp do celu" [attr.aria-valuenow]="goalProgress"
              aria-valuemin="0" aria-valuemax="100" style="height: 0.6em;">
           <div class="progress-bar bg-success" [style.width.%]="goalProgress"></div>
         </div>
+        @if (debt) {
+          <div class="small text-muted goal-debt">Liczy się gotówka minus niespłacone kredyty ({{debt | plnPipe}}).</div>
+        }
       </div>
     }
 

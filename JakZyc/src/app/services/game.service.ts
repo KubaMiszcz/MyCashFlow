@@ -2,7 +2,7 @@ import { EventEmitter, Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 import {
-  availableCredit, creditLimit, loansOf, monthlyExpenses, monthlyIncome, saleValue, saleValueOfAll,
+  availableCredit, creditLimit, dreamFunds, loansOf, monthlyExpenses, monthlyIncome, saleValue, saleValueOfAll,
 } from '../finance/balance';
 import { ICardPlan, planPayment } from '../finance/card-payment';
 import { drawCard } from '../finance/deck';
@@ -508,7 +508,7 @@ export class GameService {
     }
 
     const price = player.goal?.price ?? 0;
-    if (price > 0 && player.totalCash >= price) {
+    if (price > 0 && dreamFunds(player) >= price) {
       player.status = 'won';
       player.insolvent = false;
       this.record(player, { kind: 'victory', label: player.goal!.name, cashChange: 0 });

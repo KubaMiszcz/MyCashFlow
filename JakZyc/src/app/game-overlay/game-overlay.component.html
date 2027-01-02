@@ -6,6 +6,7 @@
       <tr><th>Gotówka</th><td class="text-align-right">{{outcome.cash | plnPipe}}</td></tr>
       <tr><th>Rzeczy na sprzedaż</th><td class="text-align-right">{{outcome.assets | plnPipe}}</td></tr>
       <tr><th>Niespłacone kredyty</th><td class="text-align-right">{{outcome.debt | plnPipe}}</td></tr>
+      <tr class="dream-funds"><th>Na marzenie (gotówka − kredyty)</th><td class="text-align-right">{{outcome.dreamFunds | plnPipe}}</td></tr>
       <tr><th>Zapłacone odsetki</th><td class="text-align-right">{{outcome.interestPaid | plnPipe}}</td></tr>
     </tbody>
   </table>

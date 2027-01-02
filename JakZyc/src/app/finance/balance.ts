@@ -45,6 +45,12 @@ export const availableCredit = (player: IPlayer, rules: ICreditRules) =>
 /** Cash and everything owned, less the capital owed. */
 export const netWorth = (player: IPlayer) => player.totalCash + assetsValue(player) - outstandingPrincipal(player);
 
+/**
+ * What counts towards the dream: the money on the account less the capital still owed, so that borrowed
+ * money brings it no closer. Future interest is not taken off, and owned things count only once sold.
+ */
+export const dreamFunds = (player: IPlayer) => player.totalCash - outstandingPrincipal(player);
+
 /** What would be left after selling everything and repaying the loans. */
 export const liquidationValue = (player: IPlayer, saleShare: number) =>
   player.totalCash + saleValueOfAll(player, saleShare) - outstandingPrincipal(player);

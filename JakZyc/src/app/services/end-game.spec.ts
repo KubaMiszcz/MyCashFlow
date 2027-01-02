@@ -35,7 +35,7 @@ describe('reaching the dream and ending the game', () => {
     expect(game.borrow(100)).toBe(false);
   });
 
-  it('should count cash, not net worth', () => {
+  it('should not count owned things, only money', () => {
     const game = createGameWith(2000);
     dreamFor(game, 2500);
 
@@ -44,11 +44,56 @@ describe('reaching the dream and ending the game', () => {
     expect(player(game).status).toBe('playing');
   });
 
-  it('should accept borrowed cash, as the rule says cash', () => {
+  it('should not be won with borrowed money', () => {
     const game = createGameWith(2000);
     dreamFor(game, 15000);
 
-    game.borrow(13000);
+    game.borrow(game.availableCredit()); // cash well above the price of the dream
+
+    expect(player(game).totalCash).toBeGreaterThan(15000);
+    expect(player(game).status).toBe('playing');
+  });
+
+  it('should need the price on top of the capital still owed, to the złoty', () => {
+    const game = createGameWith(2000);
+    dreamFor(game, 2500);
+    game.borrow(12000);
+
+    playCard(game, { ...WINDFALL, value: 499 });
+    expect(player(game).status).toBe('playing');
+
+    playCard(game, { ...WINDFALL, value: 1 });
+    expect(player(game).status).toBe('won');
+  });
+
+  it('should not take the future interest off', () => {
+    const game = createGameWith(2000);
+    dreamFor(game, 2500);
+    game.borrow(12000); // about 13 600 to pay back in all
+
+    playCard(game, WINDFALL);
+
+    expect(player(game).status).toBe('won');
+  });
+
+  it('should not be brought closer or further by prepaying', () => {
+    const game = createGameWith(2000);
+    dreamFor(game, 2001);
+    game.borrow(5000);
+
+    game.prepay(1, 5000);
+
+    expect(player(game).status).toBe('playing');
+    expect(player(game).totalCash).toBe(2000);
+  });
+
+  it('should be won by selling things for the missing money', () => {
+    const game = createGameWith(2000);
+    dreamFor(game, 2500);
+    playCard(game, { id: 9999, name: 'prezent', description: '', value: 0, asset: true, assetValue: 1000 });
+    expect(player(game).status).toBe('playing');
+
+    game.sellAsset(1);
 
     expect(player(game).status).toBe('won');
   });

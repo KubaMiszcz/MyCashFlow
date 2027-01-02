@@ -1,7 +1,7 @@
 import { GameService } from './../services/game.service';
 import { IPlayer } from '../models/player.model';
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { monthlyInstalments } from '../finance/balance';
+import { dreamFunds, monthlyInstalments, outstandingPrincipal } from '../finance/balance';
 import { GameSettingsService } from '../services/game-settings.service';
 
 export interface IWarning {
@@ -39,11 +39,20 @@ export class PlayerCardComponent implements OnInit {
     return this.totalIncomes - this.totalExpenses < 0;
   }
 
-  /** How much of the dream's price is already in the account, in percent. */
+  /** Cash less the capital owed: what the dream is compared with. */
+  get dreamFunds() {
+    return dreamFunds(this.player);
+  }
+
+  get debt() {
+    return outstandingPrincipal(this.player);
+  }
+
+  /** How much of the dream's price is already there, in percent. */
   get goalProgress(): number {
     const price = this.player.goal?.price ?? 0;
 
-    return price > 0 ? Math.min(100, Math.max(0, Math.floor(100 * this.player.totalCash / price))) : 0;
+    return price > 0 ? Math.min(100, Math.max(0, Math.floor(100 * this.dreamFunds / price))) : 0;
   }
 
   /** What the player should know before going on; nothing here blocks a legal move by itself. */

@@ -331,13 +331,12 @@ export class GameService {
 
   /** Repays part of one contract, or all of it. The term stays and the instalment drops. */
   prepay(loanId: number, amount: number): boolean {
-    const player = this.player$.value;
-    const loan = this.findLoan(loanId);
-    if (!this.canAct || !loan || !Number.isInteger(amount) || amount < 1
-      || amount > loan.principal! || amount > player.totalCash) {
+    if (!this.canPrepay(loanId, amount)) {
       return false;
     }
 
+    const player = this.player$.value;
+    const loan = this.findLoan(loanId)!;
     const name = loan.name;
     const next = this.quotePrepayment(loanId, amount)!;
     player.totalCash -= amount;
@@ -355,16 +354,21 @@ export class GameService {
     return true;
   }
 
-  /** What repaying a contract in full costs now: the capital left, no future interest. */
-  getLoanPayoffAmount(loan: IIncome): number {
-    return loan.principal ?? 0;
+  /**
+   * The only rule deciding whether this much of a loan may be repaid now; the screens ask it too.
+   * The cash has to cover the amount being repaid, not everything that is owed.
+   */
+  canPrepay(loanId: number, amount: number): boolean {
+    const loan = this.findLoan(loanId);
+
+    return this.canAct && !!loan && Number.isInteger(amount) && amount >= 1
+      && amount <= loan.principal! && amount <= this.player$.value.totalCash;
   }
 
-  /** The only rule deciding whether a loan may be repaid in full; the screens ask it too. */
   canPayOffLoan(loanId: number): boolean {
     const loan = this.findLoan(loanId);
 
-    return this.canAct && !!loan && this.player$.value.totalCash >= loan.principal!;
+    return !!loan && this.canPrepay(loanId, loan.principal!);
   }
 
   /** Repays one contract in full. Does nothing, and returns false, when the rule does not allow it. */

@@ -52,25 +52,51 @@
     </div>
 
 
-    <div class="modal-footer p-2">
-      @if (hasEventLoan) {
-        <button type="button" class="col btn btn-md pay-loan"
-                [ngClass]="{'btn-outline-secondary': !isLoanPayable, 'btn-outline-success': isLoanPayable}"
-                (click)="onPayLoan()" [disabled]="!isLoanPayable">
-          {{payLoanButtonLabel}}
+    @if (hasEventLoan) {
+      <div class="modal-footer d-block p-2">
+        <p class="small text-muted mb-2">
+          Na koncie: {{cash | plnPipe}}.
+          @if (canAct) { Kliknięcie od razu spłaca; rata maleje, a liczba rat zostaje. }
+          @else { Teraz nie można spłacać. }
+        </p>
+        <div class="row row-cols-2 g-2 repayments">
+          @for (option of repayments; track option.share) {
+            <div class="col">
+              <button type="button" class="btn btn-outline-success w-100 h-100 repay" [disabled]="!option.allowed"
+                      (click)="repay(option)">
+                <span class="d-block text-bold">{{option.share}}% · {{option.amount | plnPipe}}</span>
+                @if (option.principal) {
+                  <small class="d-block">rata: {{option.instalment | plnPipe}}</small>
+                  <small class="d-block">zostanie: {{option.principal | plnPipe}}</small>
+                } @else {
+                  <small class="d-block">cały kredyt</small>
+                }
+              </button>
+            </div>
+          }
+          <div class="col">
+            <!-- takes the initial focus: Enter closes the card and repays nothing -->
+            <button type="button" class="btn btn-outline-secondary w-100 h-100 back" ngbAutofocus (click)="closeModal()">
+              Wróć
+            </button>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="modal-footer p-2">
+        @if (salePrice !== null) {
+          <button type="button" class="col btn btn-md sell"
+                  [ngClass]="confirmingSale ? 'btn-danger' : 'btn-outline-primary'" (click)="onSell()">
+            {{confirmingSale ? 'Potwierdź sprzedaż za ' : 'Sprzedaj za '}}{{salePrice | plnPipe}}
+          </button>
+        }
+        <!-- takes the initial focus: Enter closes the card and never sells -->
+        <button type="button" class="btn btn-outline-success btn-md ok" [class.col-4]="salePrice !== null" ngbAutofocus
+                (click)="closeModal()">
+          OK
         </button>
-      }
-      @if (salePrice !== null) {
-        <button type="button" class="col btn btn-md sell"
-                [ngClass]="confirmingSale ? 'btn-danger' : 'btn-outline-primary'" (click)="onSell()">
-          {{confirmingSale ? 'Potwierdź sprzedaż za ' : 'Sprzedaj za '}}{{salePrice | plnPipe}}
-        </button>
-      }
-      <!-- takes the initial focus: Enter closes the card and never pays or sells -->
-      <button type="button" class="col-4 btn btn-outline-success btn-md ok" ngbAutofocus (click)="closeModal()">
-        OK
-      </button>
-    </div>
+      </div>
+    }
 
   </div>
 

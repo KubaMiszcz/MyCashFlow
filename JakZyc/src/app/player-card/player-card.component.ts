@@ -57,6 +57,10 @@ export class PlayerCardComponent implements OnInit, OnDestroy {
     return price > 0 ? Math.min(100, Math.max(0, Math.floor(100 * this.dreamFunds / price))) : 0;
   }
 
+  quickSale(value: number) {
+    return Math.round(value * this.gameSettingsService.saleShare);
+  }
+
   /** What the player should know before going on; nothing here blocks a legal move by itself. */
   get warnings(): IWarning[] {
     const player = this.player;

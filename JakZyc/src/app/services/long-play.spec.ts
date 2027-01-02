@@ -90,6 +90,6 @@ describe('long play', () => {
         }
 
         expect(cards).toBeGreaterThan(1000);
-      });
+      }, 30000); // thousands of moves: near the 5 s default on a slower machine
     });
 });

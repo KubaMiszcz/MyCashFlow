@@ -71,3 +71,16 @@ export function quoteLoan(amount: number, rate: number, terms: { upTo: number, m
     total: payments.reduce((sum, p) => sum + p.payment, 0),
   };
 }
+
+/** What a contract looks like after part of the capital is repaid early: the term stays, the instalment drops. */
+export function afterPrepayment(principal: number, rate: number, monthsLeft: number, amount: number) {
+  const left = principal - amount;
+  if (left <= 0) {
+    return { principal: 0, instalment: 0, months: 0 };
+  }
+
+  const instalment = instalmentFor(left, rate, monthsLeft);
+
+  // rounding up can repay a very small remainder early
+  return { principal: left, instalment, months: schedule(left, rate, instalment, monthsLeft).length };
+}

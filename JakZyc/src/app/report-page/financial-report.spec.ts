@@ -4,6 +4,7 @@ import { PlnPipePipe } from '../pipes/pln.pipe';
 import { GameService } from '../services/game.service';
 import { createGame, createGameWith, FakeRandom, playCard, playTurns, setSalary } from '../testing/game-test-setup';
 import { FEE, TV } from '../testing/test-cards';
+import { ChartComponent } from '../chart/chart.component';
 import { buildReport } from './financial-report';
 import { ReportPageComponent } from './report-page.component';
 
@@ -21,6 +22,7 @@ describe('financial report', () => {
       cash: 1600, monthlyIncomes: 1600, monthlyExpenses: -800, monthlyBalance: 800,
       loans: [], debt: 0, leftToPay: 0, monthlyInstalments: 0, instalmentShare: 0, interestPaid: 0, interestAhead: 0, emergencyLoans: { count: 0, total: 0 },
       assets: 0, netWorth: 1600, liquidationValue: 1600, creditLimit: 16000, availableCredit: 16000, months: [], recent: null,
+      series: { cash: [], monthlyChange: [], netWorth: [], debt: [] },
     });
   });
 
@@ -50,7 +52,12 @@ describe('financial report', () => {
       monthlyBalance: 461, assets: 1000, netWorth: 2011 + 1000 - 669, liquidationValue: 2011 + 800 - 669,
       creditLimit: 16800, availableCredit: 16131,
     }));
-    expect(result.months).toEqual([{ month: 1, cashAtEnd: 2011, change: 411 }]);
+    expect(result.months).toEqual([{ month: 1, cashAtEnd: 2011, change: 411, debtAtEnd: 669, netWorthAtEnd: 2342 }]);
+    expect(result.series.cash.map(p => p.x)).toEqual([1, 2, 3, 4]);
+    expect(result.series.cash.at(-1)).toEqual({ x: 4, y: 2011 });
+    expect(result.series.debt).toEqual([{ x: 1, y: 1000 }, { x: 2, y: 1000 }, { x: 3, y: 1000 }, { x: 4, y: 669 }]);
+    expect(result.series.netWorth.at(-1)).toEqual({ x: 4, y: 2342 });
+    expect(result.series.monthlyChange).toEqual([{ x: 1, y: 411 }]);
     expect(result.recent).toEqual({
       months: 1, cashChange: 411, paydays: 461, cards: -50, payoffs: 0, borrowed: 0, sales: 0, newInstalments: 339,
       loansFinished: 0, biggestSpending: [{ label: 'Opłata', amount: 50 }],
@@ -87,8 +94,34 @@ describe('financial report', () => {
     expect(result.recent).toEqual(expect.objectContaining({ months: 3, cards: 0, paydays: 2400, biggestSpending: [] }));
   });
 
+  it('should not make up debt or net worth for weeks saved without them', () => {
+    const game = createGameWith(1600);
+    playTurns(game, 3);
+    const old = game.player$.value.history;
+    old.forEach(entry => { delete entry.debtAfter; delete entry.netWorthAfter; });
+    playTurns(game, 2);
+
+    const result = report(game);
+
+    expect(result.series.cash.map(p => p.x)).toEqual([1, 2, 3, 4, 5]);
+    expect(result.series.debt.map(p => p.x)).toEqual([4, 5]);
+    expect(result.series.netWorth.map(p => p.x)).toEqual([4, 5]);
+  });
+
+  it('should keep the bars readable and the lines whole in a long game', () => {
+    const game = createGameWith(1600);
+    playTurns(game, 400);
+
+    const result = report(game);
+
+    expect(result.months.length).toBe(100);
+    expect(result.series.monthlyChange.length).toBe(24);
+    expect(result.series.monthlyChange.at(-1)!.x).toBe(100);
+    expect(result.series.cash.length).toBe(400);
+  });
+
   it('should render on its own screen', () => {
-    const { game } = createGame(new FakeRandom(), { declarations: [ReportPageComponent, PlnPipePipe] });
+    const { game } = createGame(new FakeRandom(), { declarations: [ReportPageComponent, ChartComponent, PlnPipePipe] });
     setSalary(game, 1600);
     playCard(game, TV);
 
@@ -98,5 +131,9 @@ describe('financial report', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent!;
     expect(text).toContain('Kredyt na zakupy: Telewizor na raty');
     expect(text).toContain('Co się zmieniło');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.missing-history')).toBeNull();
+    const charts = (fixture.nativeElement as HTMLElement).querySelectorAll('app-chart svg');
+    expect(charts.length).toBe(4);
+    expect(text).toContain('Majątek netto');
   });
 });

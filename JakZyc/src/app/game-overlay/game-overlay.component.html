@@ -64,6 +64,12 @@
           <ng-container *ngTemplateOutlet="bankruptcy; context: {$implicit: outcome}"></ng-container>
         </section>
       }
+      @if (appraisalOf(handover.from); as appraisal) {
+        <div class="alert alert-info py-2 appraisal">
+          Wycena: „{{appraisal.name}}” jest warte <strong>{{appraisal.value}} PLN</strong>
+          ({{appraisal.paid ? 'zapłacone ' + appraisal.paid + ' PLN' : 'z prezentu'}}).
+        </div>
+      }
       <h3 id="handover-title">Teraz gra: {{playerName}}</h3>
       <p>Przekaż urządzenie.</p>
       <button type="button" class="btn btn-lg btn-success take-over" (click)="takeOver()">Przejmij turę</button>

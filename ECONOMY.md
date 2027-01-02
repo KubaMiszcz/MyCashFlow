@@ -204,8 +204,68 @@ Kłopoty z długiem widać szybko („Na marzenie” na minusie, raty w raporcie
 
 Symulacja nie zastępuje testów z ludźmi: strategie są proste i nie uczą się na błędach.
 
+## Karty i okazje (0.2.7)
+
+| Kategoria | 0.2.6 | 0.2.7 | w tym dobrowolne |
+|---|---:|---:|---:|
+| Zdarzenia | 44 | 68 | 0 |
+| Zakupki | 22 | 35 | 0 |
+| Mały Hajs | 9 | 24 | 24 |
+| Duży Hajs | 10 | 28 | 28 |
+| Razem | 85 | 155 | 52 |
+
+Udziały kategorii w losowaniu bez zmian. Utrata pracy ma wagę 3, żeby przy większej liczbie kart zdarzała się jak wcześniej.
+
+### Trzy rodzaje okazji
+| Rodzaj | Zasada | Oczekiwany wynik |
+|---|---|---|
+| O nieznanej wartości | cena i przedział znane, wartość losowana po zakupie | średnia wartość 114–120% ceny; strata w 2–3 z 6 wyników; natychmiastowa sprzedaż (80%) średnio **traci** 4–9% |
+| Kolekcjonerskie | wartość = cena, brak dochodu | sprzedaż w banku −20%; oferta odkupu 90–140%, średnio 115% |
+| Dochodowe | dochód, czasem koszt utrzymania | poniżej 2% ceny miesięcznie |
+
+Starsze okazje spekulacyjne (karty 301–306) bez zmian: średnia wartość 119–144% ceny, więc natychmiastowa sprzedaż daje średnio od −5% do **+15%** (pięć z sześciu kart na plusie). Z pożyczką na karcie i zwrotem przed wypłatą (D8) to niewielki zysk bez kosztu odsetek — ograniczony przez rzadkość kart (kwoty 300–5000 zł, przerwy między powtórkami).
+
+### Oferty odkupu
+Średnio ok. 8 ofert na 10 lat gry. Przyjmowanie ofert od wartości wzwyż daje przez 10 lat 3–20 tys. zł ponad to, co dałaby sprzedaż w banku; im więcej drogich rzeczy, tym więcej.
+
+## Symulacja balansu (0.2.7)
+
+Te same zasady pomiaru co wyżej (200 partii, do 10 lat). Nowe w strategiach: każda poza impulsywną przyjmuje ofertę odkupu od wartości wzwyż (rzecz dochodową od 125%). Dodane strategie:
+- **kolekcjoner** — kupuje tylko rzeczy kolekcjonerskie i czeka na oferty;
+- **handlarz na kredyt** — kupuje wszystko o nieznanej wartości (pożyczając na karcie), od razu sprzedaje, nadwyżką spłaca dług.
+
+| Strategia | Zawód | Bankructwo 5 / 10 lat | Na marzenie po 5 latach | Majątek netto | 25 tys. | 50 tys. | 100 tys. | Partie z kredytem awaryjnym |
+|---|---|---|---|---|---|---|---|---|
+| ostrożna | Dozorca | 0% / 0% | 66 | 87 | 20 | 45 | 92 (90%) | 11% |
+| ostrożna | Magazynier | 0% / 0% | 90 | 108 | 14 | 32 | 68 | 11% |
+| ostrożna | Nauczyciel | 0% / 0% | 166 | 186 | 6 | 16 | 36 | 6% |
+| ostrożna | Dyrektor | 0% / 0% | 317 | 337 | 2 | 7 | 16 | 3% |
+| drobne okazje | Dozorca | 0% / 0% | 69 | 94 | 22 | 45 | 84 (95%) | 11% |
+| drobne okazje | Dyrektor | 0% / 0% | 314 | 338 | 2 | 7 | 17 | 4% |
+| rozsądna | Dozorca | 0% / 0% | 32 | 99 | 25 | 71 (92%) | 104 (13%) | 12% |
+| rozsądna | Dyrektor | 0% / 0% | 170 | 380 | 2 | 8 | 24 | 4% |
+| kolekcjoner | Dozorca | 0% / 0% | 34 | 86 | 25 | 64 (78%) | 111 (3%) | 12% |
+| kolekcjoner | Dyrektor | 0% / 0% | 214 | 335 | 2 | 8 | 21 | 3% |
+| handlarz na kredyt | Dozorca | 0% / 0% | 59 | 76 | 22 | 49 | 92 (71%) | 18% |
+| handlarz na kredyt | Dyrektor | 0% / 0% | 304 | 321 | 2 | 7 | 18 | 5% |
+| lewarowana | Dozorca | 0% / 0% | −10 | 102 | 74 (76%) | 94 (36%) | 101 (4%) | 90% |
+| impulsywna | Dozorca | 4% / 50% | −240 | 3 | 5 (1%) | 5 (1%) | — | 100% |
+| impulsywna | Magazynier | 2% / 38% | −309 | 5 | — | — | — | 100% |
+| impulsywna | Nauczyciel | 1% / 32% | −482 | 43 | 6 (10%) | 14 (1%) | — | 100% |
+| impulsywna | Dyrektor | 0% / 5% | −450 | 236 | 3 (49%) | 9 (13%) | 27 (1%) | 100% |
+
+Kwoty w tys. zł (mediany), czas w miesiącach gry (mediana; w nawiasie część partii, które doszły do celu).
+
+Wnioski:
+- **Tempo gry** przy ostrożnej strategii jest zbliżone do 0.2.6, przy najniższej pensji ok. 5–15% szybsze (25 tys. w 20 zamiast 23 miesięcy): jest więcej zdarzeń przynoszących pieniądze, a oferty odkupu dotyczą też prezentów.
+- **Brak łatwego arbitrażu:** handlarz na kredyt wychodzi gorzej niż ostrożny u każdego zawodu.
+- **Kolekcjonowanie** wychodzi mniej więcej na zero względem ostrożności (majątek netto ±1%): ma sens jako lokata z szansą, nie jako pewny zysk.
+- **Bankructwa impulsywnych** częstsze przy niskich pensjach (Dozorca 34 → 50% w 10 lat), rzadsze u Dyrektora (24 → 5%). Przyjmują każdą ofertę odkupu, a zakupy, których nie da się odmówić, są częstsze i droższe.
+- **Utrata pracy:** średnio 4,0 razy na 10 lat (0.2.6: 3,5–3,9).
+- **Obowiązkowe zakupy** (kategoria Zakupki, płatności jednorazowe) to ok. 460 zł miesięcznie.
+
 ## Gdzie to zmienić
 
 - Pensje: `JakZyc/src/app/models/job.model.ts`.
 - Karty i ceny: `JakZyc/src/app/models/event.model.ts`.
-- Limit, stawki, terminy, próg pensji, cena odsprzedaży: `JakZyc/src/app/services/game-settings.service.ts`.
+- Limit, stawki, terminy, próg pensji, cena odsprzedaży, oferty odkupu, przerwa między powtórkami: `JakZyc/src/app/services/game-settings.service.ts`.

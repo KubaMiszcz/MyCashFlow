@@ -140,6 +140,14 @@
       </div>
     }
 
+    @if (player.appraisal; as appraisal) {
+      <div class="alert alert-info py-1 px-2 mt-2 mb-0 small appraisal" role="status">
+        Wycena: „{{appraisal.name}}” — wartość <strong>{{appraisal.value | plnPipe}}</strong>
+        ({{appraisal.paid ? 'zapłacone ' + appraisal.paid + ' PLN' : 'z prezentu'}}).
+        Szybka sprzedaż w banku: {{quickSale(appraisal.value) | plnPipe}}.
+      </div>
+    }
+
     @for (warning of warnings; track warning.text) {
       <div class="alert py-1 px-2 mt-2 mb-0 small warning" [class.alert-danger]="warning.level === 'danger'"
            [class.alert-warning]="warning.level === 'warning'" role="alert">{{warning.text}}</div>

@@ -57,6 +57,18 @@ describe('bank page', () => {
     expect(loans(game)).toEqual([]);
   });
 
+  it('should print the interest rate without floating point noise', () => {
+    fixture.componentInstance.amount = 5000;
+    fixture.detectChanges();
+    click('.borrow');
+    click('.borrow');
+    loans(game)[0].rate = 0.14; // 0.14 * 100 is 14.000000000000002
+    fixture.detectChanges();
+
+    expect(page().textContent).toContain('14% rocznie');
+    expect(page().textContent).not.toContain('14.0000');
+  });
+
   it('should offer no loan beyond the limit', () => {
     fixture.componentInstance.amount = 20001;
     fixture.detectChanges();
@@ -112,5 +124,50 @@ describe('bank page', () => {
 
     expect(text('.closed')).toContain('Bank jest teraz zamknięty');
     expect((page().querySelector('.loan-amount') as HTMLInputElement).disabled).toBe(true);
+  });
+
+  describe('early repayment', () => {
+    const shares = () => Array.from(page().querySelectorAll('.share')) as HTMLButtonElement[];
+    const labels = () => shares().map(b => b.textContent!.replace(/\s+/g, ' ').trim());
+    const borrow = (amount: number) => {
+      game.borrow(amount);
+      fixture.detectChanges();
+    };
+
+    it('should offer shares of the capital still owed, with the amounts', () => {
+      borrow(4321);
+
+      expect(labels()).toEqual(['20% · 864 PLN', '40% · 1728 PLN', '60% · 2593 PLN', '80% · 3457 PLN', '100% · 4321 PLN']);
+    });
+
+    it('should show the new instalment before anything is paid', () => {
+      borrow(6000);
+      const cash = game.player$.value.totalCash;
+
+      shares()[1].click(); // 40 %
+      fixture.detectChanges();
+
+      expect(text('.preview')).toContain(`Nowa rata: ${game.quotePrepayment(1, 2400)!.instalment} PLN`);
+      expect(game.player$.value.totalCash).toBe(cash);
+      click('.prepay');
+      expect(loans(game)[0].principal).toBe(3600);
+      expect(shares()[0].textContent).toContain('720 PLN');
+    });
+
+    it('should not offer what the account cannot pay', () => {
+      borrow(6000);
+      game.player$.value.totalCash = 2500;
+      fixture.detectChanges();
+
+      expect(shares().map(b => b.disabled)).toEqual([false, false, true, true, true]);
+    });
+
+    it('should only repay a small remainder in full', () => {
+      borrow(999);
+
+      expect(shares()).toEqual([]);
+      click('.payoff');
+      expect(loans(game)).toEqual([]);
+    });
   });
 });

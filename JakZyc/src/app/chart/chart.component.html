@@ -1,0 +1,38 @@
+<figure class="chart mb-0">
+  <figcaption class="fw-bold small">{{title}}</figcaption>
+
+  @if (data.length) {
+    <div class="small readout" aria-live="polite">
+      {{xName}} {{view.points[selected].point.x}}: <strong>{{view.points[selected].point.y | plnPipe}}</strong>
+    </div>
+    <svg [attr.viewBox]="'0 0 ' + size.width + ' ' + size.height" role="img" tabindex="0"
+         [attr.aria-label]="title + '. Strzałki w lewo i w prawo odczytują kolejne wartości.'"
+         (pointermove)="onPointer($event)" (pointerdown)="onPointer($event)"
+         (keydown.arrowleft)="move(-1, $event)" (keydown.arrowright)="move(1, $event)">
+      @for (tick of view.ticks; track tick.value) {
+        <line class="grid" [class.zero]="tick.value === 0" [attr.x1]="size.left" [attr.x2]="size.width - size.right"
+              [attr.y1]="tick.y" [attr.y2]="tick.y"></line>
+        <text class="tick" [attr.x]="size.left - 4" [attr.y]="tick.y + 3.5" text-anchor="end">{{tick.label}}</text>
+      }
+      <text class="tick" [attr.x]="size.left" [attr.y]="size.height - 6">{{xName}} {{data[0].x}}</text>
+      @if (data.length > 1) {
+        <text class="tick" [attr.x]="size.width - size.right" [attr.y]="size.height - 6" text-anchor="end">{{data[data.length - 1].x}}</text>
+      }
+
+      @if (kind === 'line') {
+        <path class="line" [attr.d]="view.line"></path>
+      } @else {
+        @for (bar of view.bars; track $index) {
+          <path class="bar" [class.negative]="bar.negative" [class.selected]="$index === selected" [attr.d]="bar.path"></path>
+        }
+      }
+      <line class="cursor" [attr.x1]="view.points[selected].px" [attr.x2]="view.points[selected].px"
+            [attr.y1]="size.top" [attr.y2]="size.height - size.bottom"></line>
+      @if (kind === 'line') {
+        <circle class="dot" [attr.cx]="view.points[selected].px" [attr.cy]="view.points[selected].py" r="4"></circle>
+      }
+    </svg>
+  } @else {
+    <p class="small text-muted mb-0 empty">Jeszcze nie ma danych — pojawią się po rozegranym tygodniu.</p>
+  }
+</figure>

@@ -6,7 +6,7 @@ import { IEvent } from '../models/event.model';
 import { PlnPipePipe } from '../pipes/pln.pipe';
 import { GameService } from '../services/game.service';
 import { createGame, FakeRandom, setSalary } from '../testing/game-test-setup';
-import { FEE, JOB_LOSS, STREAMING, TV } from '../testing/test-cards';
+import { COINS, FEE, JOB_LOSS, OFFER, STREAMING, TV } from '../testing/test-cards';
 import { NextTurnModalComponent } from './next-turn-modal.component';
 
 const ANIMATION_MS = 3000;
@@ -82,7 +82,7 @@ describe('next turn modal', () => {
   });
 
   it('should offer only explicit decision buttons, with no close cross', () => {
-    startTurn();
+    startTurn(OFFER);
     render(ANIMATION_MS);
 
     expect(buttons().map(b => b.textContent!.trim())).toEqual(['Odrzuć', 'Kup']);
@@ -202,5 +202,107 @@ describe('next turn modal', () => {
     vi.advanceTimersByTime(1000); // lets the window's own closing transition finish
 
     expect(vi.getTimerCount()).toBe(0); // the drawing animation interval is gone
+  });
+  describe('a loan taken on the card', () => {
+    const click = (selector: string) => {
+      (dialog()!.querySelector(selector) as HTMLButtonElement).click();
+      render(100);
+    };
+    const inDialog = (selector: string) => dialog()!.querySelector(selector);
+
+    // cash 1600, the card costs 2000
+    const dear = { ...COINS, value: 2000 };
+
+    it('should show the terms first and lend exactly what is missing, leaving the card open', () => {
+      startTurn(dear);
+      render(ANIMATION_MS);
+      expect(button('Kup').disabled).toBe(true);
+
+      click('.open-loan');
+      expect((inDialog('.card-loan-amount') as HTMLInputElement).value).toBe('400');
+      expect(inDialog('.card-loan-terms')!.textContent).toContain('12% rocznie');
+      expect(cash()).toBe(1600);
+
+      click('.take-loan');
+
+      expect(cash()).toBe(2000);
+      expect(game.turnPending$.value).toBe(true);
+      expect(game.currentEvent$.value.name).toBe(COINS.name);
+      expect(game.player$.value.assets).toEqual([]);
+      expect(inDialog('.card-loan')).toBeNull();
+      expect(button('Kup').disabled).toBe(false);
+      finish();
+    });
+
+    it('should close the loan form with Escape and only then turn the offer down', () => {
+      startTurn(dear);
+      render(ANIMATION_MS);
+      click('.open-loan');
+      const body = inDialog('.modal-body') as HTMLElement;
+
+      press(body, 'Escape');
+      expect(inDialog('.card-loan-amount')).toBeNull();
+      expect(game.turnPending$.value).toBe(true);
+
+      press(body, 'Escape');
+      expect(game.turnPending$.value).toBe(false);
+      expect(cash()).toBe(1600);
+      finish();
+    });
+  });
+
+  describe('keyboard shortcuts', () => {
+    const body = () => dialog()!.querySelector('.modal-body') as HTMLElement;
+    const pending = () => game.turnPending$.value;
+
+    it('should accept a mandatory card with Enter, once it is revealed', () => {
+      startTurn(FEE);
+
+      press(body(), 'Enter');
+      expect(cash()).toBe(1600);
+
+      render(ANIMATION_MS);
+      press(body(), 'Enter');
+
+      expect(cash()).toBe(1550);
+      expect(pending()).toBe(false);
+      finish();
+    });
+
+    it('should never take an offer with Enter, but turn it down with Escape', () => {
+      startTurn();
+      render(ANIMATION_MS);
+
+      press(body(), 'Enter');
+      press(body(), ' ');
+      expect(pending()).toBe(true);
+
+      press(body(), 'Escape');
+
+      expect(pending()).toBe(false);
+      expect(cash()).toBe(1600);
+      expect(game.player$.value.assets).toEqual([]);
+      finish();
+    });
+
+    it('should not turn down a mandatory card with Escape', () => {
+      startTurn(FEE);
+      render(ANIMATION_MS);
+
+      press(body(), 'Escape');
+
+      expect(pending()).toBe(true);
+      finish();
+    });
+
+    it('should ignore a held key', () => {
+      startTurn(FEE);
+      render(ANIMATION_MS);
+
+      body().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true }));
+
+      expect(pending()).toBe(true);
+      finish();
+    });
   });
 });

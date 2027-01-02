@@ -19,9 +19,15 @@ export interface IMonthSettlement {
 /** One month passes: everything due is booked on the account and contracts move on. */
 export function settleMonth(player: IPlayer): IMonthSettlement {
   const withoutSalary = player.unemployedPaydays > 0;
-  const incomes = player.incomes
-    .filter(i => !withoutSalary || i.relatedEventId !== SALARY_EVENT_ID)
-    .reduce((sum, i) => sum + i.value, 0);
+  let incomes = 0;
+  player.incomes = player.incomes.filter(item => {
+    if (!withoutSalary || item.relatedEventId !== SALARY_EVENT_ID) {
+      incomes += item.value;
+    }
+
+    // an income for a while ends after its last payday
+    return item.duration === undefined || --item.duration > 0;
+  });
 
   let expenses = 0;
   let instalments = 0;

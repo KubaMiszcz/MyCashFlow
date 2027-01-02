@@ -11,7 +11,7 @@
 import { dreamFunds, loansOf, monthlyInstalments, netWorth, outstandingPrincipal, saleValueOfAll } from './finance/balance';
 import { costOf } from './finance/card-payment';
 import { DialogResultEnum } from './models/constants/dialog-result.enum';
-import { IEvent } from './models/event.model';
+import { ALL_EVENTS_LIST, IEvent } from './models/event.model';
 import { GAME_GOALS_LIST } from './models/goal.model';
 import { JOBS_LIST } from './models/job.model';
 import { IPlayer } from './models/player.model';
@@ -63,11 +63,37 @@ const worthwhile = (card: IEvent) =>
   (card.incomeOutcomes ? mean(card.incomeOutcomes) : card.monthlyProfit ?? 0) > 0
   || (!!card.valueOutcomes && 0.8 * mean(card.valueOutcomes) > costOf(card));
 
+const isSpeculation = (id: number) => !!ALL_EVENTS_LIST.find(c => c.id === id)?.valueOutcomes;
+
 /** Speculative items bring money only when sold. */
 const sellSpeculations = (game: GameService) => {
   game.player$.value.assets
-    .filter(a => a.relatedEventId! >= 300 && a.relatedEventId! < 311)
+    .filter(a => isSpeculation(a.relatedEventId!))
     .forEach(a => game.sellAsset(a.assetId!));
+};
+
+/** An offer to buy back is taken at the value or above; a thing that earns, only at a quarter above. */
+const goodOffer = (card: IEvent, game: GameService) => {
+  const player = game.player$.value;
+  const earns = player.incomes.some(i => i.assetId === card.assetId);
+
+  return card.value >= card.assetValue! * (earns ? 1.25 : 1);
+};
+
+const collectible = (card: IEvent) => (card.type === 'Mały Hajs' || card.type === 'Duży Hajs')
+  && !!card.asset && !card.valueOutcomes && !card.incomeOutcomes && !card.monthlyProfit;
+
+/** Buys things of unknown value, borrowing on the card when it has to, and sells them the same week. */
+const flip = (card: IEvent, game: GameService) => {
+  if (!card.valueOutcomes) {
+    return false;
+  }
+  const offer = game.cardLoan();
+  if (offer) {
+    game.borrowForCard(offer.minimum);
+  }
+
+  return true;
 };
 
 const prepayFromSurplus = (game: GameService) => {
@@ -88,6 +114,14 @@ const STRATEGIES: { [name: string]: IStrategy } = {
     accept: (card, game) => worthwhile(card)
       && (affordable(card, game) || monthlyInstalments(game.player$.value) < 0.3 * game.player$.value.job.salary),
     between: sellSpeculations,
+  },
+  collector: { accept: (card, game) => collectible(card) && affordable(card, game) },
+  flipper: {
+    accept: flip,
+    between: game => {
+      sellSpeculations(game);
+      prepayFromSurplus(game);
+    },
   },
   impulsive: { accept: () => true },
 };
@@ -131,15 +165,22 @@ interface IResult {
   jobLosses: number;
   insolventWeeks: number;
   interest: number;
+  offers: number;
+  offersTaken: number;
+  /** What the taken offers brought above a quick sale. */
+  offerGain: number;
+  /** Purchases nobody may refuse, per month of play. */
+  impulsePerMonth: number;
 }
 
-const play = (strategy: IStrategy, jobId: number, seed: number): IResult => {
+const play = (name: string, strategy: IStrategy, jobId: number, seed: number): IResult => {
   const game = newGame(seed, jobId);
   const player = game.player$.value;
   const result: IResult = {
     bankruptTurn: 0, money: GOALS.map(() => 0), selling: GOALS.map(() => 0), at5: null, early: null,
-    emergencies: 0, jobLosses: 0, insolventWeeks: 0, interest: 0,
+    emergencies: 0, jobLosses: 0, insolventWeeks: 0, interest: 0, offers: 0, offersTaken: 0, offerGain: 0, impulsePerMonth: 0,
   };
+  let impulses = 0;
   const measure = (turn: number) => {
     if (player.status !== 'playing' || player.insolvent) {
       return;
@@ -168,7 +209,19 @@ const play = (strategy: IStrategy, jobId: number, seed: number): IResult => {
       if (card.effect === 'jobLoss') {
         result.jobLosses++;
       }
-      const accept = !card.isRejectable || (strategy.accept(card, game) && game.cardPlan().possible);
+      const offer = card.effect === 'buyback';
+      const accept = !card.isRejectable
+        || ((offer && name !== 'impulsive' ? goodOffer(card, game) : strategy.accept(card, game)) && game.cardPlan().possible);
+      if (card.type === 'Zakupki') {
+        impulses += costOf(card);
+      }
+      if (offer) {
+        result.offers++;
+        if (accept) {
+          result.offersTaken++;
+          result.offerGain += card.value - 0.8 * card.assetValue!;
+        }
+      }
       game.finishTurn(accept ? DialogResultEnum.Accept : DialogResultEnum.Reject);
     }
     measure(turn);
@@ -190,6 +243,7 @@ const play = (strategy: IStrategy, jobId: number, seed: number): IResult => {
     }
   }
 
+  result.impulsePerMonth = impulses / Math.max(1, player.turnsPlayed / MONTH);
   result.emergencies = player.history.filter(e => e.loanKind === 'emergency').length;
   result.interest = player.history.reduce((sum, e) => sum + (e.interest ?? 0), 0);
 
@@ -204,7 +258,7 @@ describe('balance simulation', () => {
     JOBS.forEach(jobId => {
       it(`${name} ${jobId}`, () => {
         const job = JOBS_LIST.find(j => j.id === jobId)!;
-        const games = Array.from({ length: GAMES }, (_, i) => play(strategy, jobId, (i + 1) * 7919 + jobId));
+        const games = Array.from({ length: GAMES }, (_, i) => play(name, strategy, jobId, (i + 1) * 7919 + jobId));
         const alive5 = games.map(g => g.at5!).filter(Boolean);
         const early = games.map(g => g.early!).filter(Boolean);
         const reached = (key: 'money' | 'selling') => GOALS.map((_, i) => {
@@ -226,6 +280,9 @@ describe('balance simulation', () => {
           `insolvent ever ${percent(games.map(g => g.insolventWeeks > 0))}%`,
           `interest mean ${Math.round(mean(games.map(g => g.interest)))}`,
         ]);
+        print(['SIM', 'offers', name, job.name, `offered ${mean(games.map(g => g.offers)).toFixed(1)}`,
+          `taken ${mean(games.map(g => g.offersTaken)).toFixed(1)}`, `gain ${Math.round(mean(games.map(g => g.offerGain)))}`,
+          `impulse/month ${Math.round(mean(games.map(g => g.impulsePerMonth)))}`]);
         print(['SIM', 'goals', name, job.name, `money ${reached('money')}`, `selling ${reached('selling')}`]);
         print(['SIM', 'early', name, job.name,
           `funds ${median(early.map(e => e.funds))}`, `net ${median(early.map(e => e.net))}`, `debt ${median(early.map(e => e.debt))}`,

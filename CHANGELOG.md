@@ -4,6 +4,32 @@
 
 Brak zmian.
 
+## [0.2.7] — 2027-01-02
+
+Poprawki po playtestach, iteracja I [6832], [7391].
+
+### Nowe
+- Pożyczka gotówkowa na otwartej karcie: gdy na okazję za gotówkę brakuje pieniędzy, można dobrać brakującą kwotę bez zamykania karty (PT01).
+- Skróty klawiaturowe: spacja — następny tydzień, Enter — potwierdzenie tego, co nie jest wyborem, Escape — odrzucenie lub zamknięcie (PT02).
+- Oferty odkupu rzeczy za 90–140% wartości jako karta zdarzenia (PT04).
+- Rzeczy o nieznanej wartości: wartość losowana po zakupie i pokazana graczowi (PT10).
+- Okazje w każdym przedziale od 100 do 100 000 zł: o nieznanej wartości, kolekcjonerskie i dochodowe (PT10).
+- Nadpłata o 20, 40, 60, 80 lub 100% niespłaconego kapitału, z nową ratą przed potwierdzeniem (PT06).
+- Raport: wykresy gotówki, zmiany miesięcznej, majątku netto i zadłużenia; tabele zwijane i przewijane (PT09).
+
+### Zmienione
+- Katalog: 85 → 155 kart; kwoty części zdarzeń losowane z przedziału albo liczone od pensji; koszty i dochody na kilka miesięcy; karta nie wraca przez 12 tygodni, dopóki są inne (PT07).
+- Przyjemności i zakupy bez korzyści ekonomicznej są obowiązkowe; odrzucić można tylko okazje, kursy, inwestycje i oferty (PT05).
+- **Nadpłata zmniejsza ratę, a liczba rat zostaje** (wcześniej skracała spłatę przy tej samej racie) (PT06).
+- Następny tydzień można rozpocząć tylko z planszy gry (PT11).
+- Rozstrzygnięte D11–D14: liczba opłat zgodna z opisem karty 216, neutralny tytuł karty 213, formy neutralne w tekstach, karta 146 nie zakłada dziecka.
+- Zapis w wersji 3; zapisy 0.2.6 wczytują się, a oryginał zostaje pod `jakzyc.save.v2`.
+
+### Naprawione
+- Napis o wypłacie jest wyśrodkowany w pionie na pasku miesiąca (PT03).
+- „Następny tydzień” nie jest już aktywny na ekranie danych gracza i innych ekranach poza planszą (PT11).
+- Oprocentowanie bez błędu zaokrągleń („14%” zamiast „14,000000000000002%”).
+
 ## [0.2.6] — 2027-01-02
 
 ### Nowa ekonomia (E1.4–E1.6)
@@ -71,7 +97,9 @@ Gałąź `archive/pre-revival-0.2.5`, commit `a36aa11` (2022-02-05). Po nim na `
 
 # Backlog
 
-Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu E1.1. Po wydaniu 0.2.6 rozwój funkcji jest wstrzymany: **właściciel testuje rozgrywkę**.
+Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu E1.1.
+
+**Priorytety (2027-01-02):** najpierw gra dla jednej osoby; istniejący hot-seat ma działać. Handel między graczami odłożony bezterminowo, multiplayer sieciowy poza planem. Pełny redesign, Capacitor i Google Play to osobne etapy.
 
 | Etap | Zakres | Status |
 |---|---|---|
@@ -81,41 +109,48 @@ Ta numeracja obowiązuje i zastępuje numerację z punktu 10 raportu audytu E1.1
 | E1.2 | Dokumentacja | zakończony |
 | E1.3 | Naprawa silnika ekonomicznego i testy regresji | zakończony (8 z 8) |
 | E1.3a | Modernizacja Angulara, Bootstrapa i zależności | zakończony |
-| E1.4 | Zawody, zdarzenia, kredyty, marzenia i balans | wdrożone w 0.2.6; otwarte decyzje D1–D14 |
+| E1.4 | Zawody, zdarzenia, kredyty, marzenia i balans | wdrożone w 0.2.6 i 0.2.7; otwarte decyzje D1–D10, D15–D17 |
 | E1.5 | Rozgrywka solo do końca, zapis i historia operacji | zakończony |
-| E1.5a | Raport strategii finansowej | gotowy; wykresy i porównania — ewentualnie później |
-| E1.6 | Hot-seat i handel | hot-seat gotowy; **pozostaje** handel (wymaga zasad) |
+| E1.5a | Raport strategii finansowej | gotowy z wykresami; porównania — ewentualnie później |
+| E1.6 | Hot-seat i handel | hot-seat gotowy; handel odłożony bezterminowo |
 | E1.7 | Redesign | do zrobienia |
 | E1.8 | Responsywność mobilna | poprawione usterki; pełne dopracowanie pozostaje |
 | E1.9 | Dystrybucja Android / Google Play | wykonalność oceniona ([MODERNIZATION.md](MODERNIZATION.md)) |
 | Epic II | Dodatkowy tryb i zdarzenia dla młodszych dzieci | odłożony |
 
 ## Następne kroki
-1. Testy rozgrywki przez właściciela (tempo, zrozumiałość, karty), potem próbna gra z młodzieżą.
-2. Hosting i wdrożenie aplikacji — osobne zadanie.
-3. Decyzje D1–D14.
+1. Kolejne playtesty właściciela (poprawki 0.2.7), potem próbna gra z młodzieżą.
+2. Ręczne wgranie builda na hosting — robi właściciel.
+3. Decyzje D1–D10 i D15–D17.
 4. E1.7 redesign razem z E1.8; warto wcześniej rozstrzygnąć D10.
-5. E1.6 handel (po ustaleniu zasad), E1.9 dystrybucja.
+5. E1.9 dystrybucja.
 
 ## Otwarte decyzje właściciela
-Szczegóły w [audytu 0.2.6](AUDIT-MILESTONE-0.2.6.md), punkty 5 i 7, oraz w [CONCEPTS.md](CONCEPTS.md), punkt 10. Do czasu decyzji obowiązuje obecne zachowanie.
+Szczegóły D1–D10 w [audytu 0.2.6](AUDIT-MILESTONE-0.2.6.md), punkty 5 i 7, oraz w [CONCEPTS.md](CONCEPTS.md), punkt 10; D15–D17 w [ECONOMY.md](ECONOMY.md). Do czasu decyzji obowiązuje obecne zachowanie.
 
-| Nr | Sprawa | Propozycja z audytu |
+| Nr | Sprawa | Propozycja |
 |---|---|---|
-| D1 | Bank dostępny tylko między tygodniami | potwierdzić |
+| D1 | Bank dostępny tylko między tygodniami (przy karcie tylko pożyczka na brakującą część okazji) | potwierdzić |
 | D2 | Subskrypcje kończą się same, bez rezygnacji | potwierdzić |
 | D3 | Pensja startowa nie spada poniżej minimalnej | potwierdzić |
 | D4 | Odpadanie i wygrana w grze wieloosobowej | potwierdzić |
 | D5 | Własne marzenie dowolnie tanie (wygrana w pierwszym tygodniu) | minimum 20 000 zł albo ostrzeżenie |
 | D6 | Tydzień niewypłacalności bez karty (przepadają wtedy urodziny) | potwierdzić |
-| D7 | Kursy i przedmioty na handel powiększają limit, także kupione za pożyczone | do oceny |
+| D7 | Rzeczy kupione za pożyczone powiększają limit; z pożyczką na karcie łatwiej to wykorzystać | do oceny |
 | D8 | Pożyczka spłacona przed wypłatą nic nie kosztuje | przyjąć jako uproszczenie albo zmienić |
 | D9 | Płace: grupy Magazyniera i Dozorcy, szacunek Listonosza, mediany niepotwierdzone w GUS | sprawdzić u źródła i poprawić ([ECONOMY.md](ECONOMY.md)) |
-| D10 | Opłacalność inwestowania: 0,47–0,94% ceny miesięcznie przy kredycie 0,83% | zdecydować: dźwignia ma się opłacać czy być ryzykiem |
-| D11 | Karta 216 „Pierwszy miesiąc za darmo” pobiera wszystkie 6 opłat | 5 opłat albo inny tytuł |
-| D12 | Karta 213 „Wycieczka, na którą Cię nie stać” nie pasuje do zamożnych | np. „Wycieczka pod wpływem chwili” |
-| D13 | Teksty w rodzaju męskim | formy neutralne |
-| D14 | Karta 146 zakłada posiadanie dziecka | zostawić albo przeformułować |
+| D10 | Opłacalność inwestowania: dochody poniżej 2% ceny przy kredycie 0,83% miesięcznie | zdecydować: dźwignia ma się opłacać czy być ryzykiem |
+| D15 | Starsze okazje spekulacyjne (karty 301–306) dają dodatni średni zysk nawet przy natychmiastowej sprzedaży | obniżyć wyniki do poziomu nowych kart (114–120% ceny) |
+| D16 | Ostrożna gra przy niskich pensjach jest 5–15% szybsza niż w 0.2.6 | ocenić w playtestach |
+| D17 | Gra impulsywna: częstsze bankructwa przy niskich pensjach (Dozorca 50% w 10 lat), rzadsze u Dyrektora (5%) | ocenić w playtestach |
+
+## Redesign (E1.7) — ergonomia ekranu głównego (PT08)
+Odłożone z 0.2.7; na razie rozwiązaniem są skróty klawiaturowe.
+- Nowy nagłówek.
+- Rozmieszczenie głównych przycisków.
+- Rozważyć duży przycisk „Następny tydzień” przy dolnej krawędzi.
+- Ergonomia dla myszy, klawiatury i dotyku.
+- Przyciski i stopka nie mogą zasłaniać tabel.
 
 ## Zalecenia UX i redesignu (E1.7, E1.8)
 - Telefon: „Następny tydzień” stale widoczny, zwarte i zamykane menu, kwoty bez łamania „PLN”, lista zawodów nieucięta.
@@ -141,11 +176,12 @@ Szczegóły w [audytu 0.2.6](AUDIT-MILESTONE-0.2.6.md), punkty 5 i 7, oraz w [CO
 - Sumowanie list powtórzone w trzech miejscach.
 
 ## Do sprawdzenia
+- Czy obowiązkowe przyjemności nie odbierają poczucia wyboru.
 - Prawdziwy telefon i obsługa dotykiem, czytnik ekranu.
 - Kalibracja częstotliwości kart i kwot po grze z prawdziwymi graczami.
 
 ## Przyszłe funkcje (po decyzji o zasadach)
-Handel między graczami, zmiana zawodu, rezygnacja z subskrypcji, lokaty, pożyczki znajomym, hipoteka, ubezpieczenia (CONCEPTS.md, punkt 11). Bez ewidencji samochodu i sprzętów tylko na potrzeby losowania awarii.
+Zmiana zawodu, rezygnacja z subskrypcji, lokaty, pożyczki znajomym, hipoteka, ubezpieczenia (CONCEPTS.md, punkt 11), zdarzenie losowe z odszkodowaniem (np. kradzież rzeczy — wycena i usunięcie rzeczy jak przy ofercie odkupu, ale bez wyboru). Bez ewidencji samochodu i sprzętów tylko na potrzeby losowania awarii.
 
 ## Przyrosty E1.3 (kolejność zaakceptowana)
 Każdy kończy się zielonym buildem i testami. Żaden nie rozstrzyga reguł otwartych w CONCEPTS.md.

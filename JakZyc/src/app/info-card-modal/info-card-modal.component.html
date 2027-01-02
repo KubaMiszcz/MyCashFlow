@@ -26,7 +26,7 @@
               @if (item.borrowed) { <li>Pożyczone: {{item.borrowed | plnPipe}}</li> }
               <li>Zostało do oddania (kapitał): {{item.principal! | plnPipe}}</li>
               <li>Rata: {{-item.value | plnPipe}} miesięcznie, pozostało rat: {{item.duration}}</li>
-              <li>Oprocentowanie: {{item.rate! * 100}}% rocznie</li>
+              <li>Oprocentowanie: {{item.rate! | percent:'1.0-2'}} rocznie</li>
             </ul>
           } @else {
             @if (eventInfo?.monthlyProfit) {
@@ -39,7 +39,11 @@
               <p class="text-end">Potrwa jeszcze {{item?.duration}} mies.</p>
             }
             <div class="col d-flex justify-content-end">
-              <p class="event-value">Wartość: {{eventInfo?.value | plnPipe}}</p>
+              <p class="event-value">Wartość: {{eventInfo?.value | plnPipe}}
+                @if (item?.paid !== undefined) {
+                  <small class="d-block text-muted paid">{{item!.paid ? 'Kupione za ' + item!.paid + ' PLN' : 'Z prezentu'}}</small>
+                }
+              </p>
             </div>
           }
         </div>
@@ -62,7 +66,8 @@
           {{confirmingSale ? 'Potwierdź sprzedaż za ' : 'Sprzedaj za '}}{{salePrice | plnPipe}}
         </button>
       }
-      <button type="button" class="col-4 btn btn-outline-success btn-md" (click)="closeModal()">
+      <!-- takes the initial focus: Enter closes the card and never pays or sells -->
+      <button type="button" class="col-4 btn btn-outline-success btn-md ok" ngbAutofocus (click)="closeModal()">
         OK
       </button>
     </div>

@@ -45,7 +45,7 @@
             </div>
             @if (quote; as terms) {
               <p class="quote mb-2">
-                Liczba rat: {{terms.months}}, po {{terms.instalment | plnPipe}} miesięcznie, oprocentowanie {{terms.rate * 100}}% rocznie.
+                Liczba rat: {{terms.months}}, po {{terms.instalment | plnPipe}} miesięcznie, oprocentowanie {{terms.rate | percent:'1.0-2'}} rocznie.
                 Razem oddasz <strong>{{terms.total | plnPipe}}</strong>, czyli o {{terms.total - terms.borrowed | plnPipe}} więcej.
               </p>
               <button type="button" class="btn borrow" [class.btn-outline-success]="confirmingLoan === null"
@@ -66,22 +66,52 @@
                 <div class="text-bold">{{loan.name}}</div>
                 <div class="small">
                   Zostało {{loan.principal! | plnPipe}} kapitału · rata {{-loan.value | plnPipe}} ·
-                  pozostało rat: {{loan.duration}} · {{loan.rate! * 100}}% rocznie
+                  pozostało rat: {{loan.duration}} · {{loan.rate! | percent:'1.0-2'}} rocznie
                 </div>
-                <div class="input-group input-group-sm mt-1">
-                  <input type="number" class="form-control text-align-right prepay-amount" min="1" [max]="loan.principal!"
-                         [attr.aria-label]="'Kwota nadpłaty: ' + loan.name" placeholder="Kwota nadpłaty"
-                         [(ngModel)]="prepayAmounts[loan.loanId!]" [disabled]="!canAct">
-                  <button type="button" class="btn btn-outline-primary prepay" [disabled]="!canAct" (click)="prepay(loan)">Nadpłać</button>
-                  <button type="button" class="btn btn-outline-success payoff" [disabled]="!canPayOff(loan)" (click)="payOff(loan)">
-                    Spłać całość
-                  </button>
-                </div>
+                @if (prepayOptions(loan); as options) {
+                  @if (options.length) {
+                    <div class="small mt-1">Nadpłać część niespłaconego kapitału:</div>
+                    <div class="d-flex flex-wrap gap-1 shares">
+                      @for (option of options; track option.share) {
+                        <button type="button" class="btn btn-sm btn-outline-primary share"
+                                [class.active]="prepayAmounts[loan.loanId!] === option.amount"
+                                [disabled]="!canAct || option.amount > player.totalCash" (click)="choose(loan, option.amount)">
+                          {{option.share}}% · {{option.amount | plnPipe}}
+                        </button>
+                      }
+                    </div>
+                    <div class="input-group input-group-sm mt-1">
+                      <span class="input-group-text">Kwota</span>
+                      <input type="number" class="form-control text-align-right prepay-amount" min="1" [max]="loan.principal!"
+                             [attr.aria-label]="'Kwota nadpłaty: ' + loan.name" placeholder="lub własna kwota"
+                             [(ngModel)]="prepayAmounts[loan.loanId!]" [disabled]="!canAct">
+                      <span class="input-group-text">PLN</span>
+                    </div>
+                    @if (preview(loan); as next) {
+                      <div class="small mt-1 preview">
+                        @if (next.principal) {
+                          Nowa rata: <strong>{{next.instalment | plnPipe}}</strong> (teraz {{-loan.value | plnPipe}}),
+                          liczba rat: {{next.months}}, zostanie {{next.principal | plnPipe}} kapitału.
+                        } @else {
+                          Spłacisz cały kredyt: rata {{-loan.value | plnPipe}} zniknie.
+                        }
+                        @if (!next.affordable) { <span class="text-red">Na koncie brakuje pieniędzy.</span> }
+                      </div>
+                      <button type="button" class="btn btn-sm btn-success mt-1 prepay" [disabled]="!canAct || !next.affordable"
+                              (click)="prepay(loan)">
+                        {{next.principal ? 'Nadpłać ' : 'Spłać całość: '}}{{next.amount | plnPipe}}
+                      </button>
+                    }
+                  } @else {
+                    <button type="button" class="btn btn-sm btn-outline-success mt-1 payoff" [disabled]="!canPayOff(loan)"
+                            (click)="payOff(loan)">Spłać całość: {{loan.principal! | plnPipe}}</button>
+                  }
+                }
               </div>
             } @empty {
               <p class="mb-0">Nie masz żadnego kredytu.</p>
             }
-            <p class="small text-muted mb-0">Nadpłata zmniejsza kapitał: rata zostaje ta sama, a spłata skraca się. Od spłaconego kapitału nie płacisz odsetek.</p>
+            <p class="small text-muted mb-0">Nadpłata zmniejsza kapitał i ratę; liczba rat zostaje. Od spłaconego kapitału nie płacisz odsetek, a limit kredytowy się zwalnia.</p>
           </div>
         </div>
 
@@ -92,7 +122,10 @@
               <div class="asset d-flex flex-wrap align-items-center justify-content-between border-bottom pb-2 mb-2">
                 <div>
                   <div class="text-bold">{{asset.name}}</div>
-                  <div class="small">Wartość {{asset.value | plnPipe}}</div>
+                  <div class="small">
+                    Wartość {{asset.value | plnPipe}}
+                    @if (asset.paid !== undefined) { <span class="paid">· {{asset.paid ? 'kupione za ' + asset.paid + ' PLN' : 'z prezentu'}}</span> }
+                  </div>
                   @if (flow(player, asset); as monthly) {
                     <div class="small flow" [class.text-red]="monthly < 0">
                       {{monthly > 0 ? 'przynosi' : 'kosztuje'}} {{(monthly > 0 ? monthly : -monthly) | plnPipe}} miesięcznie
@@ -111,7 +144,8 @@
             } @empty {
               <p class="mb-0">Nie masz rzeczy na sprzedaż.</p>
             }
-            <p class="small text-muted mb-0">Sprzedaż to 80% wartości. Dochód lub koszt związany z rzeczą znika, ale kredyt na nią zostaje.</p>
+            <p class="small text-muted mb-0">Sprzedaż w banku to 80% wartości. Czasem trafia się kupiec z lepszą ofertą (90–140% wartości) — jako karta w trakcie tygodnia.
+              Dochód lub koszt związany z rzeczą znika, ale kredyt na nią zostaje.</p>
           </div>
         </div>
 

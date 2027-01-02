@@ -1,13 +1,16 @@
 import { DialogResultEnum } from './../models/constants/dialog-result.enum';
 import { IEvent } from './../models/event.model';
 import { GameService } from './../services/game.service';
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { shortcutOf } from '../keyboard/shortcuts';
 import { Subscription } from 'rxjs';
 import { EVENT_TYPES_LIST, IEventType } from './../models/event-type.model';
 import { ICardPlan } from '../finance/card-payment';
 import { ILoanQuote } from '../finance/loan';
 import { emergencyLoanThisTurn } from '../finance/summary';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { EventCardComponent } from '../event-card/event-card.component';
+import { ICardLoanOffer } from '../services/game.service';
 
 @Component({
   standalone: false,
@@ -27,12 +30,15 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
   plan: ICardPlan | null = null;
   quote: ILoanQuote | null = null;
   cash = 0;
+  /** A cash loan that would make the offer affordable. */
+  cardLoan: ICardLoanOffer | null = null;
   emergencyLoan = 0;
   /** What is still missing after the payday when the bank lends no more; something has to be sold. */
   shortfall = 0;
 
 
   @ViewChild('infoCardModal') infoCardModal: any;
+  @ViewChild(EventCardComponent) card?: EventCardComponent;
   private modalRef?: NgbModalRef;
   private animation?: ReturnType<typeof setInterval>;
   private reopening?: ReturnType<typeof setTimeout>;
@@ -112,9 +118,48 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
     return name ? 'Nowy tydzień — ' + name : 'Nowy tydzień';
   }
 
+  /**
+   * Enter accepts only a card with no choice to make; an offer is never taken, and nothing is ever
+   * borrowed, by a key. Escape turns down what may be turned down.
+   */
+  @HostListener('document:keydown', ['$event'])
+  onKey(event: KeyboardEvent): void {
+    const shortcut = shortcutOf(event);
+    if (!this.modalRef || !shortcut || shortcut === 'next' || !this.eventPickingFinished) {
+      return;
+    }
+
+    const rejectable = !!this.currentEvent.isRejectable;
+    if (shortcut === 'confirm' && !rejectable) {
+      event.preventDefault();
+      this.onDialogClose(DialogResultEnum.Accept);
+    } else if (shortcut === 'cancel' && rejectable) {
+      event.preventDefault();
+      // a loan form that is open is closed first; the offer stays
+      if (this.card?.borrowing) {
+        this.card.cancelLoan();
+      } else {
+        this.onDialogClose(DialogResultEnum.Reject);
+      }
+    }
+  }
+
   onDialogClose(value: DialogResultEnum) {
     if (this.eventPickingFinished && this.gameService.finishTurn(value)) {
       this.closeModal();
+    }
+  }
+
+  get saleShare() {
+    return this.gameService.settings.saleShare;
+  }
+
+  readonly quoteCardLoan = (amount: number) => this.gameService.quoteCardLoan(amount);
+
+  /** The money arrives; the same card waits for its decision. */
+  onBorrow(amount: number) {
+    if (this.eventPickingFinished && this.gameService.borrowForCard(amount)) {
+      this.describePayment();
     }
   }
 
@@ -123,6 +168,7 @@ export class NextTurnModalComponent implements OnInit, AfterViewInit, OnDestroy 
     this.plan = this.gameService.cardPlan();
     this.quote = this.plan.loan ? this.gameService.quotePurchaseLoan(this.plan.loan) : null;
     this.cash = player.totalCash;
+    this.cardLoan = this.gameService.cardLoan();
     this.emergencyLoan = emergencyLoanThisTurn(player);
     this.shortfall = player.insolvent ? -player.totalCash : 0;
   }

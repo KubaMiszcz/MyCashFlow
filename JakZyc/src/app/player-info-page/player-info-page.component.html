@@ -167,18 +167,20 @@
 
     </div>
 
-    <div class="mb-3 d-flex justify-content-between">
-      <div class="col-5 p-0 input-group">
-        <select class="form-select player-count" aria-label="Liczba graczy w nowej grze" (change)="selectPlayerCount($event)">
-          @for (count of playerCounts; track count) {
+    <div class="mb-3 d-flex flex-wrap justify-content-between gap-2">
+      <div class="col-12 col-sm-5">
+        <div class="input-group">
+          <select class="form-select player-count" aria-label="Liczba graczy w nowej grze" (change)="selectPlayerCount($event)">
+            @for (count of playerCounts; track count) {
 <option [value]="count" [selected]="count === newPlayerCount">
-            Graczy: {{count}}
-          </option>
+              Graczy: {{count}}
+            </option>
 }
-        </select>
-        <button type="button" class="btn btn-outline-danger btn-md new-game" (click)="onNewGame()">Nowa gra</button>
+          </select>
+          <button type="button" class="btn btn-outline-danger btn-md new-game" (click)="onNewGame()">Nowa gra</button>
+        </div>
       </div>
-      <button type="button" name="" id="" class="col-6 btn btn-success btn-md" (click)="onSavePlayerInfo()">
+      <button type="button" name="" id="" class="col-12 col-sm-6 btn btn-success btn-md" (click)="onSavePlayerInfo()">
         @if (isEditionDisabled()) {
 <span>Aktualizuj</span>
 }

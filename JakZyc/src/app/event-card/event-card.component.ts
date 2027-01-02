@@ -7,6 +7,9 @@ import { DialogResultEnum } from '../models/constants/dialog-result.enum';
 import { EventTypeEnum } from '../models/constants/event-type.enum';
 import { Event, IEvent } from '../models/event.model';
 
+const MONEY_IN = 'money-in';
+const MONEY_OUT = 'money-out';
+
 /** The browser's event; `Event` is a card here. */
 type Event_ = globalThis.Event;
 
@@ -72,6 +75,31 @@ export class EventCardComponent {
     }
 
     return 'Cena';
+  }
+
+  /**
+   * Whether the big figure is money coming in or going out, decided by what the card does and never by
+   * its text. The price of a voluntary offer is neither: nothing happens until it is taken.
+   */
+  get amountTone(): string {
+    if (this.event.effect === 'buyback') {
+      return MONEY_IN;
+    }
+    if (this.event.type === EventTypeEnum.Event) {
+      return this.event.asset || this.event.value > 0 ? MONEY_IN : MONEY_OUT;
+    }
+
+    return this.event.type === EventTypeEnum.Purchase ? MONEY_OUT : '';
+  }
+
+  /** The same for the monthly flow; on an offer a cost is only marked in red, as a warning. */
+  get monthlyTone(): string {
+    const income = this.event.monthlyProfit! > 0;
+    if (this.event.type === EventTypeEnum.Event || this.event.type === EventTypeEnum.Purchase) {
+      return income ? MONEY_IN : MONEY_OUT;
+    }
+
+    return income ? '' : 'text-red';
   }
 
   /** What the bank would give for an item somebody offers to buy. */

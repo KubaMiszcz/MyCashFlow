@@ -8,7 +8,7 @@ import { ALL_EVENTS_LIST, BUYBACK_EVENT_ID, IEvent } from '../models/event.model
 import { PlnPipePipe } from '../pipes/pln.pipe';
 import { GameService } from '../services/game.service';
 import { createGame, FakeRandom, loans, setSalary } from '../testing/game-test-setup';
-import { CAR, COINS, FEE, JOB_LOSS, OFFER, STREAMING, TV } from '../testing/test-cards';
+import { CAR, COINS, FEE, GIFT, JOB_LOSS, OFFER, STREAMING, TV } from '../testing/test-cards';
 import { NextTurnModalComponent } from './next-turn-modal.component';
 
 const ANIMATION_MS = 3000;
@@ -212,6 +212,40 @@ describe('next turn modal', () => {
         expect(game.finishTurn(DialogResultEnum.Reject)).toBe(false);
         finish();
       });
+    });
+  });
+
+  describe('money on a card', () => {
+    // PT17: the colour follows what the card does with the money, not its wording
+    const cases: [string, IEvent, string, string, string][] = [
+      ['a cost', FEE, '.amount', 'money-out', 'Koszt: 50 PLN'],
+      ['money received', ALL_EVENTS_LIST.find(c => c.id === 171)!, '.amount', 'money-in', 'Dostajesz: 300 PLN'],
+      ['a present', GIFT, '.amount', 'money-in', 'Dostajesz rzecz o wartości: 1000 PLN'],
+      ['a mandatory purchase', TV, '.amount', 'money-out', 'Cena: 1000 PLN'],
+      ['a temporary income', ALL_EVENTS_LIST.find(c => c.id === 543)!, '.monthly', 'money-in', '+150 PLN przez 2 mies.'],
+      ['a subscription', STREAMING, '.monthly', 'money-out', '-50 PLN przez 3 mies.'],
+    ];
+
+    cases.forEach(([name, card, selector, tone, text]) => {
+      it(`should mark ${name}`, () => {
+        startTurn(card);
+        render(ANIMATION_MS);
+
+        const line = dialog()!.querySelector(selector)!;
+        expect(line.classList).toContain(tone);
+        expect(line.textContent!.replace(/\s+/g, ' ')).toContain(text);
+        finish();
+      });
+    });
+
+    it('should leave the price of a voluntary offer neutral', () => {
+      startTurn();
+      render(ANIMATION_MS);
+
+      const amount = dialog()!.querySelector('.amount')!;
+      expect(amount.classList).not.toContain('money-in');
+      expect(amount.classList).not.toContain('money-out');
+      finish();
     });
   });
 
